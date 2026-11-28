@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly maintenance for the GCP build worker
+
+[Timer]
+OnCalendar=Sun *-*-* 04:00:00 America/Los_Angeles
+Persistent=true
+
+[Install]
+WantedBy=timers.target

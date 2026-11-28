@@ -1,0 +1,10 @@
+[Unit]
+Description=Apply Ubuntu package updates to the idle GCP build worker
+StartLimitIntervalSec=12h
+StartLimitBurst=6
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/build-worker maintain
+Restart=on-failure
+RestartSec=1h

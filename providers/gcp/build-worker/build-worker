@@ -10,7 +10,44 @@ status() {
 
 action=${1:-connect}
 if (( $# )); then shift; fi
+# Coordinate scheduled maintenance with manual sessions on proximal. Hold the
+# lock in this shell, so background SSH processes cannot inherit it.
+lock_path=${XDG_RUNTIME_DIR:-/run/user/$UID}/build-worker.lock
 case "$action" in
+    maintain)
+        exec 9>"$lock_path"
+        flock --exclusive --nonblock 9 || { echo "Worker launcher is in use; deferring." >&2; exit 75; }
+        ;;
+    connect|start|ssh|stop)
+        exec 9>"$lock_path"
+        flock --shared 9
+        ;;
+esac
+
+case "$action" in
+    maintain)
+        state=$(status)
+        if [[ $state != TERMINATED ]]; then
+            echo "Worker is $state; deferring maintenance." >&2
+            exit 75
+        fi
+        gcloud compute instances start "$vm" "${location[@]}" --quiet
+        # The timer started a stopped worker and owns this session. Even an apt
+        # or SSH failure must release compute and be visible to systemd.
+        trap 'result=$?; gcloud compute instances stop "$vm" "${location[@]}" --quiet || result=1; exit "$result"' EXIT
+        gcloud compute ssh "halbritt@$vm" "${location[@]}" --quiet \
+            --ssh-flag=-oBatchMode=yes --command='bash -se' 9>&- <<'GUEST'
+set -o pipefail
+cloud-init status --wait
+sudo -n env DEBIAN_FRONTEND=noninteractive bash -se <<'APT'
+set -o pipefail
+apt-get -o Acquire::Retries=3 -o APT::Update::Error-Mode=any update
+apt-get -y --with-new-pkgs -o DPkg::Lock::Timeout=600 -o Acquire::Retries=3 \
+    -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold upgrade
+apt-get check
+APT
+GUEST
+        ;;
     connect|start)
         state=$(status)
         case "$state" in
@@ -19,10 +56,10 @@ case "$action" in
             *) echo "$vm is $state. Retry when the transition finishes." >&2; exit 1 ;;
         esac
         if [[ $action == start ]]; then exit 0; fi
-        exec gcloud compute ssh "halbritt@$vm" "${location[@]}" "$@"
+        gcloud compute ssh "halbritt@$vm" "${location[@]}" "$@" 9>&-
         ;;
-    ssh) exec gcloud compute ssh "halbritt@$vm" "${location[@]}" "$@" ;;
-    stop) exec gcloud compute instances stop "$vm" "${location[@]}" ;;
+    ssh) gcloud compute ssh "halbritt@$vm" "${location[@]}" "$@" 9>&- ;;
+    stop) gcloud compute instances stop "$vm" "${location[@]}" 9>&- ;;
     status) gcloud compute instances describe "$vm" "${location[@]}" --format='yaml(status,lastStartTimestamp,scheduling.maxRunDuration,resourceStatus.scheduling.terminationTimestamp)' ;;
-    *) echo 'Usage: build-worker [connect|start|ssh|stop|status]' >&2; exit 2 ;;
+    *) echo 'Usage: build-worker [connect|start|ssh|stop|status|maintain]' >&2; exit 2 ;;
 esac
