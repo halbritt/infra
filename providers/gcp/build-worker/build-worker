@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Start and connect by default. Optional arguments mirror gcloud compute ssh.
+set -euo pipefail
+vm=build-worker
+location=(--project=heath-stuff --zone=us-central1-a)
+
+status() {
+    gcloud compute instances describe "$vm" "${location[@]}" --format='value(status)'
+}
+
+action=${1:-connect}
+if (( $# )); then shift; fi
+case "$action" in
+    connect|start)
+        state=$(status)
+        case "$state" in
+            TERMINATED) gcloud compute instances start "$vm" "${location[@]}" ;;
+            RUNNING) ;;
+            *) echo "$vm is $state. Retry when the transition finishes." >&2; exit 1 ;;
+        esac
+        if [[ $action == start ]]; then exit 0; fi
+        exec gcloud compute ssh "halbritt@$vm" "${location[@]}" "$@"
+        ;;
+    ssh) exec gcloud compute ssh "halbritt@$vm" "${location[@]}" "$@" ;;
+    stop) exec gcloud compute instances stop "$vm" "${location[@]}" ;;
+    status) gcloud compute instances describe "$vm" "${location[@]}" --format='yaml(status,lastStartTimestamp,scheduling.maxRunDuration,resourceStatus.scheduling.terminationTimestamp)' ;;
+    *) echo 'Usage: build-worker [connect|start|ssh|stop|status]' >&2; exit 2 ;;
+esac
