@@ -1,0 +1,6 @@
+[Unit]
+Description=Power off OpenFOAM worker at the owner's spending cutoff
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/systemctl --no-block poweroff

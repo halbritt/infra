@@ -1,0 +1,11 @@
+[Unit]
+Description=Stop the OpenFOAM Spot run after 14 hours from provisioning
+
+[Timer]
+OnCalendar=2026-11-29 07:37:00 UTC
+AccuracySec=1s
+Persistent=true
+Unit=openfoam-budget-stop.service
+
+[Install]
+WantedBy=timers.target

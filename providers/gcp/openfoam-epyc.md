@@ -26,3 +26,18 @@ icoFoam cavity tutorial reached time 0.01 after blockMesh and Scotch decompositi
 gcloud compute ssh halbritt@openfoam-epyc --project=heath-stuff --zone=us-central1-a
 gcloud compute instances stop openfoam-epyc --project=heath-stuff --zone=us-central1-a
 ```
+
+## November 28 spending cutoff
+
+The owner requested automatic termination at $5 for this run. At approximately
+$0.35/hour including the disk and public IP, 14 hours costs about $4.90 before
+traffic. The VM was created at 09:37 PST. Its one-time guest poweroff is
+scheduled for 23:37 PST on November 28 (07:37 UTC on November 29). The deadline
+includes setup time. A guest timer allowed the cutoff to be armed during the run.
+
+The adjacent `openfoam-budget-stop.timer` and `openfoam-budget-stop.service`
+are installed under `/etc/systemd/system/`. The timer is enabled and persistent.
+Verify its next firing with `systemctl list-timers --all openfoam-budget-stop.timer`.
+Stopping releases compute resources and preserves the case files on the
+billable disk. This is a runtime estimate. Network usage and changing Spot
+rates can affect the bill, and a future run needs its own cutoff.
