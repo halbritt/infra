@@ -17,10 +17,18 @@ gcloud compute ssh halbritt@openfoam-g4 --project=heath-stuff --zone=us-central1
 ```
 
 The Spot termination action is `DELETE`, the boot disk is auto-deleted, and
-the native maximum run duration is four hours. Compute Engine reported a
+the initial maximum run duration was four hours. Compute Engine initially reported a
 deadline of 2026-11-29 02:14:46 UTC (November 28 at 6:14 p.m. Pacific).
+
+The owner subsequently raised the total run budget to $10. The revised
+absolute deletion deadline is **2026-11-29 08:00 UTC** (midnight Pacific at
+the start of Sunday, November 29). This allows about 9 hours 45 minutes from
+the original launch, including setup. At the launch rate that is about $9.75
+in compute before accounting for the brief stop, plus the boot disk and IP.
+Data transfer and changes in Spot pricing can affect the final charge.
+Compute Engine required stopping the VM to change its time limit.
 Copy case outputs off the VM as they are produced because Spot can preempt it
-before that deadline.
+before the deadline.
 
 ## Guest setup
 
