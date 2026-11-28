@@ -1,0 +1,22 @@
+# proximal: devices that may open the Cairn swarm view at its tailnet address
+# (https://proximal.tail0ecc2e.ts.net:8087/). One tailnet address per line.
+# Installed as ~/.config/cairn/swarm-tailnet-clients; read when cairn-swarm.service starts.
+# Record: infra hosts/proximal/config/cairn/README.md, "Swarm view".
+#
+# Listed: the owner's desktop, laptop and phone devices (Windows, macOS, iOS, Android).
+# Not listed, on purpose: proximal itself and the other Linux nodes of the same
+# login (see the README). tailscaled gives every caller on such a node the owner's
+# login, also a container or another local user.
+
+100.123.179.99                           # Enceladus (windows)
+fd7a:115c:a1e0::7334:b364                # Enceladus (windows)
+100.65.199.18                            # liminal (macOS)
+fd7a:115c:a1e0::e434:c712                # liminal (macOS)
+100.85.41.17                             # localhost (iOS)
+fd7a:115c:a1e0::dc34:2912                # localhost (iOS)
+100.86.140.8                             # moto g power 5G - 2024 (android)
+fd7a:115c:a1e0::f134:8c09                # moto g power 5G - 2024 (android)
+100.113.63.58                            # peecee (windows)
+fd7a:115c:a1e0::6d34:3f3b                # peecee (windows)
+100.121.157.17                           # truck-pc (windows)
+fd7a:115c:a1e0::5f2c:9d12                # truck-pc (windows)

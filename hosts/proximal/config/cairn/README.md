@@ -44,6 +44,77 @@ Since 2026-11-23 (source `ae498426`; see `hosts/proximal/CHANGELOG.md`, 2026-11-
 - Reverse of the compact `/3` step: `~/.local/share/cairn/go-rollout-ae498426/revert-v3.sh`.
 - Reverse of the `/2` step: `~/.local/share/cairn/go-rollout-ae498426/revert-v2.sh`. Reverse of the whole `ae498426` rollout: `~/.local/share/cairn/go-rollout-ae498426/revert.sh` (add `--api` to also return the API binary; get the coordinator's go first).
 
+## Swarm view
+
+`cairn-swarm.service` (user unit) runs `cairn swarm serve`: one live page per
+campaign over stored coordination state (cairn `docs/swarm-view.md`,
+CAIRN-826). Activated on 2026-11-27; the tailnet address was added on
+2026-11-28 by the owner's decision ("Put it on a URL that I can click on",
+CAIRN-886).
+
+| What | Where |
+| --- | --- |
+| Page, tailnet | `https://proximal.tail0ecc2e.ts.net:8087/` (tailnet only; opens signed in for the owner's tailnet login from the listed devices; no token) |
+| Page, loopback | `http://127.0.0.1:8087/` (sign-in token in `~/.local/share/cairn/swarm-view.token`, mode 0600; `cairn swarm url` prints the link) |
+| Base unit | `~/.config/systemd/user/cairn-swarm.service`: cairn `integrations/systemd/cairn-swarm.service` without the two `cairn-store.service` dependency lines |
+| Database drop-in | `cairn-swarm.service.d/50-managed-database.conf`: [`managed-database.conf`](managed-database.conf), as for the other Cairn units |
+| Flags drop-in | `cairn-swarm.service.d/flags.conf`: [`cairn-swarm-flags.conf`](cairn-swarm-flags.conf) |
+| Device list | `~/.config/cairn/swarm-tailnet-clients`: [`swarm-tailnet-clients`](swarm-tailnet-clients) |
+| Tailscale Serve | `https` port 8087 proxies to the Unix socket `/run/user/1000/cairn-swarm/tailnet.sock` (made by `RuntimeDirectory=cairn-swarm`; a lock file beside it allows one server) |
+
+Why a socket and not the loopback port: the page has operator actions, so its
+tailnet door must not be a bearer link. tailscaled writes the caller's tailnet
+login in `Tailscale-User-Login` on each proxied request and replaces a value
+that the client sent (measured here on Tailscale 1.104.7). That header can be
+trusted only on a listener that nothing else can reach. The socket has mode
+0600 in a 0700 runtime directory, so only `halbritt` and root (tailscaled)
+connect to it. The server admits there only the tailnet address, the page's
+own origin, the one login in `flags.conf` and a device in the device list. The
+loopback listener ignores those headers and still needs the token. Other
+tailnet logins and devices with no user are refused.
+
+Why a device list: the login is the same for every device of the owner, and
+that includes proximal itself. A request to the tailnet address from any local
+user or container on proximal (24 containers and about 20 service accounts on
+2026-11-28) arrives with the owner's login. tailscaled also states the tailnet
+address of the calling device (`X-Forwarded-For`, replaced like the login
+header), so the server admits only the listed addresses: the owner's Windows
+PCs (Enceladus, peecee, truck-pc), the Mac (liminal) and the two phones. Not
+listed on purpose: proximal, archon, talos, home-assistant-fernside,
+tailscale-exit-node and agent-ee-gate-c4. To add a device, add both of its
+tailnet addresses (`tailscale status` shows them) to the list, install it and
+restart the unit. Never add proximal's own addresses: the server refuses to
+start with a list that names an address of its own host.
+
+Install or change:
+
+```sh
+install -d -m 0755 ~/.config/cairn
+install -m 0644 hosts/proximal/config/cairn/swarm-tailnet-clients ~/.config/cairn/swarm-tailnet-clients
+install -m 0644 hosts/proximal/config/cairn/cairn-swarm-flags.conf \
+  ~/.config/systemd/user/cairn-swarm.service.d/flags.conf
+systemctl --user daemon-reload && systemctl --user restart cairn-swarm.service
+sudo tailscale serve --bg --https=8087 unix:/run/user/1000/cairn-swarm/tailnet.sock
+```
+
+Check:
+
+```sh
+systemctl --user is-active cairn-swarm.service
+tailscale serve status | grep -A1 ':8087 '
+curl -s -o /dev/null -w '%{http_code}\n' https://proximal.tail0ecc2e.ts.net:8087/   # 403 from proximal itself, by design; 200 from a listed device
+```
+
+Turn the tailnet address off (the loopback page stays):
+
+```sh
+sudo tailscale serve --https=8087 off
+```
+
+Then remove the four `--tailnet-*` flags and the two `RuntimeDirectory` lines
+from `flags.conf`, and restart the unit. Turn the whole view off with
+`systemctl --user disable --now cairn-swarm.service`.
+
 ## Candidate detail retention
 
 Search diagnostics expire after 14 days, by a daily timer. See

@@ -1,5 +1,15 @@
 # Changelog — proximal (system)
 
+## 2026-11-28 — Cairn swarm view has a tailnet address (`https://proximal.tail0ecc2e.ts.net:8087/`)
+
+- agent-3302, on the owner's instruction of 2026-11-28 ("Put it on a URL that I can click on"; cairn CAIRN-886). Until then the page (`cairn-swarm.service`, activated 2026-11-27, cairn CAIRN-826) was on loopback only, and the owner works on proximal from other devices.
+- Added `sudo tailscale serve --bg --https=8087 unix:/run/user/1000/cairn-swarm/tailnet.sock` (tailnet only, 11:43 PST) and the unit flags and device list in [config/cairn](config/cairn/README.md#swarm-view): `cairn-swarm-flags.conf` and `swarm-tailnet-clients`. The server listens on no network address; tailscaled proxies to a Unix socket (mode 0600 in a 0700 runtime directory).
+- The page opens signed in, with no token, for the owner's tailnet login from six listed devices: Enceladus, peecee, truck-pc, liminal and the two phones (12 addresses). Not listed on purpose: proximal itself and the other Linux nodes of the same login. Measured: a request to the tailnet address from proximal, also as Unix user `nobody`, arrives with the owner's login and proximal's own address, so the login alone would admit every local user and container.
+- cairn binary `0b041e4b` installed (from `44eff6ba`; three commits, swarm view only, no schema change); only `cairn-swarm.service` was restarted (six times between 11:27 and 11:55 PST). Previous binary and flags: `/nvr/archive/cairn/backups/swarm-2872e270/`.
+- Verified 11:55 PST: from proximal the address answers 403 (not a listed device), also as `nobody`; over the socket, as tailscaled writes the headers, a listed device is admitted and another login, an unlisted device and a missing header are refused; the loopback page still needs its token. The whole path through tailscaled (page, sign-in, live data, event stream, IPv4 and IPv6, a headless browser) was proved between 11:36 and 11:43 PST on a throwaway second instance on port 18087 with proximal on its list; that instance and its Serve entry were removed. Not verified from here: a click from one of the six devices.
+- Also recorded here for the first time: the base unit and drop-ins of `cairn-swarm.service` (2026-11-27 activation), which had no entry in this repository.
+- Off: `sudo tailscale serve --https=8087 off` (tailnet address only), then remove the `--tailnet-*` flags and `RuntimeDirectory` lines from `~/.config/systemd/user/cairn-swarm.service.d/flags.conf` and restart the unit. Whole view: `systemctl --user disable --now cairn-swarm.service`.
+
 ## 2026-11-28 — deploy `mtc180.harm.org` static site (`mtc180`)
 
 - agent-3314: added `hosts/proximal/config/mtc180/` (user systemd unit `mtc180.service` + Caddy loopback `:8882` + `build-site` atomic release builder) and routed `mtc180.harm.org -> http://127.0.0.1:8882` through `cloudflared` (`config.yml` & `config.user.yml`).
