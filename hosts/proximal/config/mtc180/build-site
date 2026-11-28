@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
+recipe=$(cat "$0" "$script_dir/Caddyfile" | sha256sum | cut -c1-12)
+repo=${1:-/home/halbritt/git/mtc180}
+state=/home/halbritt/.local/share/mtc180
+mkdir -p "$state/releases" "$HOME/.cache"
+exec 9>"$state/build.lock"
+flock --nonblock 9
+[[ -z "$(git -C "$repo" status --porcelain)" ]] || { echo 'Source checkout must be clean' >&2; exit 1; }
+revision=$(git -C "$repo" rev-parse HEAD)
+candidate=$(mktemp -d "$HOME/.cache/mtc180-build.XXXXXX")
+trap 'rm -rf -- "$candidate"' EXIT
+git -C "$repo" archive "$revision" | tar -x -C "$candidate"
+cd "$candidate"
+npm ci --no-audit --no-fund
+npm run build
+printf '%s\n' "$revision" > "$candidate/dist/source-revision.txt"
+release=$state/releases/$revision-$recipe
+if [[ -e "$release" ]]; then
+  echo "Release already built: $release" >&2
+  exit 0
+fi
+mv "$candidate/dist" "$release"
+if [[ -L "$state/current" ]]; then
+  ln -sfn "$(readlink "$state/current")" "$state/previous"
+fi
+ln -sfn "$release" "$state/current.new"
+mv -Tf "$state/current.new" "$state/current"
+echo "Published mtc180 revision $revision"

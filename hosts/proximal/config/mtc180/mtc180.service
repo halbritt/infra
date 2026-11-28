@@ -1,0 +1,21 @@
+[Unit]
+Description=MTC-180 Physics Simulator and Game static site
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+RuntimeDirectory=mtc180
+Environment=XDG_CONFIG_HOME=%t/mtc180
+ExecStart=/usr/bin/caddy run --config %h/.config/mtc180/Caddyfile --adapter caddyfile
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+MemoryMax=128M
+TasksMax=64
+
+[Install]
+WantedBy=default.target

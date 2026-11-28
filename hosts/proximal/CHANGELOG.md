@@ -1,5 +1,10 @@
 # Changelog — proximal (system)
 
+## 2026-11-28 — deploy `mtc180.harm.org` static site (`mtc180`)
+
+- agent-3314: added `hosts/proximal/config/mtc180/` (user systemd unit `mtc180.service` + Caddy loopback `:8882` + `build-site` atomic release builder) and routed `mtc180.harm.org -> http://127.0.0.1:8882` through `cloudflared` (`config.yml` & `config.user.yml`).
+- Retired GitHub Pages deployment for `halbritt/mtc180` in favor of `https://mtc180.harm.org/`.
+
 ## 2026-11-27 — inotify instance limit raised to 1024
 
 - agent-3302, 23:16 PST, under the host testing rule for a prerequisite failure. No owner message asked for this change by name.
