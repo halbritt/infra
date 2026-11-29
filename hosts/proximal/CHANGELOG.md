@@ -1,5 +1,19 @@
 # Changelog — proximal (system)
 
+## 2026-11-29 — Cairn swarm view: every online session has a row, and the context fill of Antigravity sessions is read
+
+- agent-3302, on the owner's verdict and instruction of 2026-11-28 about the page ("wow, that swarm view is shit."; then "fix it", in answer to a note that the page's detail needed a recorded campaign while 98 online sessions were in none). cairn CAIRN-890, CAIRN-902, CAIRN-863.
+- cairn binary in `~/.local/bin/cairn`, each time with a restart of `cairn-swarm.service` only and no schema change:
+  - 2026-11-28 12:37 PST `9f5caee3`, 12:43 PST `a8c25821`: the landing page leads with what is live; a campaign page has a bounded length (CAIRN-890). Binary before: `98bb7778`, in `/nvr/archive/cairn/backups/swarm-9f5caee3/`.
+  - 2026-11-29 01:23 PST `fd004543`: every online session outside a campaign has a member's detail on the landing page (CAIRN-902). Binary before: `/nvr/archive/cairn/backups/swarm-fd004543/` (`a8c25821`).
+  - 2026-11-29 02:44 PST `3dc918fe`: the context fill of Antigravity sessions (CAIRN-863). Binary before: `/nvr/archive/cairn/backups/swarm-3dc918fe/` (`fd004543`).
+- New read access of the service since `3dc918fe`: for each live Agy session it opens `~/.gemini/antigravity-cli/conversations/SESSION.db` and its `-wal`, read-only, with a reader of its own (no SQLite library, no lock, no file created). It takes token counts, the client's compaction limit, the model name and times. It reads at most 4 MiB for one reading and only while a page is open. Measured with strace on the live stores: 162 opens, all `O_RDONLY|O_NONBLOCK|O_NOFOLLOW|O_CLOEXEC`, and no create, write, rename, unlink or lock call. Details in [config/cairn](config/cairn/README.md#swarm-view).
+- Measured: with no page open the live service uses 0.0 CPU-seconds in 20 s. With one landing page open the server process uses about 10% of one core (4.2 CPU-seconds in 42 s on the live service before the reader; 5.3 in 47 s on a private second instance with the reader), plus the database time of the landing read (cairn CAIRN-874).
+- Verified 02:45 PST: the live page measures the fill for 94 of 98 online sessions (13 before); three sessions are at or above 90% of their window. The tailnet address passed its 12 sign-in checks after each of the two restarts of 2026-11-29.
+- Seen while testing, not changed: the Antigravity client's own processes (`agy` and its `language_server`) open every conversation store in sweeps a few minutes apart. In a passive watch of 170 minutes, 72,476 empty `-wal` files appeared and went beside the 1,322 stores; no store changed.
+- Kept: the harness sources of the independent review of the reader, `/nvr/archive/cairn/agy-reader-review-2026-11-29/harness-sources.tar.gz` (scripts only, no store content; cairn CAIRN-903 uses them).
+- Back to the binary before: `install -m 0755 /nvr/archive/cairn/backups/swarm-3dc918fe/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-28 — Cairn swarm view has a tailnet address (`https://proximal.tail0ecc2e.ts.net:8087/`)
 
 - agent-3302, on the owner's instruction of 2026-11-28 ("Put it on a URL that I can click on"; cairn CAIRN-886). Until then the page (`cairn-swarm.service`, activated 2026-11-27, cairn CAIRN-826) was on loopback only, and the owner works on proximal from other devices.

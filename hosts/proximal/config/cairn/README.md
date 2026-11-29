@@ -60,6 +60,7 @@ CAIRN-886).
 | Database drop-in | `cairn-swarm.service.d/50-managed-database.conf`: [`managed-database.conf`](managed-database.conf), as for the other Cairn units |
 | Flags drop-in | `cairn-swarm.service.d/flags.conf`: [`cairn-swarm-flags.conf`](cairn-swarm-flags.conf) |
 | Device list | `~/.config/cairn/swarm-tailnet-clients`: [`swarm-tailnet-clients`](swarm-tailnet-clients) |
+| Host files it reads | Read-only, numbers and model names only, while a page is open: Claude transcripts, Codex rollouts and, since cairn `3dc918fe` (2026-11-29, CAIRN-863), the Antigravity conversation stores `~/.gemini/antigravity-cli/conversations/SESSION.db` with their `-wal`. No lock is taken and no file is created beside them. It also asks Herdr for the panes. |
 | Tailscale Serve | `https` port 8087 proxies to the Unix socket `/run/user/1000/cairn-swarm/tailnet.sock` (made by `RuntimeDirectory=cairn-swarm`; a lock file beside it allows one server) |
 
 Why a socket and not the loopback port: the page has operator actions, so its
