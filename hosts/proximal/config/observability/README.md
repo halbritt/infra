@@ -416,6 +416,37 @@ curl -s http://127.0.0.1:8880/api/v1/rules \
   | jq '[.data.groups[].rules[]|select(.health!="ok")]|length'
 ```
 
+## Per-user inotify headroom (PROXIMAL-16)
+
+Every minute `proximal-inotify.timer` publishes a node_exporter textfile.
+The BPF iterator discovers host UIDs from active tasks with open files and from
+inotify groups, then reads the kernel's per-UID instance counter. Descriptors
+shared by fork, dup, or transfer have one charge. Nested user namespace charges
+roll up to the host UID. UIDs with neither an observed task nor an open inotify
+file have no series. The limit comes from `fs.inotify.max_user_instances`.
+This collector uses the host kernel's BTF and the installed bpftrace 0.25.
+
+In VictoriaMetrics, query the fraction of each UID's limit in use:
+
+```promql
+proximal_inotify_instances / on(job, instance) group_left proximal_inotify_instance_limit
+```
+
+The host sends a warning at 80%. A second rule detects a missing or stale sample.
+The collector replaces its textfile only after a successful run. Inspect the last
+valid sample with `cat /var/lib/prometheus/node-exporter/inotify.prom`.
+
+Install from this directory, then install and reload the node alerting rules as above:
+
+```sh
+sudo install -m 0644 node-exporter/inotify-instances.bt /usr/local/libexec/
+sudo install -m 0755 node-exporter/collect-inotify-instances /usr/local/libexec/
+sudo install -m 0644 node-exporter/proximal-inotify.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now proximal-inotify.timer
+sudo systemctl start proximal-inotify.service
+```
+
 ## Alertmanager — alert routing
 
 Until 2026-06-20 the alerting rules **evaluated but went nowhere** (`alerting.alertmanagers: []`);

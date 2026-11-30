@@ -1,0 +1,7 @@
+[Unit]
+Description=Collect per-user inotify instance usage for node_exporter
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/collect-inotify-instances
+TimeoutStartSec=45s

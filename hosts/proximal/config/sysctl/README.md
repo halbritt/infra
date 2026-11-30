@@ -56,16 +56,12 @@ sudo sysctl -p /etc/sysctl.d/60-inotify-instances.conf
 A new `inotify_init1` call succeeded right after. The six test modules were then
 started again on the same tree; PROXIMAL-16 has the result.
 
-**Check:**
+**Check.** The [per-user host monitor](../observability/README.md#per-user-inotify-headroom-proximal-16)
+publishes each observed UID's kernel count alongside the limit every minute:
 
 ```sh
-cat /proc/sys/fs/inotify/max_user_instances
-for f in /proc/[0-9]*/fd/*; do [ "$(readlink "$f" 2>/dev/null)" = anon_inode:inotify ] && echo "$f"; done | wc -l
+cat /var/lib/prometheus/node-exporter/inotify.prom
 ```
-
-The first command prints 1024. The second counts the open inotify descriptors
-of the processes the caller can read. A descriptor shared after a fork is
-counted once for each process, so the count can be above the kernel's count.
 
 **Revert:**
 

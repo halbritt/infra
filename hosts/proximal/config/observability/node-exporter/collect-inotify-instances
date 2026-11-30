@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+directory=/var/lib/prometheus/node-exporter
+sample=$(mktemp "$directory/.inotify.XXXXXXXX")
+trap 'rm -f "$sample"' EXIT
+{
+    echo '# HELP proximal_inotify_instances Kernel inotify instances charged to each observed host UID.'
+    echo '# TYPE proximal_inotify_instances gauge'
+    /usr/bin/bpftrace -q /usr/local/libexec/inotify-instances.bt
+    echo '# HELP proximal_inotify_instance_limit Host inotify instance limit per user.'
+    echo '# TYPE proximal_inotify_instance_limit gauge'
+    limit=$(cat /proc/sys/fs/inotify/max_user_instances)
+    echo "proximal_inotify_instance_limit $limit"
+} > "$sample"
+chmod 0644 "$sample"
+mv -f "$sample" "$directory/inotify.prom"

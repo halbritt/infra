@@ -1,5 +1,12 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Monitor per-user inotify headroom (PROXIMAL-16)
+
+The headless Studio launcher and cleanup landed in `3d-printing` commit
+`608d472`. A live check found no remaining Studio or Xvfb processes.
+Proximal now samples kernel inotify instance counts every minute and warns at
+80% of the per-user limit. See the [collector and alert setup](config/observability/README.md#per-user-inotify-headroom-proximal-16).
+
 ## 2026-11-29 — Cairn swarm view shows what each session was asked (first line of a prompt)
 
 - **What changed.** `~/.local/bin/cairn` is cairn `262cb954` since 18:14 PST

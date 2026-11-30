@@ -1,0 +1,25 @@
+config = { print_maps_on_exit = false; }
+
+// Find the charged UID even if an instance was passed to another process.
+// Read the kernel's usage counter once per UID, including nested namespace charges.
+iter:task_file
+{
+    $usage = (struct ucounts *)0;
+    if (ctx->file && (uint64)ctx->file->f_op == kaddr("inotify_fops")) {
+        $group = (struct fsnotify_group *)ctx->file->private_data;
+        $usage = $group->inotify_data.ucounts;
+    } else if (ctx->task && ctx->task->tgid != @last_task) {
+        // Include active users with zero consumption once per task.
+        @last_task = ctx->task->tgid;
+        $usage = ctx->task->real_cred->ucounts;
+    }
+    for ($level : 0..32) { // Linux allows up to 32 nested user namespaces.
+        if ($usage == 0 || $usage->ns->level == 0) { break; }
+        $usage = $usage->ns->ucounts;
+    }
+    if ($usage && $usage->ns->level == 0 && !@seen[$usage->uid.val]) {
+        @seen[$usage->uid.val] = 1;
+        printf("proximal_inotify_instances{uid=\"%u\"} %ld\n",
+               $usage->uid.val, $usage->ucount[UCOUNT_INOTIFY_INSTANCES].counter);
+    }
+}

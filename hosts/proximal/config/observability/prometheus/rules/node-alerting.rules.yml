@@ -91,3 +91,21 @@ groups:
         annotations:
           summary: "{{ $labels.instance }} load5 above 2.5× core count"
           description: "5-minute load average is {{ $value | printf \"%.1f\" }}× the number of CPUs — sustained saturation."
+
+      - alert: ProximalInotifyInstancesHigh
+        expr: proximal_inotify_instances / on(job, instance) group_left proximal_inotify_instance_limit >= 0.8
+        labels:
+          severity: warning
+        annotations:
+          summary: "UID {{ $labels.uid }} on {{ $labels.instance }} has used {{ $value | humanizePercentage }} of its inotify instances"
+
+      - alert: ProximalInotifySampleMissing
+        expr: |
+          up{job="node",instance="proximal"} == 1
+          unless on(job, instance)
+          (time() - node_textfile_mtime_seconds{file="/var/lib/prometheus/node-exporter/inotify.prom"} < 300)
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "The inotify usage check on {{ $labels.instance }} has no fresh sample"
