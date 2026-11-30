@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: Shift activity page live (CAIRN-914)
+
+- cairn binary `60bed817` installed as `~/.local/bin/cairn` by rename at 15:17 PST (from `d763548f`; swarm view code and tests only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- The page now has `/shift`, "Shift activity": replies, starts, handoffs, the owner's writes, and the stops and compactions that hooks reported, for 8 hours, 24 hours or 7 days. The context window scan now runs once a minute while only Plant or Needs you is open and every 15 s for the detailed pages (about 200 ms of CPU per scan with 21 sessions).
+- Previous binary: `/nvr/archive/cairn/backups/swarm-60bed817/cairn.previous` (SHA-256 prefix `6c0f232f6887`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-60bed817/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: Capacity page live (CAIRN-913)
 
 - cairn binary `d763548f` installed as `~/.local/bin/cairn` by rename at 14:52 PST (from `1c6a036b`; swarm view code and tests only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
