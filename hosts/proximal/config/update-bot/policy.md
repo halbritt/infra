@@ -21,6 +21,10 @@ Approved targets and channels:
   gateway. It verifies installed source/launcher identity, requires a fresh native
   zero-work drain and issues only the gateway's supported reload. Busy/stale/foreign
   state refuses the restart and releases only its own drain. No force-stop fallback.
+- SolidCraft: deploy the latest stable tangency-labs/solidcraft Linux bundle with
+  the shared user-level solidcraft-update helper. Verify its digest, both executable
+  versions and STEP round trip before selecting the new release. Running sessions
+  can continue from the retained previous bundle.
 - llama.cpp: keep the existing autonomous updater and its native update.lock.
   The agent may invoke the canonical llama-cpp-update script when an update is
   warranted, using the same lock and build/clean-tree checks. Install binaries;

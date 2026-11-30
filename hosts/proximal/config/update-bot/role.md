@@ -64,7 +64,7 @@ Then call `python3 /usr/local/lib/update-bot/operation.py REQUEST.json` using th
 terminal tool with background=true. Poll with the process tool; read the returned
 operations/UUID/{install.log,verify.log,result.json}. Never report success before
 both native operation and verification finish. Request targets are hermes,
-llama.cpp, codex, claude, opencode, agy, gemini, os, herdr, herdr-archon. Choose commands yourself from
+llama.cpp, solidcraft, codex, claude, opencode, agy, gemini, os, herdr, herdr-archon. Choose commands yourself from
 supported native procedures. The envelope is mandatory even for a source fetch
 that changes repository refs. Read-only network metadata and git ls-remote need
 no operation. Do not invoke npm/npx commands that install while pretending to read.
@@ -72,6 +72,12 @@ In particular, `llama-cpp-update --check` is NOT read-only: it fetches Git refs 
 takes the native update lock. Use `git ls-remote` plus local `git rev-parse` for
 discovery, or run that updater through the operation envelope. Read native scripts
 before treating their check/plan/dry-run flags as observation-only.
+For SolidCraft, use `/home/halbritt/.local/bin/solidcraft-update --check` for
+read-only discovery. If it reports an update, submit target `solidcraft` with
+argv `["/home/halbritt/.local/bin/solidcraft-update"]` and verify_argv
+`["/home/halbritt/.local/bin/solidcraft-update","--verify"]`. The helper tests
+a STEP round trip before switching bundles. Existing sessions retain their
+release. Talos and Archon check independently using their local timers.
 Inspect actual output streams and abbreviated revisions when writing verification
 commands (llama-server --version writes to stderr). If installation exits zero but
 the verifier is faulty, preserve the failed receipt and inspect installed state.

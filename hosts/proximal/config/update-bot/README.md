@@ -12,6 +12,7 @@ held without stopping unrelated updates.
 | Target | Approved behavior |
 | --- | --- |
 | Hermes | Preserve carried commits and native integrations; use supported updates, preserving active sessions. Maintenance runs from an independent frozen runtime. |
+| SolidCraft | Check upstream stable releases, run the shared user-level updater when a new release appears and verify the selected bundle offline. |
 | llama.cpp | Invoke the existing canonical updater under its native lock when warranted; its existing timer stays authoritative. Install binaries without restarting inference. |
 | Codex, Claude Code, OpenCode, Agy | Update existing installations on their current stable channels, with native methods. Preserve wrappers, configuration and live session resources. Gemini CLI is covered only if installed. |
 | Herdr (proximal and Archon) | Maintain stable binaries, inspect installed and running versions separately, retain live sessions. Archon uses a fixed remote helper; no broad SSH access for the agent. |

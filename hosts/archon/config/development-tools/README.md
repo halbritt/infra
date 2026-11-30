@@ -37,3 +37,9 @@ git-land --help
 references, not task acceptance or side effects. Exact Cairn source references
 require an existing authorized connection; this deployment does not create a
 Cairn profile or change the owner's graphical session.
+
+## Mechanical CAD
+
+Installed build123d, CadQuery and SolidCraft for the owner on 2026-11-30.
+See the [shared CAD installation](../../../../shared/mechanical-cad/README.md) for the
+Python environments, desktop and CLI commands, and daily SolidCraft update timer.

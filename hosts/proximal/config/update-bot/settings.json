@@ -10,6 +10,7 @@
   "update_targets": [
     "hermes",
     "llama.cpp",
+    "solidcraft",
     "codex",
     "claude",
     "opencode",

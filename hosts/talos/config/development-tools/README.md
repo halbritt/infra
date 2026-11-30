@@ -35,3 +35,10 @@ is advisory: evidence freshness does not replace existing checks or decide
 acceptance. Checkpoint status verifies selected references and does not accept
 the task or reconcile side effects. Exact Cairn source references need an existing
 authorized connection; this deployment does not provision a Cairn profile.
+
+## Mechanical CAD
+
+Installed build123d, CadQuery and SolidCraft for the owner on 2026-11-30.
+See the [shared CAD installation](../../../../shared/mechanical-cad/README.md) for the
+Python environments, desktop and CLI commands, and daily SolidCraft update timer.
+The headless Ubuntu installation also needs the `libgl1` runtime for CadQuery.

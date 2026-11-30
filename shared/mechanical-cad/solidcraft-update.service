@@ -1,0 +1,7 @@
+[Unit]
+Description=Update and verify the stable SolidCraft CAD release
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/solidcraft-update
+TimeoutStartSec=25min

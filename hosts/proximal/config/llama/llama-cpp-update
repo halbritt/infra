@@ -41,9 +41,13 @@ fi
 
 if [[ ! -d "$release" ]]; then
     # Never rebuild the legacy worktree: deployed binaries still load its libraries.
-    candidate=$(mktemp -d "$state_dir/build.XXXXXX")
-    trap 'rm -rf -- "$candidate"' EXIT
-    mkdir "$candidate/source" "$candidate/release"
+    build_root=$HOME/.cache/llama-cpp-update
+    mkdir -p "$build_root"
+    candidate=$(mktemp -d "$build_root/build.XXXXXX")
+    staging=
+    trap 'rm -rf -- "$candidate"; if [[ -n "$staging" ]]; then rm -rf -- "$staging"; fi' EXIT
+    staging=$(mktemp -d "$state_dir/releases/.staging.XXXXXX")
+    mkdir "$candidate/source"
     git -C "$repo" archive "$target" | tar -x -C "$candidate/source"
     cmake -S "$candidate/source" -B "$candidate/build" \
         -DCMAKE_BUILD_TYPE=Release \
@@ -59,20 +63,20 @@ if [[ ! -d "$release" ]]; then
         -DGGML_BUILD_TESTS=OFF -DGGML_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_TESTS=OFF \
         -DLLAMA_BUILD_SERVER=ON
     cmake --build "$candidate/build" --target llama-server llama-cli llama-quantize llama-bench --parallel "$jobs"
-    cp -a "$candidate/build/bin" "$candidate/release/bin"
+    cp -a "$candidate/build/bin" "$staging/bin"
     # This runs from the copied bundle, so a successful build cannot hide missing libraries.
-    "$candidate/release/bin/llama-server" --version
+    "$staging/bin/llama-server" --version
     for binary in llama-server llama-cli llama-quantize llama-bench; do
-        dependencies=$(ldd "$candidate/release/bin/$binary")
+        dependencies=$(ldd "$staging/bin/$binary")
         if [[ "$dependencies" == *'not found'* || "$dependencies" == *"$candidate/build"* ]]; then
             echo "refusing incomplete bundle: $binary: $dependencies" >&2
             exit 1
         fi
     done
-    printf '%s\n' "$target" > "$candidate/release/source-revision"
-    "$toolkit/bin/nvcc" --version > "$candidate/release/toolchain.txt"
-    (cd "$candidate/release"; sha256sum bin/* source-revision toolchain.txt > SHA256SUMS)
-    mv "$candidate/release" "$release"
+    printf '%s\n' "$target" > "$staging/source-revision"
+    "$toolkit/bin/nvcc" --version > "$staging/toolchain.txt"
+    (cd "$staging"; sha256sum bin/* source-revision toolchain.txt > SHA256SUMS)
+    mv "$staging" "$release"
 fi
 (cd "$release"; sha256sum --quiet -c SHA256SUMS)
 if [[ "$mode" == --stage ]]; then

@@ -1,5 +1,9 @@
 # Host changelog
 
+## 2026-11-30 — Shared mechanical CAD tools
+
+Installed and verified build123d 0.13.0, CadQuery 2.8.0 and SolidCraft 0.52.0. The user timer checks SolidCraft stable releases daily.
+
 ## 2026-11-27 — install Dropbox sync
 
 At the owner's request, installed the official Linux x86-64 client 280.4.5053

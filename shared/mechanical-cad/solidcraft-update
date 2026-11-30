@@ -1,0 +1,109 @@
+#!/usr/bin/python3
+"""Install a verified stable SolidCraft Linux bundle for this account."""
+import argparse
+from contextlib import nullcontext
+import fcntl
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import platform
+import re
+import subprocess
+import tarfile
+import tempfile
+
+REPO = "tangency-labs/solidcraft"
+ROOT = Path.home() / ".local/share/solidcraft-releases"
+
+
+def verify(folder, version):
+    for name in ("solidcraft", "solidcraft-cli"):
+        output = subprocess.check_output([folder / "bin" / name, "--version"], text=True)
+        if output.strip() != f"{name} {version}":
+            raise RuntimeError(f"unexpected {name} version: {output.strip()}")
+    cli = folder / "bin/solidcraft-cli"
+    box = [{"command": "solid.box", "params": {"length": 3, "width": 4, "height": 5}}]
+    with tempfile.TemporaryDirectory() as temp:
+        step = Path(temp) / "box.step"
+        subprocess.run([cli, "run", "-", "--out", step, "--quiet"], input=json.dumps(box),
+                       text=True, check=True)
+        model = json.loads(subprocess.check_output([cli, "eval", "--in", step]))
+        bodies = model["bodies"]
+        if len(bodies) != 1 or not bodies[0]["closed"] or not math.isclose(bodies[0]["volume_mm3"], 60):
+            raise RuntimeError("SolidCraft failed the 3 × 4 × 5 mm STEP round trip")
+
+
+def fetch(url, *args):
+    return subprocess.check_output(["curl", "--fail", "--silent", "--show-error", "--location",
+                                    "--proto", "=https", "--proto-redir", "=https", "--retry", "2",
+                                    "--max-time", "600", *args, url])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--check", action="store_true", help="report installed and latest versions")
+    modes.add_argument("--verify", action="store_true", help="test the active bundle offline")
+    args = parser.parse_args()
+    current = ROOT / "current"
+    if args.verify:
+        folder = current.resolve(strict=True)
+        version = (folder / "release-version").read_text().strip()
+        verify(folder, version)
+        print(f"verified SolidCraft {version}")
+        return
+
+    arch = platform.machine()
+    if platform.system() != "Linux" or arch not in {"x86_64", "aarch64"}:
+        raise RuntimeError(f"unsupported platform: {platform.system()} {arch}")
+    if not args.check:
+        ROOT.mkdir(parents=True, exist_ok=True)
+    with nullcontext() if args.check else (ROOT / "update.lock").open("a") as lock:
+        if lock is not None:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+        release = json.loads(fetch(f"https://api.github.com/repos/{REPO}/releases/latest"))
+        tag = release["tag_name"]
+        if release["draft"] or release["prerelease"] or not re.fullmatch(r"v\d+\.\d+\.\d+", tag):
+            raise RuntimeError(f"unexpected stable release: {tag}")
+        version = tag[1:]
+        name = f"solidcraft-{version}-linux-{arch}"
+        asset, = (a for a in release["assets"] if a["name"] == name + ".tar.gz")
+        digest = asset["digest"].removeprefix("sha256:")
+        if not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise RuntimeError("stable release has no SHA-256 digest")
+        target = ROOT / f"{tag}-{digest}"
+        installed = (current / "release-version").read_text().strip() if current.is_dir() else "none"
+        print(f"installed={installed} latest={version}", flush=True)
+        if args.check:
+            print("current" if current.resolve() == target else "update available")
+            return
+        if current.resolve() == target:
+            verify(target, version)
+            return
+        with tempfile.TemporaryDirectory(dir=ROOT, prefix=".stage-") as temp:
+            stage = Path(temp)
+            if not target.exists():
+                archive = stage / "download.tar.gz"
+                fetch(f"https://github.com/{REPO}/releases/download/{tag}/{name}.tar.gz",
+                      "--output", str(archive))
+                with archive.open("rb") as stream:
+                    if hashlib.file_digest(stream, "sha256").hexdigest() != digest:
+                        raise RuntimeError("SolidCraft asset SHA-256 mismatch")
+                with tarfile.open(archive, "r:gz") as bundle:
+                    bundle.extractall(stage, filter="data")
+                folder = stage / name
+                verify(folder, version)
+                (folder / "release-version").write_text(version + "\n")
+                folder.rename(target)
+            else:
+                verify(target, version)
+            link = stage / "current"
+            link.symlink_to(target.name)
+            os.replace(link, current)
+        print(f"activated {tag}")
+
+
+if __name__ == "__main__":
+    main()

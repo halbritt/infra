@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Install for the current account. The updater only selects a verified bundle.
+set -euo pipefail
+source_dir=$(cd -- "$(dirname -- "$0")" && pwd)
+bin=$HOME/.local/bin
+share=$HOME/.local/share
+current=$share/solidcraft-releases/current
+mkdir -p "$bin" "$share/applications"
+install -m755 "$source_dir/solidcraft-update" "$bin/solidcraft-update.new"
+mv -T "$bin/solidcraft-update.new" "$bin/solidcraft-update"
+"$bin/solidcraft-update"
+for tool in solidcraft solidcraft-cli; do
+    link=$bin/$tool
+    target=../share/solidcraft-releases/current/bin/$tool
+    if [[ ! -e $link && ! -L $link ]]; then
+        ln -s "$target" "$link"
+    elif [[ $(readlink "$link") != "$target" ]]; then
+        echo "Existing launcher at $link belongs to a different installation" >&2
+        exit 1
+    fi
+done
+# Desktop sessions do not all include ~/.local/bin in PATH.
+app=io.tangencylabs.solidcraft
+entry=$share/applications/$app.desktop
+sed -e "s|^Exec=solidcraft |Exec=$bin/solidcraft |" \
+    -e "s|^TryExec=solidcraft$|TryExec=$bin/solidcraft|" \
+    -e "s|^Icon=$app$|Icon=$current/share/icons/hicolor/256x256/apps/$app.png|" \
+    "$current/share/applications/$app.desktop" > "$entry.new"
+mv -T "$entry.new" "$entry"

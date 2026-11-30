@@ -49,6 +49,8 @@ for name in ['llama-cli','llama-quantize','llama-bench']: shutil.copy2(p/'llama-
         cmake.chmod(0o755)
         self.script = self.root / 'updater'
         text = SOURCE.read_text().replace('repo=/home/halbritt/git/llama.cpp', 'repo='+str(self.repo)).replace('state_dir=/home/halbritt/.local/state/llama-cpp-update', 'state_dir='+str(self.state)).replace('toolkit=/usr/local/cuda-13.4', 'toolkit='+str(toolkit))
+        self.scratch = self.root / 'build-cache'
+        text = text.replace('build_root=$HOME/.cache/llama-cpp-update', 'build_root='+str(self.scratch))
         self.script.write_text(text)
         self.script.chmod(0o755)
         self.env = dict(os.environ, PATH=str(self.bin)+':'+os.environ['PATH'])
@@ -83,6 +85,8 @@ for name in ['llama-cli','llama-quantize','llama-bench']: shutil.copy2(p/'llama-
         self.commit('third')
         self.assertNotEqual(self.run_update(fail=True).returncode, 0)
         self.assertEqual((self.state / 'current').resolve(), release)
+        self.assertFalse(list(self.scratch.iterdir()))
+        self.assertFalse(list((self.state / 'releases').glob('.staging.*')))
         self.assertEqual((self.state / 'worktree/build/bin/library').read_text(), 'serving inode')
 
     def test_changed_bundle_is_not_published(self):

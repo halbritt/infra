@@ -325,3 +325,12 @@ The local evidence directory
 `~/.local/state/infra-maintenance/20261103-agent1012/` contains the benchmark
 script, before/after samples, build and activation logs, and package receipts.
 CUDA 12.8 has no permanent pin: it is retained for the legacy rollback target.
+
+## Missing NVML header in the CUDA 13.4 updater (2026-11-30)
+
+The November 29 mainline build failed compiling `ggml-cuda.cu` at
+`#include <nvml.h>`. The host had headers for CUDA 12.8. Install
+`cuda-nvml-dev-13-4` from the configured NVIDIA repository to supply
+`/usr/local/cuda-13.4/targets/x86_64-linux/include/nvml.h` for this toolchain.
+The native user service builds under `~/.cache/llama-cpp-update` on SSD3 and
+stages publication on the releases filesystem for atomic renaming.
