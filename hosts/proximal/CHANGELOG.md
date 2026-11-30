@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: Line page live (CAIRN-911)
+
+- cairn binary `ad25a726` installed as `~/.local/bin/cairn` by rename at 13:29 PST (from `ece8ca66`; swarm view code, its tests and `docs/swarm-view.md`, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- The page now has `/line/ID`, "Line": one screen for a campaign, a project or the agents with no project, with who works on what, open requests and context room. `/?campaign=NAME` opens that campaign's Line; the page that was there before stays at `/classic` and `/classic?campaign=NAME`.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-ad25a726/cairn.previous` (SHA-256 prefix `c049befc8a55`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-ad25a726/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: Needs you page live (CAIRN-910)
 
 - cairn binary `3be680df` installed as `~/.local/bin/cairn` by rename at 12:44 PST (from `cd1d0303`; swarm view code, its tests and `docs/swarm-view.md`, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
