@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: Needs you page live (CAIRN-910)
+
+- cairn binary `3be680df` installed as `~/.local/bin/cairn` by rename at 12:44 PST (from `cd1d0303`; swarm view code, its tests and `docs/swarm-view.md`, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- The page now has `/needs`, "Needs you": one list of what waits for the owner, gates first, with the detail of a row and the acknowledgement of a message to the owner. Plant at `/` links to it and shows its count. The page that was there before stays at `/classic`.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-3be680df/cairn.previous` (SHA-256 prefix `89708dc1586c`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-3be680df/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: Plant page live (CAIRN-909)
 
 - cairn binary `cd1d0303` installed as `~/.local/bin/cairn` by rename at 11:39 PST (from `ed747c8e`; swarm view code and one test, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
