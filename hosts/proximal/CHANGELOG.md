@@ -1,5 +1,10 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Install build123d for mechanical CAD
+
+Installed build123d 0.13.0 in `~/.venvs/build123d` at the owner's request.
+The [environment record](config/build123d/README.md) includes the interpreter and dependency pins.
+
 ## 2026-11-30 — Retire finished Agy helpers (CAIRN-906)
 
 - Installed Cairn `ed747c8e` into the stable executable paths. Restarted
