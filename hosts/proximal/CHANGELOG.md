@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: message read on Line, write to the lead, held work on Station (CAIRN-916 part A)
+
+- cairn binary `6a043dc4` installed as `~/.local/bin/cairn` by rename at 15:53 PST (from `60bed817`; swarm view code and tests only, read-only store reads, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- Before the page that was there before is removed, the new screens gained what only it had and the design names: a message of a Line can be opened, a campaign Line can write to the campaign's lead role, and a Station lists every ledger item the agent holds and its open outgoing deliveries. The earlier page is still at `/classic`.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-6a043dc4/cairn.previous` (SHA-256 prefix `6dada576969b`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-6a043dc4/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: Shift activity page live (CAIRN-914)
 
 - cairn binary `60bed817` installed as `~/.local/bin/cairn` by rename at 15:17 PST (from `d763548f`; swarm view code and tests only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
