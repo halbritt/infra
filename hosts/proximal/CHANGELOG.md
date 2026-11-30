@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: Plant page live (CAIRN-909)
+
+- cairn binary `cd1d0303` installed as `~/.local/bin/cairn` by rename at 11:39 PST (from `ed747c8e`; swarm view code and one test, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- The page at `/` is now Plant, the first screen of the factory control room: every agent counted once, by line and by state. The page that was there before is at `/classic`, linked from Plant as "Present page".
+- Previous binary: `/nvr/archive/cairn/backups/swarm-cd1d0303/cairn.previous` (SHA-256 prefix `502840eddc41`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-cd1d0303/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Watch regional C4D Spot quota
 
 The owner requested a worldwide incremental quota watcher for OpenFOAM.
