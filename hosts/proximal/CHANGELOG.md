@@ -1,5 +1,30 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Retire finished Agy helpers (CAIRN-906)
+
+- Installed Cairn `ed747c8e` into the stable executable paths. Restarted
+  `cairn-api.service` at 02:44:10 PST and verified its authenticated build
+  identity before restarting `cairn-presence.service` at 02:44:48. Both running
+  executables have the clean landed revision. This rollout required no schema
+  migration.
+- Read-only comparison after two watcher cycles found 29 → 3 online Agy
+  registrations. All 26 KILLED helpers retired with `agy_subagent_finished`.
+  The three remaining conversations started with explicit user input.
+  Claude stayed at 9 and Codex at 8, with fresh heartbeats for all 17. All seven
+  deliveries that were pending or leased at baseline retained their state and
+  attempt counts through the comparison.
+- The API logged zero panic lines. Wake workers 04 and 07 received
+  `API_CONNECTION_FAILED` during API shutdown. Systemd restarted each once at
+  02:44:15, and both were active during the host check. The scheduler, swarm
+  server and other wake workers retained their PIDs.
+- The four previous executable copies are under
+  `/nvr/archive/cairn/backups/cairn-906-ed747c8ef096/`. The watcher used
+  `75517cc5` before the install. The earlier running API was `44eff6ba` and the
+  earlier installed CLI was `262cb954`. Restore the watcher first from
+  `cairn-lifecycle.running`, then start the API with `cairn.running`. After
+  confirming the API executable, restore `cairn.installed` at the stable path
+  to recover the pre-rollout disk state as well.
+
 ## 2026-11-30 — Monitor per-user inotify headroom (PROXIMAL-16)
 
 The headless Studio launcher and cleanup landed in `3d-printing` commit
