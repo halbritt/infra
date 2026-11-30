@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Watch regional C4D Spot quota
+
+The owner requested a worldwide incremental quota watcher for OpenFOAM.
+Proximal runs the [GCP quota watcher](../../providers/gcp/c4d-spot-quota/README.md)
+hourly under the user manager. It requests quota only.
+
 ## 2026-11-30 — Shared mechanical CAD tools
 
 Installed and verified build123d 0.13.0, CadQuery 2.8.0 and SolidCraft 0.52.0. SolidCraft joins daily update-bot maintenance. The llama.cpp CUDA 13.4 toolchain also gained the matching NVML development package.

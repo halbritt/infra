@@ -1,0 +1,34 @@
+# C4D Spot quota watcher
+
+The owner requested incremental worldwide Spot CPU quota growth for OpenFOAM
+on 2026-11-30. Proximal's user timer checks `heath-stuff` hourly, discovering
+regions from Compute Engine's actual `c4d-highcpu-32` zone listings. The quota
+is `PREEMPTIBLE_CPUS`, a regional pool shared with other Spot CPU workers.
+
+Each request asks for another 32 vCPUs, with a target ceiling of 512 per region.
+The watcher reuses the region's existing preference, waits for pending requests
+and propagation, and spaces its submissions for the same region by at least 24
+hours. A denied step stays on hold while the effective limit and requested value
+match that decision. An older denial for a larger step allows a smaller request.
+When the global CPU limit constrains the pool, the same watcher requests up to 32 more global
+vCPUs per day. Its global target uses the sum of effective regional grants, counting at
+most 512 from each. There is no reservation or VM creation.
+
+The owner account's installed gcloud credentials provide access. Install and
+start the watcher from this directory on proximal:
+
+```sh
+install -m755 watch.py ~/.local/bin/c4d-spot-quota-watch
+install -m644 c4d-spot-quota.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now c4d-spot-quota.timer
+systemctl --user start c4d-spot-quota.service
+```
+
+Inspect the most recent completed pass with
+`jq . ~/.local/state/c4d-spot-quota/status.json`. Limits and usage are read
+from Compute Engine before each round of submissions. Cloud Quotas preferences
+contain the latest decisions. The adjacent `requests.json` records local
+attempts before submission so that a lost response cannot cause rapid retries.
+Use `journalctl --user -u c4d-spot-quota.service` for run progress and errors.
+Disable future checks with `systemctl --user disable --now c4d-spot-quota.timer`.

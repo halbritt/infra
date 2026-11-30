@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch C4D Spot CPU quota for OpenFOAM workers hourly
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target
