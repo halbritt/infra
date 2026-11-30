@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: Station page live (CAIRN-912)
+
+- cairn binary `1c6a036b` installed as `~/.local/bin/cairn` by rename at 14:17 PST (from `ad25a726`; swarm view code and tests, the nested commit gate in `core/commit_gate.go`, optional pane names in `internal/lifecycle/wake`; no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- The page now has `/agent/agent-N`, "Station": one screen for one agent, with what it works on, its deliveries, requests, waits, messages, context room and pane. For a campaign member it offers the present page's actions (write, replace my notice, cancel a delivery, cancel a wait); for other agents the controls say why they are not available. While a Station is open the pane reader makes two more Herdr list calls per scan.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-1c6a036b/cairn.previous` (SHA-256 prefix `1440ca7de976`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-1c6a036b/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: Line page live (CAIRN-911)
 
 - cairn binary `ad25a726` installed as `~/.local/bin/cairn` by rename at 13:29 PST (from `ece8ca66`; swarm view code, its tests and `docs/swarm-view.md`, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
