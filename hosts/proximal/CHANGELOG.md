@@ -1,5 +1,35 @@
 # Changelog — proximal (system)
 
+## 2026-11-29 — Cairn swarm view shows what each session was asked (first line of a prompt)
+
+- **What changed.** `~/.local/bin/cairn` is cairn `262cb954` since 18:14 PST
+  (before: `3dc918fe`, kept as
+  `/nvr/archive/cairn/backups/swarm-262cb954/cairn.previous`). Only
+  `cairn-swarm.service` was restarted. The unit and its flags are unchanged.
+- **Why.** The owner allowed the page to show the first line of a prompt
+  ("recording my prompt is okay", 2026-11-29, CAIRN-892). Before, 47 of 56
+  agent rows said "nothing reported" under "Working on"; now 1 does.
+- **New file access of the service.** While a page is open it reads, read-only
+  and with no lock, the last 4 MiB of each client's own prompt history:
+  `~/.claude/history.jsonl`, `~/.claude-harm/history.jsonl`,
+  `~/.codex/history.jsonl`, `~/.codex-harm/history.jsonl` (and any other
+  client directory that a Cairn binding names) and
+  `~/.gemini/antigravity-cli/history.jsonl`. From the Antigravity
+  conversation stores it now also takes the first line of the agent message
+  that started a conversation (CAIRN-905).
+- **What it keeps.** The first line only, at most 240 characters, with text
+  that looks like a credential replaced by `[hidden]`. The lines are in the
+  server's memory while a page is open and are dropped when the last page has
+  gone. Nothing is written to the store, a log or a file.
+- **Measured.** At 18:15 PST the live service gave 62 lines for 63 sessions
+  (25 typed, 37 agent message); all 62 equal an independent reading of the
+  same files. The tailnet door passed its 12 checks after the restart, and the
+  service log has no panic line.
+- **Turn it off.** Add `--prompt-lines=false` to `ExecStart` in the unit's
+  drop-in and restart the unit. Way back for the binary:
+  `install -m 0755 /nvr/archive/cairn/backups/swarm-262cb954/cairn.previous ~/.local/bin/cairn`
+  and restart `cairn-swarm.service`.
+
 ## 2026-11-29 — Cairn swarm view: every online session has a row, and the context fill of Antigravity sessions is read
 
 - agent-3302, on the owner's verdict and instruction of 2026-11-28 about the page ("wow, that swarm view is shit."; then "fix it", in answer to a note that the page's detail needed a recorded campaign while 98 online sessions were in none). cairn CAIRN-890, CAIRN-902, CAIRN-863.
