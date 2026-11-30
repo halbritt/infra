@@ -4,6 +4,7 @@
 
 - cairn binary `3be680df` installed as `~/.local/bin/cairn` by rename at 12:44 PST (from `cd1d0303`; swarm view code, its tests and `docs/swarm-view.md`, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
 - The page now has `/needs`, "Needs you": one list of what waits for the owner, gates first, with the detail of a row and the acknowledgement of a message to the owner. Plant at `/` links to it and shows its count. The page that was there before stays at `/classic`.
+- Two page fixes followed the same way, `e865b774` at 12:53 PST and `ece8ca66` at 13:00 PST: Plant and Needs you say "Waiting for the first read" in the first seconds after a load, where they said "Not readable: store" although the store was readable. Their previous binaries: `/nvr/archive/cairn/backups/swarm-e865b774/cairn.previous` (`4172576e8bed`, the `3be680df` build) and `/nvr/archive/cairn/backups/swarm-ece8ca66/cairn.previous` (`93488ad65ea9`, the `e865b774` build).
 - Previous binary: `/nvr/archive/cairn/backups/swarm-3be680df/cairn.previous` (SHA-256 prefix `89708dc1586c`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-3be680df/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
 
 ## 2026-11-30 — Swarm view: Plant page live (CAIRN-909)
