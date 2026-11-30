@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: Capacity page live (CAIRN-913)
+
+- cairn binary `d763548f` installed as `~/.local/bin/cairn` by rename at 14:52 PST (from `1c6a036b`; swarm view code and tests only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- The page now has `/capacity`, "Capacity": who is low on context room by name, and how the rest stands by band; Plant shows its figure. Quota reads "not available". While any page of the view is open, the context window scan of the transcripts runs every 15 s (before: only for the present page, Line and Station).
+- Previous binary: `/nvr/archive/cairn/backups/swarm-d763548f/cairn.previous` (SHA-256 prefix `b46bde4092dd`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-d763548f/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: Station page live (CAIRN-912)
 
 - cairn binary `1c6a036b` installed as `~/.local/bin/cairn` by rename at 14:17 PST (from `ad25a726`; swarm view code and tests, the nested commit gate in `core/commit_gate.go`, optional pane names in `internal/lifecycle/wake`; no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
