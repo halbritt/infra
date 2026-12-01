@@ -1,0 +1,13 @@
+[Unit]
+Description=Fulfil the armed single-GPU Spot worker request
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 %h/git/infra/providers/gcp/g4-spot-launcher/launch.py
+Restart=on-failure
+RestartSec=90s
+UMask=0077
+
+[Install]
+WantedBy=default.target
