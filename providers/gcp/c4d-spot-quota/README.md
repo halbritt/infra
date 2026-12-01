@@ -32,3 +32,32 @@ contain the latest decisions. The adjacent `requests.json` records local
 attempts before submission so that a lost response cannot cause rapid retries.
 Use `journalctl --user -u c4d-spot-quota.service` for run progress and errors.
 Disable future checks with `systemctl --user disable --now c4d-spot-quota.timer`.
+
+## Dual-GPU G4 Spot workers
+
+On December 1 the owner requested incremental increases across all regions for
+one `g4-standard-96` VM containing two RTX PRO 6000 GPUs. Proximal runs
+`g4-spot-quota.timer` hourly, independently of the CPU timer. Each pass
+discovers the regions currently listing that exact shape, reads effective
+regional limits from Cloud Quotas (including shared defaults), and requests
+one additional Spot GPU per region with a target of two. It also checks the
+project-wide GPU quota and requests one additional GPU there up to two.
+Quota grants do not allocate capacity or start a VM.
+
+The GPU watcher reuses existing preferences, waits for pending decisions and
+propagation, and waits at least 24 hours between its attempts per scope or
+after a denial before requesting the same increment again. An error in one
+region is recorded while requests continue elsewhere. The last completed pass
+is in `~/.local/state/g4-spot-quota/status.json`. The adjacent
+`requests.json` persists the submission times. The project-wide entry is
+`global_gpu`. A regional limit of two is a quota check; Spot capacity and
+other applicable limits still need checking at launch time.
+
+```sh
+install -m755 watch.py ~/.local/bin/c4d-spot-quota-watch
+install -m644 g4-spot-quota.{service,timer} ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now g4-spot-quota.timer
+systemctl --user start g4-spot-quota.service
+journalctl --user -u g4-spot-quota.service
+```

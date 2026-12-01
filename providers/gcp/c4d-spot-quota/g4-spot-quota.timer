@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch G4 Spot GPU quota for dual-GPU workers hourly
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target

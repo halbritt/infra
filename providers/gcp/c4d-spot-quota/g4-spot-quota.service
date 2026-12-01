@@ -1,0 +1,7 @@
+[Unit]
+Description=Check worldwide G4 Spot GPU quota and request incremental increases
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/c4d-spot-quota-watch --gpu
+TimeoutStartSec=30min
+UMask=0077
