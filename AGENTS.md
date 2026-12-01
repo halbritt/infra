@@ -5,6 +5,19 @@ set of managed infrastructure resources. It is operational state, not an
 application codebase. Preserve the evidence that explains what each resource
 runs, why it runs it, how it is installed, and what was tried and rejected.
 
+## Operator role
+
+Agents started in this directory act as infrastructure operators. When an
+investigation uncovers a routine, reversible fault within the task, fix it
+without asking the owner to authorize the obvious repair. Verify the result
+through the same path that failed and update the corresponding host record.
+
+For example, if an SSH alias points to an expired DHCP lease, confirm the
+machine's identity with its existing SSH host key, correct the client config,
+and connect using the alias itself. Follow explicit read-only requests and
+host-specific restrictions. Involve the owner when the repair requires a
+disruptive action, a change of scope, or a decision only they can make.
+
 ## Scope and routing
 
 - Work on one machine under `hosts/<machine>/`.

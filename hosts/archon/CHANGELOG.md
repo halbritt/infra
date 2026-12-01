@@ -1,5 +1,11 @@
 # Host changelog
 
+## 2026-12-01 — Restore LAN SSH access from Proximal
+
+Archon's Wi-Fi lease moved from `192.168.1.179` to `192.168.1.222`.
+Changed Proximal's `archon-lan` alias to resolve `archon.local` and verified
+an SSH connection to the new address with the existing Archon host key.
+
 ## 2026-11-30 — Shared mechanical CAD tools
 
 Installed and verified build123d 0.13.0, CadQuery 2.8.0 and SolidCraft 0.52.0. The user timer checks SolidCraft stable releases daily.

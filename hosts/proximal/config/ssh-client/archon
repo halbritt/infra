@@ -1,0 +1,15 @@
+# Archon over Tailscale or the local Wi-Fi network
+Host archon
+	HostName 100.100.42.51
+	HostKeyAlias archon
+
+Host archon-lan
+	HostName archon.local
+	HostKeyAlias archon
+
+Host archon archon-lan
+	User halbritt
+	IdentityFile ~/.ssh/id_ed25519
+	IdentitiesOnly yes
+	ServerAliveInterval 30
+	ServerAliveCountMax 3

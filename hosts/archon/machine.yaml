@@ -12,7 +12,7 @@
   },
   "network": {
     "lan_interface": "wlo1",
-    "lan_address": "192.168.1.179",
+    "lan_address": "192.168.1.222",
     "tailnet_address": "100.100.42.51",
     "tailnet_dns_name": "archon.tail0ecc2e.ts.net"
   },
