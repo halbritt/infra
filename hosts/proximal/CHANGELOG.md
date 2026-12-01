@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: the earlier page is retired, `/classic` redirects (CAIRN-916 part B)
+
+- cairn binary `42dbd2b8` installed as `~/.local/bin/cairn` by rename at 17:52 PST (from `15327e5f`; swarm view code, tests and its document only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- The earlier page is deleted with its assets and routes (`/api/swarm/landing`, `campaign`, `panes`, `action/*`, `event`, the campaign stream): they answer 404 to a signed-in reader. `/classic` redirects to Plant and `/classic?campaign=NAME` to that campaign's Line; the token link still signs in. The coordinator-lineage history, former-member details and inactive campaign snapshots that only the earlier page showed are retired with it (the owner's decision). The six screens are Plant `/`, Needs you, Line, Station, Capacity and Shift activity. The browser now receives the context window source only when it changes.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-42dbd2b8/cairn.previous` (SHA-256 prefix `959648dee68a`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-42dbd2b8/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: message bodies with a Git commit ID are shown (CAIRN-916)
 
 - cairn binary `15327e5f` installed as `~/.local/bin/cairn` by rename at 16:10 PST (from `6a043dc4`; swarm view code and tests only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
