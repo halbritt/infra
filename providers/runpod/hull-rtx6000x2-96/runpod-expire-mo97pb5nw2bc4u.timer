@@ -1,0 +1,8 @@
+[Unit]
+Description=Ten-hour RunPod deadline for mo97pb5nw2bc4u
+[Timer]
+OnCalendar=2026-12-02 07:50:44 UTC
+AccuracySec=1s
+Persistent=true
+[Install]
+WantedBy=timers.target

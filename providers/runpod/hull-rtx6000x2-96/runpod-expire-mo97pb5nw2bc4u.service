@@ -1,0 +1,8 @@
+[Unit]
+Description=Terminate hull RunPod mo97pb5nw2bc4u at its lease deadline
+StartLimitIntervalSec=0
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/state/runpod-leases/mo97pb5nw2bc4u/expiry.py
+Restart=on-failure
+RestartSec=60
