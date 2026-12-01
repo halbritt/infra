@@ -32,11 +32,11 @@ def write_json(path, value):
 
 
 def next_action(state, now):
+    if state['phase'] == 'blocked':
+        return 'blocked'
     if state.get('in_flight'):
         raise RuntimeError('Unreconciled prior turn; inspect its events/effects before recovery')
     phase = state['phase']
-    if phase == 'blocked':
-        return phase
     if phase == 'new':
         return 'bootstrap'
     if phase == 'registered':
@@ -280,8 +280,7 @@ class Supervisor:
     def tick(self):
         action = next_action(self.state, time.time())
         if action == 'blocked':
-            print('BLOCKED: inspect state.json; never blind-retry a failed or uncertain turn')
-            return
+            raise SystemExit('BLOCKED: inspect state.json; never blind-retry a failed or uncertain turn')
         self.heartbeat()
         if action == 'bootstrap':
             self.run_turn('bootstrap')

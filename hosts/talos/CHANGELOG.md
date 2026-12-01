@@ -1,5 +1,22 @@
 # Host changelog
 
+## 2026-12-01 — Repair stalled RCEB agent replacement
+
+- Owner reported the driving agent down. The controller had blocked on a Cairn
+  heartbeat at 2026-11-25 15:39 PST: client schema 94 could not read database
+  schema 95. Its preceding Codex turn completed and left no in-flight attempt.
+- Replaced the stale `ae498426` CLI with proximal's `42dbd2b8` build after
+  verifying protocol negotiation; verified the existing execution's heartbeat.
+  Backup binary and original state: `~/.cache/rceb-recovery-20261201/`.
+  Resumed only the overdue handoff before the requested fresh conversation,
+  retaining `gpt-6.2-astra` on the `codex-harm` subscription.
+- Blocked timer ticks now fail visibly without overwriting the original failure
+  or replaying uncertain effects. Regression coverage verifies repeated blocked
+  ticks preserve the incident. `mise run test`: 158 tests, 148 passed and 10
+  opt-in host integration checks skipped; infrastructure validation passed.
+  Compiler Driver units and the pinned checkout remain under their existing
+  ownership.
+
 ## 2026-11-30 — Shared mechanical CAD tools
 
 Installed and verified build123d 0.13.0, CadQuery 2.8.0 and SolidCraft 0.52.0. The user timer checks SolidCraft stable releases daily.

@@ -78,3 +78,18 @@ Do not clear `in_flight` until the original process and native effects have
 been reconciled. Authentication/quota failure requires repair on the existing
 subscription route, never a model/account/API fallback. Recurring operation
 starts with `systemctl --user enable --now striatum-rceb-supervisor.timer`.
+
+Blocked ticks exit unsuccessfully so systemd retains a visible failure; they
+preserve the original incident and do not replay a turn. An active timer alone
+is not evidence of a healthy agent. Check the service result and rotation phase.
+
+On 2026-12-01 the client installed on Talos (`ae498426`, schema 94) was found
+incompatible with the shared Cairn database (schema 95), blocking heartbeats
+since November 25. The verified proximal client `42dbd2b8` was installed
+atomically as `~/.local/bin/cairn`; its SHA256 is
+`4d804107cffb21868e3504aa124b122943881d40ff44876735206ba07ced3557`.
+The old binary and rotation state remain in
+`~/.cache/rceb-recovery-20261201/`. Protocol negotiation and the existing
+execution's heartbeat succeeded before resuming its overdue handoff. Include
+this host's CLI in future Cairn schema-upgrade compatibility checks. Do not
+downgrade the shared database or change session credentials to repair a client.

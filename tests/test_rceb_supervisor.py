@@ -13,6 +13,22 @@ spec.loader.exec_module(module)
 
 
 class RotationTests(unittest.TestCase):
+    def test_blocked_ticks_fail_without_replaying_or_overwriting_incident(self):
+        with tempfile.TemporaryDirectory() as directory:
+            supervisor = self.supervisor(directory)
+            supervisor.state.update(phase='blocked', failure={'message': 'schema mismatch'},
+                                    in_flight={'attempt': 'possibly-effectful'})
+            supervisor.save()
+            before = supervisor.path.read_bytes()
+            with patch.object(supervisor, 'heartbeat') as heartbeat, \
+                    patch.object(supervisor, 'run_turn') as run:
+                for _ in range(2):
+                    with self.assertRaisesRegex(SystemExit, 'BLOCKED'):
+                        supervisor.tick()
+                    self.assertEqual(supervisor.path.read_bytes(), before)
+                heartbeat.assert_not_called()
+                run.assert_not_called()
+
     def test_handoff_precedes_rotation_and_blocks_work(self):
         state = {'phase': 'active', 'rotate_at': 10000}
         self.assertEqual(module.next_action(state, 8199), 'work')
