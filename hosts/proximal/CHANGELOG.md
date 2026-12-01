@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-12-01 — Swarm view: the owner's Station actions for agents in no campaign, and Reply (CAIRN-919)
+
+- cairn binary `d2e364be` installed as `~/.local/bin/cairn` by rename at 15:55 PST (from `1b12a8fe`; swarm view code, tests and documents only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic. A read-only look at nine screens at 1280 and 390 px found status 200, no page error and no overflow; no action was used on the live page.
+- Under the owner's decision 3 of 2026-11-30, Station now lets the owner write to an agent in no campaign, replace the owner's own pending notice to it, cancel one delivery after a preview and cancel a registered wait. The owner can reply to a request addressed to the owner from Station and from Needs you; the reply names the request as its cause and does not acknowledge it. An open ledger decision that the owner owns reads "waiting on decision from owner". These are the first writes of the page for agents outside a campaign; each is checked by the server at the time of the action.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-d2e364be/cairn.previous` (SHA-256 prefix `efd71c8787d9`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-d2e364be/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-12-01 — Swarm view: agent directory, linked agent IDs, record of a stopped agent (CAIRN-935)
 
 - cairn binary `1b12a8fe` installed as `~/.local/bin/cairn` by rename at 14:29 PST (from `42dbd2b8`; between the two, trunk changed swarm view code, tests, documents, the Makefile and `mise.toml` test tasks only; read-only store reads, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic. A read-only look at nine screens at 1280 and 390 px found status 200, no page error and no overflow.
