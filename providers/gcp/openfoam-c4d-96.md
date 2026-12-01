@@ -14,7 +14,31 @@ instance-specific SSH public keys and has no service account.
 gcloud compute ssh halbritt@openfoam-c4d-96 --project=heath-stuff --zone=us-central1-b
 ```
 
-## Which solver runs
+## Replacement after preemption on November 30
+
+GCE preempted the us-central1-b allocation at 13:43 Pacific. At the owner's
+request a new `openfoam-c4d-96` (instance ID `4488246543968871970`) started
+in **us-central1-f** at 16:46 Pacific. It has the same image, shape, SSH access
+and auto-deleting 80 GiB boot disk. The replacement retains the original
+20:55:16 Pacific deletion deadline. The cached running cost is $1.7071/hour
+including the boot disk and public IPv4, before traffic.
+
+```sh
+gcloud compute ssh halbritt@openfoam-c4d-96 --project=heath-stuff --zone=us-central1-f
+```
+
+The current proximal reference now selects the native Resolute v2606 interFoam.
+Its adjacent `NATIVE_STAMP_EVIDENCE.txt` records the baseline comparison at
+both hull speeds. The reference and Python environment were restored and the
+project's reference identity check passed on this worker with the native
+solver as the default. The 196 native runtime hashes match proximal. The
+worker's OS requires newer libevent packages, so the older matching core and
+pthreads libraries are scoped to the OpenFOAM user's library directory. The
+worker's file manifest for this layout is `~/openfoam-check/native-worker.sha256`.
+Both native and optional Noble-container solvers completed the 48-rank test.
+The experimental Zen 5 solver is available under `~/foam-bench/zen`.
+
+## Solver setup on the earlier us-central1-b worker
 
 The native OpenCFD v2606 Resolute package is `2606.0~rc2-1`. Its interFoam
 SHA-256 is `9be7b1cf5d0da58a2ac03f193caccc52e19e685fb60fdac35a45145c3cd33d02`.
