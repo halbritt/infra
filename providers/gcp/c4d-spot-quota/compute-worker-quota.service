@@ -1,0 +1,7 @@
+[Unit]
+Description=Check worldwide compute worker quotas and request incremental increases
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/c4d-spot-quota-watch --workers
+TimeoutStartSec=30min
+UMask=0077

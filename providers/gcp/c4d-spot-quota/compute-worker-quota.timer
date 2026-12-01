@@ -1,0 +1,7 @@
+[Unit]
+Description=Watch CPU, GPU and VM count quotas hourly
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target

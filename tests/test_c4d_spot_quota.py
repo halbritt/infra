@@ -1,4 +1,7 @@
+import json
 import runpy
+import tempfile
+from unittest.mock import Mock, patch
 import unittest
 from pathlib import Path
 
@@ -52,3 +55,36 @@ class RegionalQuotaTests(unittest.TestCase):
             {'applicableLocations': ['us-west1', 'us-east1'], 'details': {'value':'1'}},
         ]}
         self.assertEqual(watch['gpu_limits'](info), {'us-east1': {'limit':1}, 'us-west1': {'limit':2}})
+
+    def test_family_quota_scopes_and_zero_default(self):
+        info = {'dimensionsInfos': [
+            {'applicableLocations': ['us-east1'], 'dimensions': {'vm_family':'C4D', 'region':'us-east1'},
+             'details': {'value':'96'}},
+            {'applicableLocations': ['us-east1', 'us-west1'], 'details': {}},
+            {'applicableLocations': ['us-west1'], 'dimensions': {'vm_family':'N4A'},
+             'details': {'value':'200'}},
+        ]}
+        self.assertEqual(watch['family_limits'](info, {'vm_family':'C4D'}),
+                         {'us-east1':96, 'us-west1':0})
+        self.assertEqual(watch['family_limits'](info, {'vm_family':'N4A'}),
+                         {'us-east1':0, 'us-west1':200})
+
+    def test_daily_limit_is_shared_and_does_not_record_a_submission(self):
+        submit = watch['submit_preference']
+        with tempfile.TemporaryDirectory() as directory:
+            states = [Path(directory) / name for name in ('cpu', 'gpu')]
+            for path in states:
+                path.mkdir()
+            error = RuntimeError('429 Quota Increase Requests per day')
+            with patch.dict(submit.__globals__, STATE=states[0]), patch.dict(
+                    submit.__globals__, gcloud=Mock(side_effect=error)):
+                attempts = {}
+                self.assertIsNone(submit([], attempts, 'first', 2, 'pref'))
+                self.assertEqual(attempts, {})
+            with patch.dict(submit.__globals__, STATE=states[1], gcloud=lambda *a: self.fail('unexpected submission')):
+                self.assertIsNone(submit([], {}, 'second', 2, 'pref'))
+                self.assertFalse((states[1] / 'requests.json').exists())
+            retry = Path(directory) / 'gce-quota-submissions' / 'retry.json'
+            retry.write_text(json.dumps({'after': 0}))
+            with patch.dict(submit.__globals__, STATE=states[1], gcloud=lambda *a: {'reconciling': True}):
+                self.assertEqual(submit([], {}, 'second', 2, 'pref'), {'reconciling': True})
