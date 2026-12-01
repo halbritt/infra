@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-11-30 — Swarm view: message bodies with a Git commit ID are shown (CAIRN-916)
+
+- cairn binary `15327e5f` installed as `~/.local/bin/cairn` by rename at 16:10 PST (from `6a043dc4`; swarm view code and tests only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
+- Line, Station and Needs you withheld a whole message body when it held a full Git commit ID (14 of the newest 30 messages of one campaign Line); the earlier page at `/classic` showed them. Now a full object ID that local Git confirms as a commit of the configured repository passes the generic long-token check (one `git cat-file --batch-check` per opened message, 1 s limit, any failure withholds). Every other forbidden value still withholds the whole field.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-15327e5f/cairn.previous` (SHA-256 prefix `8f369152daf0`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-15327e5f/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: message read on Line, write to the lead, held work on Station (CAIRN-916 part A)
 
 - cairn binary `6a043dc4` installed as `~/.local/bin/cairn` by rename at 15:53 PST (from `60bed817`; swarm view code and tests only, read-only store reads, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
