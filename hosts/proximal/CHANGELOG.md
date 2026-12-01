@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-12-01 — Swarm view: agent directory, linked agent IDs, record of a stopped agent (CAIRN-935)
+
+- cairn binary `1b12a8fe` installed as `~/.local/bin/cairn` by rename at 14:29 PST (from `42dbd2b8`; between the two, trunk changed swarm view code, tests, documents, the Makefile and `mise.toml` test tasks only; read-only store reads, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic. A read-only look at nine screens at 1280 and 390 px found status 200, no page error and no overflow.
+- The page has a new screen `/agents`, "Agents": every online agent with line, model, harness, host and Herdr pane, a search, and links to its Station, inbox and message control. Every agent ID on any screen is a link to that agent's Station. The Station of a stopped or offline session shows its record: last reported identity and a read-only inbox (held, queued, the newest 20 ended deliveries, with how each ended). Capacity names the agents of each context group. The phone navigation has five destinations on one line.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-1b12a8fe/cairn.previous` (SHA-256 prefix `4d804107cffb`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-1b12a8fe/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-11-30 — Swarm view: the earlier page is retired, `/classic` redirects (CAIRN-916 part B)
 
 - cairn binary `42dbd2b8` installed as `~/.local/bin/cairn` by rename at 17:52 PST (from `15327e5f`; swarm view code, tests and its document only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic.
