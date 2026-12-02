@@ -1,5 +1,11 @@
 # Changelog — peecee
 
+## 2026-12-02 — Install the REA CLI
+
+Installed [REA](config/rea/README.md) 7.0.0 for native Windows. Verified ZIP
+inventory and static JavaScript inspection on a temporary fixture from a fresh
+SSH session. The scoped Ghidra provider check passed with Ghidra 12.2 and JDK 25.
+
 ## 2026-12-02 — Install PyGhidra MCP for native Windows
 
 Installed [PyGhidra MCP](config/pyghidra-mcp/README.md) 0.3.0 for `halbr`.
