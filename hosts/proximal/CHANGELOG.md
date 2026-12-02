@@ -1,5 +1,25 @@
 # Changelog — proximal (system)
 
+## 2026-12-02 — Shift history for ledger changes and trunk landings
+
+At 02:19 PST proximal installed Cairn `f09e8171` (SHA-256 prefix `d7864619a9d4`) and restarted the API and Swarm view. The managed database advanced from schema 96 to 98. Migration 097 records ledger status changes. Migration 098 accepts successful trunk landings from the dedicated `git-land` profile. The API and the Swarm process both reported the installed revision. The hosted profile reconnected to the API.
+
+The previous API, CLI and Swarm flags are in `/nvr/archive/cairn/backups/swarm-capacity-shift-20261202/`. To roll back the application, run the following as the service user. The API previously ran a different binary from the installed CLI and Swarm view.
+
+```sh
+backup=/nvr/archive/cairn/backups/swarm-capacity-shift-20261202
+mv ~/.local/share/cairn/event-profiles/git-land.token "$backup/git-land.token.disabled"
+install -m 0755 "$backup/api.previous" ~/.local/bin/cairn.rollback &&
+  mv -f ~/.local/bin/cairn.rollback ~/.local/bin/cairn &&
+  systemctl --user restart cairn-api.service
+go version -m "/proc/$(systemctl --user show -p MainPID --value cairn-api.service)/exe" | grep 'vcs.revision=ed747c8e'
+install -m 0755 "$backup/cairn.previous" ~/.local/bin/cairn.rollback &&
+  mv -f ~/.local/bin/cairn.rollback ~/.local/bin/cairn &&
+  systemctl --user restart cairn-swarm.service
+```
+
+The rollback retains recorded history. To pause the ledger journal as well, run `ALTER TABLE cairn.campaign_ledger_item DISABLE TRIGGER campaign_ledger_transition` in the managed database. Use `ENABLE TRIGGER campaign_ledger_transition` on the same table to resume recording. Move the saved token back to its original path when reenabling landing notices.
+
 ## 2026-12-02 — Swarm inbox, browser tabs and agent attribution
 
 At 01:29 PST proximal installed Cairn `b71a734e` (SHA-256 prefix `b318e44de897`) and restarted `cairn-swarm.service`. CAIRN-936 through CAIRN-940 are active. The code landed in `ae127350`. The release uses the existing database schema.
