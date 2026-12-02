@@ -1,0 +1,54 @@
+{
+  "schema": "cairn.swarm-subscriptions/1",
+  "subscriptions": [
+    {
+      "name": "claude",
+      "account": "claude",
+      "harness": "claude",
+      "bindings": [
+        "claude-one"
+      ]
+    },
+    {
+      "name": "claude-harm",
+      "account": "claude-harm",
+      "harness": "claude",
+      "bindings": [
+        "claude-two"
+      ]
+    },
+    {
+      "name": "codex",
+      "account": "codex",
+      "harness": "codex",
+      "bindings": [
+        "codex-one"
+      ]
+    },
+    {
+      "name": "codex-harm",
+      "account": "codex-harm",
+      "harness": "codex",
+      "bindings": [
+        "codex-two",
+        "striatum-rceb-codex-harm"
+      ]
+    },
+    {
+      "name": "codex-3",
+      "account": "codex-3",
+      "harness": "codex",
+      "bindings": [
+        "codex-three"
+      ]
+    },
+    {
+      "name": "Google AI Ultra",
+      "account": "gemini",
+      "harness": "agy",
+      "bindings": [
+        "agy-one"
+      ]
+    }
+  ]
+}
