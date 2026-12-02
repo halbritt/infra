@@ -1,5 +1,11 @@
 # Changelog — proximal (system)
 
+## 2026-12-01 — Swarm view: the owner can cancel one pending request, also to a stopped agent
+
+- cairn binary `39a53e6f` installed as `~/.local/bin/cairn` by rename at 16:50 PST (from `d2e364be`; swarm view code, tests and documents only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic. A read-only look at nine screens at 1280 and 390 px found status 200, no page error and no overflow; no action was used on the live page.
+- The owner's requirement of 2026-12-01 ("In the future I should be able to cancel a request"): "Cancel this request" is in the detail of a "Stopped" row of Needs you and on the inbox of the recipient, also on the record of a stopped session. It cancels exactly one delivery of kind request with the existing operator cancellation (code `operator_cancelled`), after a preview; a notice and every other delivery of that inbox stay as they are. It does not use `stopped-inbox-expire`.
+- Previous binary: `/nvr/archive/cairn/backups/swarm-39a53e6f/cairn.previous` (SHA-256 prefix `7b24f42018e2`). Back: `install -m 0755 /nvr/archive/cairn/backups/swarm-39a53e6f/cairn.previous ~/.local/bin/cairn.new && mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn && systemctl --user restart cairn-swarm.service`.
+
 ## 2026-12-01 — Swarm view: the owner's Station actions for agents in no campaign, and Reply (CAIRN-919)
 
 - cairn binary `d2e364be` installed as `~/.local/bin/cairn` by rename at 15:55 PST (from `1b12a8fe`; swarm view code, tests and documents only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic. A read-only look at nine screens at 1280 and 390 px found status 200, no page error and no overflow; no action was used on the live page.
