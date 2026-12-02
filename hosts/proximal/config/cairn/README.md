@@ -91,6 +91,16 @@ tailnet addresses (`tailscale status` shows them) to the list, install it and
 restart the unit. Never add proximal's own addresses: the server refuses to
 start with a list that names an address of its own host.
 
+Shift requires schema 98 in the managed Cairn database. Migration 097 records ledger status changes from cutover. Migration 098 stores notices of successful trunk landings. On this host `~/.local/bin/git-land` uses the script in `~/git/cairn/scripts`. The API authenticates it with the dedicated `git-land` profile. For a fresh installation, run the following from a verified Cairn checkout after installing its binary.
+
+```sh
+CAIRN_DATABASE_URL='host=/var/run/postgresql port=5432 dbname=cairn user=halbritt sslmode=disable' cairn migrate
+python3 scripts/provision-event-profiles.py --repo "$HOME/git/cairn" git-land
+systemctl --user restart cairn-api.service
+```
+
+To suspend new landing notices, move `~/.local/share/cairn/event-profiles/git-land.token` to a private backup. Move it back to resume. Past notices stay visible.
+
 Install or change:
 
 ```sh
