@@ -1,5 +1,11 @@
 # Changelog — peecee
 
+## 2026-12-02 — Install PyGhidra MCP for native Windows
+
+Installed [PyGhidra MCP](config/pyghidra-mcp/README.md) 0.3.0 for `halbr`.
+From a fresh SSH login, the local stdio client initialized the Windows server,
+listed the contents of an empty temporary Ghidra project, and closed it cleanly.
+
 ## 2026-11-26 — restore the Revopoint POP 4 USB connection
 
 Dell Display and Peripheral Manager had **Prioritize External Webcam** enabled
