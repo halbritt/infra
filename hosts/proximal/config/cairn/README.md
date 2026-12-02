@@ -61,6 +61,8 @@ CAIRN-886).
 | Base unit | `~/.config/systemd/user/cairn-swarm.service`: cairn `integrations/systemd/cairn-swarm.service` without the two `cairn-store.service` dependency lines |
 | Database drop-in | `cairn-swarm.service.d/50-managed-database.conf`: [`managed-database.conf`](managed-database.conf), as for the other Cairn units |
 | Flags drop-in | `cairn-swarm.service.d/flags.conf`: [`cairn-swarm-flags.conf`](cairn-swarm-flags.conf) |
+| Capacity subscriptions | [swarm-subscriptions.json](swarm-subscriptions.json) maps each known Cairn binding to the quota account used by its harness. Install it as `~/.config/cairn/swarm-subscriptions.json`. |
+| Capacity readers | The flags drop-in selects agent-usage at `http://127.0.0.1:8796/api/machine/quotas/v1` and the token dashboard at `http://127.0.0.1:3002/api/daily-burn`. Each service reports on its own schedule. |
 | Device list | `~/.config/cairn/swarm-tailnet-clients`: [`swarm-tailnet-clients`](swarm-tailnet-clients) |
 | Host files it reads | Read-only, numbers and model names only, while a page is open: Claude transcripts, Codex rollouts and, since cairn `3dc918fe` (2026-11-29, CAIRN-863), the Antigravity conversation stores `~/.gemini/antigravity-cli/conversations/SESSION.db` with their `-wal`. No lock is taken and no file is created beside them. Since cairn `262cb954` (2026-11-29, CAIRN-892 and CAIRN-905) it also takes one line of text for each live session, shown on the page and not kept: the first line of the newest typed prompt from each client's own `history.jsonl` (`~/.claude*`, `~/.codex*`, `~/.gemini/antigravity-cli`), or the first line of the agent message that started an Antigravity conversation; `--prompt-lines=false` turns that off. It also asks Herdr for the panes. |
 | Tailscale Serve | `https` port 8087 proxies to the Unix socket `/run/user/1000/cairn-swarm/tailnet.sock` (made by `RuntimeDirectory=cairn-swarm`; a lock file beside it allows one server) |
@@ -93,6 +95,7 @@ Install or change:
 
 ```sh
 install -d -m 0755 ~/.config/cairn
+install -m 0644 hosts/proximal/config/cairn/swarm-subscriptions.json ~/.config/cairn/swarm-subscriptions.json
 install -m 0644 hosts/proximal/config/cairn/swarm-tailnet-clients ~/.config/cairn/swarm-tailnet-clients
 install -m 0644 hosts/proximal/config/cairn/cairn-swarm-flags.conf \
   ~/.config/systemd/user/cairn-swarm.service.d/flags.conf
