@@ -1,5 +1,19 @@
 # Changelog — proximal (system)
 
+## 2026-12-02 — Swarm inbox, browser tabs and agent attribution
+
+At 01:29 PST proximal installed Cairn `b71a734e` (SHA-256 prefix `b318e44de897`) and restarted `cairn-swarm.service`. CAIRN-936 through CAIRN-940 are active. The code landed in `ae127350`. The release uses the existing database schema.
+
+At 1280 and 390 px, a signed-in browser opened all seven screens at once. The seventh showed a snapshot and acquired a live connection after other tabs closed. Plant showed five requests from online senders and retained all 169 in its total. The stopped station for agent-2445 offered two message reads. Shift linked 17 stop records over seven days, and the directory identified two agents sharing a Herdr pane. No live message body was opened. The disposable browser fixture verified opening and clearing the body. The full integration suite and `make check` passed. The service answered on loopback, and the tailnet endpoint refused this host as configured.
+
+To roll back the binary and restart the view, run:
+
+```sh
+install -m 0755 /nvr/archive/cairn/backups/swarm-b71a734e/cairn.previous ~/.local/bin/cairn.new &&
+  mv -f ~/.local/bin/cairn.new ~/.local/bin/cairn &&
+  systemctl --user restart cairn-swarm.service
+```
+
 ## 2026-12-01 — Swarm view: the owner can cancel one pending request, also to a stopped agent
 
 - cairn binary `39a53e6f` installed as `~/.local/bin/cairn` by rename at 16:50 PST (from `d2e364be`; swarm view code, tests and documents only, no schema change). Only `cairn-swarm.service` was restarted. Loopback answered 200, the tailnet address answered 403 from this host as designed, and the journal showed no panic. A read-only look at nine screens at 1280 and 390 px found status 200, no page error and no overflow; no action was used on the live page.
