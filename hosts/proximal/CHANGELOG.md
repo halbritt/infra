@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-02 — Live quota and token usage on Capacity
+
+At 02:38 PST proximal installed Cairn `0b739e57` (SHA-256 prefix `c8d4c046830d`), installed the six-account subscription map and restarted `cairn-swarm.service`. The API process continued at `f09e8171` on schema 98. Capacity reads the local quota and daily token services independently. It lists agents whose subscription could not be identified. Plant shows the quota window with the least remaining allowance.
+
+At 1280 × 800, the live Plant and Capacity pages measured 1459 and 2545 px tall. At 390 × 844 they measured 2226 and 3312 px. Both fit the viewport width and displayed the quota on the first phone screen. Capacity showed six subscriptions and 626,905,430 tokens since midnight UTC at the first read. Shift showed two real landings and zero completed assignments or settled decisions in each of the 8-, 24- and 168-hour windows, matching a direct database count.
+
+To restore the prior flags and binary, run the following as the service user. The prior flags do not reference the subscription map.
+
+```sh
+backup=/nvr/archive/cairn/backups/swarm-0b739e57
+install -m 0644 "$backup/flags.previous" ~/.config/systemd/user/cairn-swarm.service.d/flags.conf &&
+  install -m 0755 "$backup/cairn.previous" ~/.local/bin/cairn.rollback &&
+  mv -f ~/.local/bin/cairn.rollback ~/.local/bin/cairn &&
+  systemctl --user daemon-reload &&
+  systemctl --user restart cairn-swarm.service
+```
+
 ## 2026-12-02 — Shift history for ledger changes and trunk landings
 
 At 02:19 PST proximal installed Cairn `f09e8171` (SHA-256 prefix `d7864619a9d4`) and restarted the API and Swarm view. The managed database advanced from schema 96 to 98. Migration 097 records ledger status changes. Migration 098 accepts successful trunk landings from the dedicated `git-land` profile. The API and the Swarm process both reported the installed revision. The hosted profile reconnected to the API.

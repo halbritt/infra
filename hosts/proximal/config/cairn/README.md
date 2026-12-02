@@ -35,7 +35,7 @@ re-registration is part of this relocation.
 
 ## Runtime, semantic worker, and lifecycle hooks
 
-- The API, Swarm UI and installed CLI run Cairn `f09e8171` (SHA-256 prefix `d7864619a9d4`). See the [host changelog](../../CHANGELOG.md#2026-12-02--shift-history-for-ledger-changes-and-trunk-landings) for the schema cutover, producer and rollback.
+- The Swarm UI and installed CLI run Cairn `0b739e57` (SHA-256 prefix `c8d4c046830d`). The API process runs `f09e8171` on schema 98. The host changelog records the [Capacity reader configuration and rollback](../../CHANGELOG.md#2026-12-02--live-quota-and-token-usage-on-capacity) and the [Shift schema cutover and landing producer](../../CHANGELOG.md#2026-12-02--shift-history-for-ledger-changes-and-trunk-landings).
 - `cairn-api.service` uses drop-in `zz-c301-api-rust.conf` to run `~/.local/bin/cairn serve --semantic-rust-config ~/.local/share/cairn/semantic-rust/configs/d6b1b845e456d4e9…/semantic-rust-embed.json ...` with Rust `cairn-semantic-embed` query/document workers from `semantic-rust/payloads/834eda5e…`. The config is a byte-identical, content-addressed copy (since 2026-11-24, w24) of the former `go-rollout-d809e8f3/semantic-rust-embed.json`, so the API no longer depends on any rollout directory.
 - `cairn-presence.service` uses `zz-c301-go-presence.conf` to run `~/.local/bin/cairn-lifecycle coordination watch --config-dir ~/.local/share/cairn/go-rollout-75517cc5/watcher-bindings` with its existing Codex wrapper arguments. That directory contains the sole Agy binding, `agy-one`.
 - Rollout and recovery for CAIRN-906 are recorded in the [host changelog](../../CHANGELOG.md#2026-11-30--retire-finished-agy-helpers-cairn-906). The API starts first because the watcher uses the guarded `agent-leave` request.
