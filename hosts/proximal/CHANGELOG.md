@@ -1,5 +1,13 @@
 # Changelog — proximal (system)
 
+## 2026-12-02 — Swarm view on a public address: swarm.harm.org
+
+- The owner asked for a publicly reachable address of the swarm view. cairn `9544a2e8` adds a public door; installed as `~/.local/bin/cairn` by rename at 17:23 PST (from `2046de3a`; only that commit between them). Previous binary: `/nvr/archive/cairn/backups/swarm-9544a2e8/cairn.previous` (SHA-256 prefix `10c4ab3f3111`).
+- `cairn-swarm.service` flags: `--public-socket %t/cairn-swarm/public.sock --public-origin https://swarm.harm.org`. Sign-in there only with the token in `~/.local/share/cairn/swarm-public.token` (separate from the loopback token); a wrong token answers after one second. The loopback and tailnet doors are unchanged (loopback 200, tailnet 403 from this host as designed).
+- Cloudflare tunnel ingress: `swarm.harm.org` to that socket, in both configs; `cloudflared.service` restarted at 17:23:57. Checked from outside: page 200, API without a session 401, wrong token 401, foreign origin 403; signed in with the link at 1280 and 390 px, live stream. Other hostnames still answer.
+- Cloudflare Access was the first choice but Zero Trust is not enabled on the account; the code supports adding it later (`--access-team`, `--access-aud`, `--access-email`).
+- Back: remove the two `--public-*` flags from the drop-in and the `swarm.harm.org` ingress rule, reinstall both, restart both units.
+
 ## 2026-12-02 — Live quota and token usage on Capacity
 
 At 02:38 PST proximal installed Cairn `0b739e57` (SHA-256 prefix `c8d4c046830d`), installed the six-account subscription map and restarted `cairn-swarm.service`. The API process continued at `f09e8171` on schema 98. Capacity reads the local quota and daily token services independently. It lists agents whose subscription could not be identified. Plant shows the quota window with the least remaining allowance.

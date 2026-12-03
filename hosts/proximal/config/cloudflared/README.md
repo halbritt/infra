@@ -53,6 +53,7 @@ no explicit DNS record of its own — onto Pages. Do not point it back at `harm.
 | `dram.harm.org` | `http://localhost:3011` |
 | `plane.harm.org` | `http://localhost:8190` |
 | `pastebin.harm.org` | `https://proximal.tail0ecc2e.ts.net:18081` (existing live route reconciled September 8) |
+| `swarm.harm.org` | `unix:/run/user/1000/cairn-swarm/public.sock` (Cairn swarm view, public door; [`../cairn`](../cairn/) "Swarm view") |
 
 ## Files -> install paths
 

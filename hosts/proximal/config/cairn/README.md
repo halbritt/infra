@@ -52,11 +52,15 @@ Earlier hook rollout from 2026-11-23 (source `ae498426`; see the host changelog 
 campaign over stored coordination state (cairn `docs/swarm-view.md`,
 CAIRN-826). Activated on 2026-11-27; the tailnet address was added on
 2026-11-28 by the owner's decision ("Put it on a URL that I can click on",
-CAIRN-886).
+CAIRN-886). The public address was added on 2026-12-02 by the owner's
+decision ("make a publicly reachable url that I can use for that"; sign-in by
+page token, chosen over Cloudflare Access because Zero Trust is not enabled on
+the account), cairn `9544a2e8`.
 
 | What | Where |
 | --- | --- |
 | Page, tailnet | `https://proximal.tail0ecc2e.ts.net:8087/` (tailnet only; opens signed in for the owner's tailnet login from the listed devices; no token) |
+| Page, public | `https://swarm.harm.org/` through the Cloudflare tunnel (see [`../cloudflared`](../cloudflared/)) to the Unix socket `/run/user/1000/cairn-swarm/public.sock`. Sign-in only with the token in `~/.local/share/cairn/swarm-public.token` (mode 0600, separate from the loopback token); `cairn swarm url --public-origin https://swarm.harm.org` prints the link. Revoke every device: delete that file, `systemctl --user restart cairn-swarm`, make a new link. Cloudflare Web Analytics injects a beacon script that the page's CSP blocks; harmless. |
 | Page, loopback | `http://127.0.0.1:8087/` (sign-in token in `~/.local/share/cairn/swarm-view.token`, mode 0600; `cairn swarm url` prints the link) |
 | Base unit | `~/.config/systemd/user/cairn-swarm.service`: cairn `integrations/systemd/cairn-swarm.service` without the two `cairn-store.service` dependency lines |
 | Database drop-in | `cairn-swarm.service.d/50-managed-database.conf`: [`managed-database.conf`](managed-database.conf), as for the other Cairn units |

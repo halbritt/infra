@@ -31,4 +31,6 @@ ingress:
     service: http://127.0.0.1:7332
   - hostname: mtc180.harm.org
     service: http://127.0.0.1:8882
+  - hostname: swarm.harm.org
+    service: unix:/run/user/1000/cairn-swarm/public.sock
   - service: http_status:404
