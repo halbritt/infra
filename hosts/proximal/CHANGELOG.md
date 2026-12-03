@@ -1,5 +1,20 @@
 # Changelog — proximal (system)
 
+## 2026-12-03 — Restore Striatum supervision wake notices
+
+The four-hour check timer was enabled but every publication since November 25
+16:00 failed with Cairn INVALID_REQUEST (missing notice action). Added the
+required action, summary and supersession topic; recorded the existing script
+and units in `config/striatum-next/`. The root had missed two engineering
+rulings while Talos repeatedly observed the same blocked graph. Timer liveness
+was incorrectly treated as evidence of supervision.
+
+Validation: `mise run test` passed (152 passed, 10 opt-in host checks skipped),
+and infrastructure validation passed. The installed service then succeeded and
+published event `727fb65c-493c-4235-a3eb-69524a28e847` to root2771 with
+the required fields; handling and productive progress are separate checks.
+
+
 ## 2026-12-02 — Swarm view on a public address: swarm.harm.org
 
 - The owner asked for a publicly reachable address of the swarm view. cairn `9544a2e8` adds a public door; installed as `~/.local/bin/cairn` by rename at 17:23 PST (from `2046de3a`; only that commit between them). Previous binary: `/nvr/archive/cairn/backups/swarm-9544a2e8/cairn.previous` (SHA-256 prefix `10c4ab3f3111`).

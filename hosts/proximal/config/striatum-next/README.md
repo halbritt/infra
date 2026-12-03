@@ -106,3 +106,19 @@ removed 2026-07-21 (see `../striatum/README.md`).
   rest exec `~/git/striatum-next/bin/striatum` — two build channels for one
   fleet (both durable, so left alone; converge when convenient by running one
   drive per graph from the chosen binary).
+
+## Four-hour Talos supervision notice
+
+`striatum-agent-check-wake.py` installs at
+`~/.local/libexec/striatum-agent-check-wake.py`; the matching
+`systemd-user/striatum-talos-agent-check.{service,timer}` install under
+`~/.config/systemd/user/`. The existing timer publishes a Cairn notice every
+four hours to the configured root session. Keep the destination and exact
+source version current when root ownership changes. It grants no new authority.
+
+On 2026-12-03, investigation of stalled commits found publication had failed
+since November 25 at 16:00: the command omitted the required notice action.
+It now supplies `review`, a summary, and a stable supersession topic. Verify
+the service exit status and actual Cairn event/delivery, not timer enablement.
+A successful publication alone does not prove the supervisor handled it or
+that engineering progressed.
