@@ -103,4 +103,4 @@ need the owner's steps; the host changelog records the result.
 
 Verified 2026-12-04 after the owner's steps: ChatGPT's discovery calls at 15:28 PST, the
 subscription at 15:38 PST, signed callback deliveries accepted in 0.3 to 0.4 s, and answers
-through the tunnel (16 of 16 requests answered). The subscription survived two service restarts.
+through the tunnel (11 of 11 bridge requests answered). The subscription survived two service restarts.
