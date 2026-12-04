@@ -1,5 +1,19 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Install Frank's voice bridge tunnel
+
+The owner asked for a direct connection from the ReSpeaker voice assistant to
+Frank and created a second OpenAI tunnel for it. At 13:31 PST
+`rsp-frank-bridge-tunnel.service` (user unit) started the tunnel client with
+`rsp-frank-bridge` from respeaker commit `5b5d5f3` as its stdio child. The
+service was active with no restarts, the health check passed after the first
+30 s long poll, and the bridge logged `waiting for ChatGPT and the hub; no
+active subscription`. It opens no network port. rsp-hub was restarted at 13:27
+PST from the same commit with `HUB_FRANK_BRIDGE` unset, so voice requests still
+take the Cairn path. Pending on the owner's side: the ChatGPT plugin and Frank's
+subscription. The [bridge record](config/rsp-frank-bridge/README.md) has the
+installed files, operation and how to turn it off.
+
 ## 2026-12-04 — Deploy OpenUI report viewer
 
 The requested OpenUI trial serves tailnet reports on port 8788. Its first report uses the kayak v18 promotion record. The [deployment notes](config/openui/README.md) record the renderer pin, verification, and withdrawal command.

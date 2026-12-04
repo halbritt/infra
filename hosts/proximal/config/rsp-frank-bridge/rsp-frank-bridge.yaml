@@ -1,0 +1,17 @@
+config_version: 1
+control_plane:
+  base_url: https://api.openai.com
+  tunnel_id: tunnel_6b1330d3f1d481918b4e101f954e9443
+  api_key: file:/home/halbritt/.config/missive/openai-tunnel-key
+health:
+  listen_addr: 127.0.0.1:0
+  url_file: /home/halbritt/.local/state/tunnel-client/rsp-frank-bridge-health.url
+admin_ui:
+  open_browser: false
+log:
+  level: info
+  format: json
+mcp:
+  commands:
+    - channel: main
+      command: /usr/bin/python3 -B /home/halbritt/.local/bin/rsp-frank-bridge
