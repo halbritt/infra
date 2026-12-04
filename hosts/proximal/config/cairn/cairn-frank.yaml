@@ -14,4 +14,4 @@ log:
 mcp:
   commands:
     - channel: main
-      command: /home/halbritt/.local/share/cairn/deployments/frank-tunnel-20261110/cairn mcp --messaging --socket /home/halbritt/.local/share/cairn/api.sock --token-file /home/halbritt/.local/share/cairn/hosted-agent.token --repo /home/halbritt/git/cairn --task frank-tunnel --run tunnel_6af3d023e590819194500a5bb31fe28e --native-session tunnel_6af3d023e590819194500a5bb31fe28e --client-harness other --tool-profile compact/2
+      command: /home/halbritt/.local/share/cairn/deployments/frank-events-93da2e77/cairn mcp --messaging --messaging-events-dir /home/halbritt/.local/state/cairn-frank/mcp-events --socket /home/halbritt/.local/share/cairn/api.sock --token-file /home/halbritt/.local/share/cairn/hosted-agent.token --repo /home/halbritt/git/cairn --task frank-tunnel --run tunnel_6af3d023e590819194500a5bb31fe28e --native-session tunnel_6af3d023e590819194500a5bb31fe28e --client-harness other --tool-profile compact/2

@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Enable MCP Events on Frank's private Cairn tunnel
+
+Two ReSpeaker voice requests expired without a claim, including one with a
+five-minute window. At 08:08 PST the dedicated messaging child moved to Cairn
+`93da2e77` with a private subscription directory. Only
+`cairn-frank-tunnel.service` was restarted. The resident agent directory showed
+Frank online with its original inbox and a new execution. The running child
+matched the pinned executable, both health endpoints returned 200, and the
+client reported a successful OpenAI control-plane poll.
+
+The installed tunnel client passed event and tool discovery using the new
+binary on a disposable Unix socket. Cairn passed `make test`, `make check`
+and the focused MCP Events race tests. Infra passed `mise run test` (162 run,
+10 skipped) and its repository validator. At deployment, the owner-side
+subscription and publish-to-completion timing were pending. The
+[Frank runbook](config/cairn/frank-tunnel.md) records subscription and rollback.
+
 ## 2026-12-03 — Restore Striatum supervision wake notices
 
 The four-hour check timer was enabled but every publication since November 25
