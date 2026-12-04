@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>OpenUI reports</title>
+<link rel="stylesheet" href="openui-styles.css">
+<link rel="stylesheet" href="site.css">
+<script defer src="openui-bundle.min.js"></script>
+<script defer src="report.js"></script>
+</head>
+<body>
+<header><strong>OpenUI reports</strong><button id="edit" aria-expanded="false" aria-controls="editor">Edit source</button></header>
+<main>
+<section id="editor" hidden>
+<label for="source">Report source (.oui)</label>
+<textarea id="source" rows="12" spellcheck="false"></textarea>
+<button id="preview">Render preview</button>
+</section>
+<p id="status" role="status">Loading report…</p>
+<div id="report"></div>
+</main>
+</body></html>

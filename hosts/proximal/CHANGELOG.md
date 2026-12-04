@@ -1,5 +1,9 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Deploy OpenUI report viewer
+
+The requested OpenUI trial serves tailnet reports on port 8788. Its first report uses the kayak v18 promotion record. The [deployment notes](config/openui/README.md) record the renderer pin, verification, and withdrawal command.
+
 ## 2026-12-04 — Enable MCP Events on Frank's private Cairn tunnel
 
 Two ReSpeaker voice requests expired without a claim, including one with a

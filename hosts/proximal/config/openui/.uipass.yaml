@@ -1,0 +1,8 @@
+schema_version: 1
+viewports:
+  desktop: {width: 1280, height: 900}
+  phone: {width: 390, height: 844}
+surfaces:
+  report:
+    states:
+      published: {route: /, ready: 'table'}

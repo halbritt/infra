@@ -1,0 +1,11 @@
+* {box-sizing: border-box}
+body {margin: 0; color: #20332e; background: #f7f9f6; font: 16px/1.5 "Inter", system-ui, sans-serif}
+header, main {width: min(100% - 32px, 900px); margin: auto}
+header {display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid #c7d1c8}
+main {padding: 28px 0}
+button {font: inherit; cursor: pointer; border: 1px solid #547368; color: #234c3e; background: white; border-radius: 6px; padding: 6px 14px}
+button:focus-visible, textarea:focus-visible {outline: 3px solid #467b68; outline-offset: 2px}
+textarea {width: 100%; resize: vertical; background: white; color: #152d24; padding: 12px; font: 14px/1.5 monospace; border: 1px solid #788e80; border-radius: 4px}
+#editor {margin-bottom: 24px}
+#status:empty {display: none}
+#report {min-width: 0}

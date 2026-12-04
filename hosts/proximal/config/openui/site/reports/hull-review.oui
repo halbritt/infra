@@ -1,0 +1,8 @@
+root = Card([heading, plotHeader, gainPlot, numbers, gate])
+heading = CardHeader("Kayak hull comparison", "Wave campaign v18 · iter036_cand018 vs. previous baseline · 1 December 2026")
+plotHeader = CardHeader("Predicted speed gain", "Change in knots at equal paddling power, by displacement")
+gainPlot = BarChart(["40 W", "60 W", "90 W", "120 W"], [light, heavy], "grouped", "Power", "Gain (0.001 kn)")
+light = Series("225 lb", [3.605, 2.413, 4.437, 6.542])
+heavy = Series("265 lb", [5.066, 3.383, 4.705, 7.280])
+numbers = Table([Col("Power", ["40 W", "60 W", "90 W", "120 W"]), Col("225 lb (kn)", ["+0.003605", "+0.002413", "+0.004437", "+0.006542"]), Col("265 lb (kn)", ["+0.005066", "+0.003383", "+0.004705", "+0.007280"])])
+gate = TextCallout("success", "Promotion check passed", "On the unseen grid, the candidate reduced drag by 0.0536 N at the conservative bound in running pose, clearing the 0.0500 N threshold. Source: v18 release / promote_apply.json.")
