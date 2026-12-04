@@ -1,5 +1,24 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Switch rsp-hub to Frank's voice bridge
+
+Frank subscribed to `voice.requested` at 15:38 PST (the owner connected the
+ChatGPT plugin), and the bridge logged the subscription as active for 24 h. At
+15:42 PST `HUB_FRANK_BRIDGE=$XDG_RUNTIME_DIR/rsp-frank-bridge/hub.sock` was
+added to `~/.config/rsp-hub/env` (previous file kept beside it as
+`env.pre-bridge-20261204`) and rsp-hub was restarted while no session was open.
+It logged `Frank bridge on, Cairn fallback on` and the active subscription.
+Live trials from Plane ticket RESPEAKER-44, five requests each: with 20 s
+between requests the bridge median was 32.3 s (5 of 5 answered) and the Cairn
+path 16.6 s (0 of 5 answered); with 60 s between requests the bridge median was
+8.0 s (5 of 5 answered) and the Cairn path 12.6 s (0 of 5 answered). The bridge
+accepted every request in 0.3 to 0.4 s; the slow answers at 20 s spacing came
+on both paths. With the tunnel service stopped the hub logged the fallback and
+asked through Cairn. Each bridge request had one answer, and the bridge's log
+and state directory held none of the words. The tunnel service was stopped
+twice for the fallback trials and is active again with the subscription
+reloaded. To undo: restore the kept file and restart rsp-hub.
+
 ## 2026-12-04 — Install Frank's voice bridge tunnel
 
 The owner asked for a direct connection from the ReSpeaker voice assistant to

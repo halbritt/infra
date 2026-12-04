@@ -79,6 +79,9 @@ takes the Cairn path as before. With it set and `HUB_FRANK_FALLBACK=1`, a reques
 cannot take falls back to Cairn, which keeps the person's words as a shared note; the hub logs
 each fallback. rsp-hub itself has no record in this repository yet (a known gap).
 
+On proximal the setting has been on since 2026-12-04 15:42 PST, after Frank's first subscription
+(the previous hub settings are kept as `~/.config/rsp-hub/env.pre-bridge-20261204`).
+
 ## Turning it off
 
 - Hub only: empty `HUB_FRANK_BRIDGE` and `systemctl --user restart rsp-hub`.
@@ -97,3 +100,7 @@ control-plane poll, the bridge process had inherited its three settings, and it 
 socket 0600. Not yet verified at install: the plugin's discovery of the tool and event, a
 subscription from ChatGPT, a signed callback delivery, and an answer through the tunnel. Those
 need the owner's steps; the host changelog records the result.
+
+Verified 2026-12-04 after the owner's steps: ChatGPT's discovery calls at 15:28 PST, the
+subscription at 15:38 PST, signed callback deliveries accepted in 0.3 to 0.4 s, and answers
+through the tunnel (16 of 16 requests answered). The subscription survived two service restarts.
