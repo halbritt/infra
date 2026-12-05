@@ -13,3 +13,5 @@
 - Corrected the setup attribution for both reports after the owner identified
   PORT2 as the antenna connection. Both sweeps measured PORT1 S11. The initial
   dummy-load check had the load on PORT2 as well.
+- Acquired the antenna on PORT1 at 23:12 UTC and published its
+  [VHF match and bandwidth](https://artifact.harm.org/j1712y/antenna.html).

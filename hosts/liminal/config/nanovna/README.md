@@ -50,3 +50,14 @@ all 101 points. The original display sweep and calibration state were verified
 again after this check.
 
 [Repeat report with both traces, raw passes and cross-check](https://artifact.harm.org/e5kj3k/vhf-antenna.html)
+
+## Antenna on PORT1 at 23:12 UTC
+
+The owner moved the antenna to PORT1 before this acquisition. Three 30–300 MHz
+passes gave a best complex-mean match at 164.00 MHz, with VSWR 1.065:1,
+30.06 dB return loss, and input impedance 47.8 − j2.1 Ω. The measured 2:1
+interval was 146.25–177.70 MHz. A separate 101-point sweep agreed with the
+dense mean to within 0.005 in complex S11. The saved calibration was active,
+the dummy-load check was deferred, and the original sweep was restored.
+
+[HTML report, plots and raw measurements](https://artifact.harm.org/j1712y/antenna.html)
