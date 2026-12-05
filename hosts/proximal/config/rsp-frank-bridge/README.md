@@ -83,12 +83,19 @@ On proximal the setting has been on since 2026-12-04 15:42 PST, after Frank's fi
 (the previous hub settings are kept as `~/.config/rsp-hub/env.pre-bridge-20261204`).
 Since 16:05 PST the same day `HUB_FRANK_FALLBACK=0` is set as well, by the owner's decision:
 voice requests to Frank are not sent through Cairn, also when the bridge cannot take them.
+Since 17:55 PST the same day `HUB_DOT=0` is set too, also by the owner's decision: the hub no
+longer sends background requests to Frank through Cairn during a session, and it no longer
+watches the Cairn wake subscription. The hub's start line reads `Dot off; wake unwatched; Frank
+bridge on, Cairn fallback off`. The bridge is now the hub's only connection to Frank (the
+settings before this change are kept as `~/.config/rsp-hub/env.pre-dot-off-20261204`).
 
 ## Turning it off
 
-- Hub only: empty `HUB_FRANK_BRIDGE` and `systemctl --user restart rsp-hub`.
+- Hub only: empty `HUB_FRANK_BRIDGE` and `systemctl --user restart rsp-hub`. With `HUB_DOT=0`
+  the hub then has no connection to Frank at all.
 - The tunnel and bridge: `systemctl --user disable --now rsp-frank-bridge-tunnel.service`. The
-  hub then logs `Frank bridge: not reachable` and falls back.
+  hub then logs `Frank bridge: not reachable`; with `HUB_FRANK_FALLBACK=0` a request fails with
+  the hub's fixed sentence.
 - The subscription: ask Frank to stop the `voice.requested` subscription, or delete
   `~/.local/state/rsp-frank-bridge/subscriptions.json` while the service is stopped.
 - Remove everything: also delete the four installed files above and the tunnel in the OpenAI

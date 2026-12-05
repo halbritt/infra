@@ -1,5 +1,17 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Turn off the hub's background requests to Frank through Cairn
+
+The owner confirmed that the background requests should go too ("yes, turn off
+the background requests through cairn too"). At 17:55 PST `HUB_DOT=1` became
+`HUB_DOT=0` in `~/.config/rsp-hub/env` (previous file kept beside it as
+`env.pre-dot-off-20261204`) and rsp-hub was restarted with no session open. It
+logged `Dot off; wake unwatched; Frank bridge on, Cairn fallback off`, the
+bridge subscription as active until 2026-12-05 15:38 PST, and the board's
+client connected again 2 s later. The hub now uses Cairn for nothing: Frank is
+reached through rsp-frank-bridge only, and the hub no longer watches the Cairn
+wake subscription. To undo: restore the kept file and restart rsp-hub.
+
 ## 2026-12-04 — Turn off the Cairn fallback for voice requests to Frank
 
 The owner does not want Cairn used for voice requests to Frank ("I simply don't
