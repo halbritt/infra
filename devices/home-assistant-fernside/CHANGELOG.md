@@ -1,5 +1,37 @@
 # Home Assistant at Fernside changelog
 
+## 2026-12-05 — ReSpeaker Voice custom integration installed (rsp_voice)
+
+The owner asked for the deploy and copied `ha/custom_components/rsp_voice`
+(respeaker commit `3a26562`, version 0.1.0, 15 files) into the config
+directory's `custom_components/` by hand; ha-mcp gives agents no way to write
+there. The rest was done through ha-mcp by the campaign lead:
+
+- 11:22 PST: full backup `8aa0f19e` made with the automatic-backup settings
+  (54 s, database included). Core was 2026.12.0 (updated by the owner earlier
+  that morning from 2026.11.3).
+- 11:23 PST: Home Assistant restarted; back at 11:24:55. The loader found
+  `rsp_voice` beside `google_home_faces` and `mcp_proxy`.
+- 11:25 PST: integration added through its config flow (hub address on the LAN,
+  port 8913, with the integration's own token from proximal's
+  `~/.config/rsp-hub/ha-client-token`; never the board's token). Entry
+  `ReSpeaker` is loaded; its device (Seeed Studio, ReSpeaker Core v2) was put
+  in the board's room. Nine entities: `assist_satellite.respeaker`,
+  `media_player.respeaker`, `binary_sensor.respeaker_online`,
+  `binary_sensor.respeaker_room_speech`, `sensor.respeaker_state`,
+  `sensor.respeaker_talker_azimuth`, `select.respeaker_default_model`,
+  `switch.respeaker_chime`, `switch.respeaker_mute`; plus the action
+  `rsp_voice.start_conversation`. With the board connected they read online,
+  idle, chime on, mute off; the two room entities have no value because room
+  sensors are off on the hub. No error from `rsp_voice` in the system log.
+
+Checked before the restart: the same files loaded and worked in a real Home
+Assistant core 2026.11.3 and 2026.12.0 in a scratch environment on proximal.
+Not checked yet: sound (announcements, started conversations), which are the
+owner's live trials (RESPEAKER-66). To remove: delete the `ReSpeaker` entry,
+delete `custom_components/rsp_voice`, restart Home Assistant; on proximal
+restore `~/.config/rsp-hub/env.before-ha-bridge` and restart rsp-hub.
+
 ## 2026-11-22 — Owner SSH access from the Fernside hosts
 
 At the owner's request, configured the short SSH client aliases and pinned the
