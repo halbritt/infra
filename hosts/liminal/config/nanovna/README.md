@@ -26,3 +26,16 @@ cannot identify the cause of that mismatch.
 - [Rendered HTML, plots, derived values and raw passes](https://artifact.harm.org/acf337/vhf-antenna.html)
 - [Complex S11 in Touchstone format](https://artifact.harm.org/acf337/vhf-mean.s1p)
 - [Original per-pass CSVs and instrument metadata](https://artifact.harm.org/acf337/acquisition.zip)
+
+## Repeat measurement at 23:03 UTC
+
+On 2026-12-05 three new passes on the same frequency grid again showed nearly
+total reflection. Peak mean return loss was 0.087 dB at 132.05 MHz, about 98%
+reflected power. Phase was close to zero across VHF, consistent with an open at
+the measurement plane. The physical connection and the calibration reference
+plane could not be verified remotely. A separate single-segment 101-point sweep
+peaked at 0.089 dB. The console's frequency and S11 array readbacks reproduced
+all 101 points. The original display sweep and calibration state were verified
+again after this check.
+
+[Repeat report with both traces, raw passes and cross-check](https://artifact.harm.org/e5kj3k/vhf-antenna.html)

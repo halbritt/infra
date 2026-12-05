@@ -7,3 +7,6 @@
   and acquired three full-VHF S11 sweeps. Firmware remained at 0.6.5 because
   the manufacturer's published V2 release was older. See the
   [instrument record](config/nanovna/README.md).
+- Repeated the VHF sweep at 23:03 UTC. A separate unsegmented scan confirmed
+  the open-like PORT1 response. The [repeat report](https://artifact.harm.org/e5kj3k/vhf-antenna.html)
+  includes both runs for comparison.
