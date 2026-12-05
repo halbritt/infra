@@ -10,3 +10,6 @@
 - Repeated the VHF sweep at 23:03 UTC. A separate unsegmented scan confirmed
   the open-like PORT1 response. The [repeat report](https://artifact.harm.org/e5kj3k/vhf-antenna.html)
   includes both runs for comparison.
+- Corrected the setup attribution for both reports after the owner identified
+  PORT2 as the antenna connection. Both sweeps measured PORT1 S11. The initial
+  dummy-load check had the load on PORT2 as well.

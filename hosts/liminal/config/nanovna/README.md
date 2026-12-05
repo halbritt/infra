@@ -7,6 +7,17 @@ returned 0.6.5 and its reported build time was June 4, 2026 at 16:06:29 CST.
 The [manufacturer's model page](https://www.sysjoint.com/index.php?id=65&lang=en&list=2&pid=11&sno=1&tpl=product_detail&uid=17)
 listed 0.6.0 as the latest V2 download. No firmware was flashed.
 
+## Antenna connection clarified by the owner
+
+The owner confirmed the antenna was on PORT2 throughout both antenna runs
+below. Those reports contain PORT1 S11. They establish no antenna impedance,
+VSWR, resonance or bandwidth. The subsequent first dummy-load attempt also
+had the load on PORT2. For a one-port reflection measurement on this model,
+attach the load or antenna to PORT1 (TX). PORT2 is the transmission receiver.
+The [SYSJOINT user guide](https://www.sysjoint.com/ueditor/php/upload/file/PDF/NanoVNA-F%20V2%20Portable%20Vector%20Network%20Analyzer%20User%20Guide%20V2.0.pdf)
+shows the port layout in section 2 and the PORT1 load check in section 4.4.
+See the [published setup correction and PORT2-load data](https://artifact.harm.org/2m50bn/port-setup.html).
+
 ## VHF measurement on 2026-12-05
 
 Three PORT1 reflection sweeps ran from 30 to 300 MHz with 50 kHz spacing.
