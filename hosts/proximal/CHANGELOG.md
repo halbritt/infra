@@ -1,5 +1,15 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Turn off the Cairn fallback for voice requests to Frank
+
+The owner does not want Cairn used for voice requests to Frank ("I simply don't
+want to use cairn for this purpose"). At 16:05 PST `HUB_FRANK_FALLBACK=0` was
+added to `~/.config/rsp-hub/env` and rsp-hub was restarted with no session
+open. It logged `Frank bridge on, Cairn fallback off`. A request the bridge
+cannot take now fails with the hub's fixed sentence and is not sent through
+Cairn. The hub's passive Dot requests during a session (`HUB_DOT=1`) still use
+Cairn; the owner has been asked whether to turn those off too.
+
 ## 2026-12-04 — Switch rsp-hub to Frank's voice bridge
 
 Frank subscribed to `voice.requested` at 15:38 PST (the owner connected the

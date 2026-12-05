@@ -81,6 +81,8 @@ each fallback. rsp-hub itself has no record in this repository yet (a known gap)
 
 On proximal the setting has been on since 2026-12-04 15:42 PST, after Frank's first subscription
 (the previous hub settings are kept as `~/.config/rsp-hub/env.pre-bridge-20261204`).
+Since 16:05 PST the same day `HUB_FRANK_FALLBACK=0` is set as well, by the owner's decision:
+voice requests to Frank are not sent through Cairn, also when the bridge cannot take them.
 
 ## Turning it off
 
