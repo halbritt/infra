@@ -1,5 +1,28 @@
 # Changelog — proximal (system)
 
+## 2026-12-05 — rsp-hub: the bridge for the Home Assistant integration turned on (wave B, hub side)
+
+- 10:05 PST: a new sign-in token for the Home Assistant integration was made in
+  `~/.config/rsp-hub/ha-client-token` (mode 600, random, not the board's
+  token), and `HUB_HA_CLIENT_TOKEN_FILE` now names it in `~/.config/rsp-hub/env`
+  (copy before the change: `env.before-ha-bridge`). rsp-hub restarted with no
+  session open (binary unchanged, respeaker `3a26562`). Start line: `home on;
+  ha_bridge on; Dot off; wake unwatched; Frank bridge on, Cairn fallback off;
+  Frank starts off`. The hub now accepts a second kind of client,
+  `ha-rsp-voice`, on its existing LAN listener, only with that token. Room
+  sensors stay off (`HUB_HA_ROOM_SENSORS` not set); starts from Home Assistant
+  are refused 22:00 to 07:00 (default).
+- Not done yet: the integration itself (`ha/custom_components/rsp_voice`) is
+  not on the Home Assistant appliance. Home Assistant gives agents no way to
+  write into `custom_components/`, so the owner copies the files; the backup,
+  the restart of Home Assistant and the setup follow. Until then nothing
+  connects with the new token.
+- Checked before: the integration at `3a26562` was loaded in a real Home
+  Assistant core 2026.11.3 (the appliance's version) in a scratch environment
+  against a throwaway hub and a stand-in board: setup form, wrong token
+  refused, 9 entities, mute, chime, model and volume controls, and a clean
+  board disconnect all worked.
+
 ## 2026-12-04 — Hub and board updated for Home Assistant control by voice (wave A, on)
 
 Respeaker commit `8231c6d` (RESPEAKER-61, 62, 64, 65 and 66) was deployed to the
