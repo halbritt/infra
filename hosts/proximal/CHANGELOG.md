@@ -27,6 +27,13 @@ gather. Ticket RESPEAKER-69; the hub is redeployed when the fix lands. Not
 checked: spoken commands (the owner's trials, RESPEAKER-66). Home Assistant
 itself was not changed or restarted.
 
+- 2026-12-05 00:22 PST: `~/.local/bin/rsp-hub` replaced from respeaker commit
+  `3a26562` (RESPEAKER-69, the fix for the failure above; SHA-256 begins
+  `ec70fbf8`; the earlier file is kept as `rsp-hub.8231c6d`), rsp-hub restarted
+  with no session open. Same start line. Checked through the hub with read-only
+  requests at once, after 9 s, after 25 s and after 3 s: all answered (25 to
+  74 ms), no `RemoteDisconnected` in the log.
+
 ## 2026-12-04 — Bridge, hub and board updated for a conversation that Frank starts (still off)
 
 Respeaker commit `57fb985` (RESPEAKER-54, 55 and 56) was deployed in the order
