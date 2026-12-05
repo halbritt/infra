@@ -1,0 +1,28 @@
+# SYSJOINT NanoVNA-F V2 on Liminal
+
+On 2026-12-05, macOS reported a SYSJOINT NanoVnaPro Virtual ComPort, USB
+`0483:5740`, at `/dev/cu.usbmodem00000000001A1`. The instrument's serial
+`info` command identified a NanoVNA-F_V2 (50 kHz–3 GHz). Its `version` command
+returned 0.6.5 and its reported build time was June 4, 2026 at 16:06:29 CST.
+The [manufacturer's model page](https://www.sysjoint.com/index.php?id=65&lang=en&list=2&pid=11&sno=1&tpl=product_detail&uid=17)
+listed 0.6.0 as the latest V2 download. No firmware was flashed.
+
+## VHF measurement on 2026-12-05
+
+Three PORT1 reflection sweeps ran from 30 to 300 MHz with 50 kHz spacing.
+Each pass used 27 segments of 201 points. The serial command form was
+`scan START_HZ STOP_HZ 201 3`, returning frequency plus real and imaginary S11.
+The analysis averaged shared endpoints within each pass before averaging
+complex S11 across passes. The instrument reported calibration enabled with
+load, open, short and thru terms. The stored calibration plane and accuracy
+were unverified. The original 50 kHz–3 GHz, 101-point sweep was restored,
+continuous sweeping resumed, and the range, point count and calibration flag
+were read back.
+
+Peak mean return loss was 0.170 dB at 134.95 MHz. The port looked close to
+an open circuit and no sampled frequency reached 3:1 VSWR. A remote sweep
+cannot identify the cause of that mismatch.
+
+- [Rendered HTML, plots, derived values and raw passes](https://artifact.harm.org/acf337/vhf-antenna.html)
+- [Complex S11 in Touchstone format](https://artifact.harm.org/acf337/vhf-mean.s1p)
+- [Original per-pass CSVs and instrument metadata](https://artifact.harm.org/acf337/acquisition.zip)

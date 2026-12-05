@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "name": "liminal",
+  "hostname": "liminal",
+  "status": "active",
+  "platform": {
+    "os": "macOS",
+    "version": "26.6.2",
+    "build": "25G83",
+    "kernel": "Darwin 25.6.0",
+    "architecture": "arm64"
+  },
+  "hardware": {
+    "manufacturer": "Apple",
+    "model": "MacBook Air",
+    "model_identifier": "Mac16,12",
+    "processor": "Apple M4",
+    "cpu_cores": 10,
+    "memory_gib": 24
+  },
+  "network": {
+    "ssh_name": "liminal",
+    "observed_on": "2026-12-05"
+  },
+  "roles": [],
+  "responsibilities": ["USB instrument access"],
+  "paths": {
+    "config": "config",
+    "notes": "notes.md",
+    "changelog": "CHANGELOG.md"
+  }
+}
