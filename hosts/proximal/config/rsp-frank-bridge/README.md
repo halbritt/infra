@@ -33,8 +33,11 @@ The bridge keeps its subscriptions (id, callback URL, signing secrets, times) in
 print or copy its contents. The hub's socket is `$XDG_RUNTIME_DIR/rsp-frank-bridge/hub.sock`
 (directory 0700, socket 0600); both ends check that the peer is the same user.
 
-Installed 2026-12-04 13:31 PST from respeaker commit `5b5d5f3`; the installed bridge's SHA-256
-is `a8e5c777023d9af0e3b30e409ba2230c466a89cee0382846aa8dce5371512e14`. Tunnel client
+Installed 2026-12-04 13:31 PST from respeaker commit `5b5d5f3` (SHA-256 `a8e5c777…`). Replaced
+2026-12-04 21:49 PST from respeaker commit `57fb985` (RESPEAKER-54: Frank's `speak` tool, the
+hub's attending connection, `re` on a reply); the installed bridge's SHA-256 is
+`22ff68a86f2e684091fff9cf1ac563ea372cc92bad287614a91cfc56d4f64992`. The subscription survived
+that restart. `speak` does nothing until `HUB_FRANK_START=1` is set for rsp-hub. Tunnel client
 `0.0.20+c2144b0904980bcbae2636cdca4f4167e9818e0b`.
 
 ## Install and operate

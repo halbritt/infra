@@ -1,5 +1,33 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Bridge, hub and board updated for a conversation that Frank starts (still off)
+
+Respeaker commit `57fb985` (RESPEAKER-54, 55 and 56) was deployed in the order
+bridge, hub, board, each while the hub and board journals showed no open
+session (the last one closed at 20:24 PST).
+
+- 21:49 PST: `~/.local/bin/rsp-frank-bridge` replaced (SHA-256 `22ff68a8…f64992`,
+  before `a8e5c777…`), `rsp-frank-bridge-tunnel.service` restarted. It logged
+  `waiting for ChatGPT and the hub; 1 active subscription`, until 2026-12-05
+  15:38 PST, and the tunnel health check passed with a control-plane poll. The
+  bridge now offers Frank a second tool, `speak`. No setting changed.
+- 21:49 PST: `~/.local/bin/rsp-hub` replaced (SHA-256 begins `0796d1f6`, before
+  `50f6d8da`), rsp-hub restarted. Start line: `Dot off; wake unwatched; Frank
+  bridge on, Cairn fallback off; Frank starts off`. `~/.config/rsp-hub/env` was
+  not changed: `HUB_FRANK_START` is not set, so no start reaches the board and
+  every `speak` gets "the speaker cannot be reached right now".
+- 21:50 PST: the board's `/usr/local/bin/rsp-assistant` replaced (SHA-256 begins
+  `fb451d26`; the earlier file is kept beside it as `rsp-assistant.0f2be28`),
+  `rsp-assistant` restarted with 0 warnings. The hub logged `client
+  rsp-assistant connected, takes starts`.
+
+Checked after the deploy: one built-in general question through
+`rsp-frank-trial` was answered in 11.2 s (bridge accepted it in 0.4 s). Not
+checked: `speak` itself, which needs `HUB_FRANK_START=1` and the owner's steps
+in ChatGPT (RESPEAKER-58). To undo: install the files from respeaker commit
+`0f2be28` (bridge and hub are unchanged between `8b98e1a` and `0f2be28`) and
+restart the same units; on the board, install `rsp-assistant.0f2be28`.
+
 ## 2026-12-04 — Turn off the hub's background requests to Frank through Cairn
 
 The owner confirmed that the background requests should go too ("yes, turn off
