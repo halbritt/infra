@@ -1,5 +1,32 @@
 # Changelog — proximal (system)
 
+## 2026-12-04 — Hub and board updated for Home Assistant control by voice (wave A, on)
+
+Respeaker commit `8231c6d` (RESPEAKER-61, 62, 64, 65 and 66) was deployed to the
+hub and then the board while both journals showed no open session (the last one
+closed at 21:51 PST). The bridge is unchanged.
+
+- 23:53 PST: `~/.local/bin/rsp-hub` replaced (SHA-256 begins `be031a84`; the
+  earlier file is kept beside it as `rsp-hub.57fb985`). Two lines were added to
+  `~/.config/rsp-hub/env` (copy before the change: `env.before-home`):
+  `HUB_HOME=1` and `HUB_HOME_AREA` set to the board's room. rsp-hub restarted.
+  Start line: `home on; ha_bridge off; Dot off; wake unwatched; Frank bridge on,
+  Cairn fallback off; Frank starts off`. The Home Assistant bridge for the
+  custom integration stays off: `HUB_HA_CLIENT_TOKEN_FILE` is not set.
+- 23:55 PST: the board's `/usr/local/bin/rsp-assistant` replaced (SHA-256 begins
+  `69b9d0e1`; the earlier file is kept beside it as `rsp-assistant.57fb985`),
+  `rsp-assistant` restarted with 0 warnings. The hub logged `client
+  rsp-assistant connected, takes starts`.
+
+Checked through the hub with a read-only client: the lock status was read;
+an unlock and an automation change were refused by the hub's gate before any
+call to Home Assistant. Found: the first Home Assistant call after the hub's
+connection was idle for more than about 5 s fails once (`RemoteDisconnected`),
+then the next succeeds. It also makes the first agent fail at each hourly
+gather. Ticket RESPEAKER-69; the hub is redeployed when the fix lands. Not
+checked: spoken commands (the owner's trials, RESPEAKER-66). Home Assistant
+itself was not changed or restarted.
+
 ## 2026-12-04 — Bridge, hub and board updated for a conversation that Frank starts (still off)
 
 Respeaker commit `57fb985` (RESPEAKER-54, 55 and 56) was deployed in the order
