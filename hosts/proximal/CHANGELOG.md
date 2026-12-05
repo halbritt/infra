@@ -21,7 +21,13 @@ session (the last one closed at 20:24 PST).
   `rsp-assistant` restarted with 0 warnings. The hub logged `client
   rsp-assistant connected, takes starts`.
 
-Checked after the deploy: one built-in general question through
+- 22:25 PST: the bridge replaced once more from respeaker commit `ff2d717`
+  (RESPEAKER-57 adds one sentence on `speak` and `re` to its initialize
+  instructions; SHA-256 begins `886d4cac`), service restarted with no request in
+  flight. Same start line, subscription kept, health check passed. Hub and
+  board are unchanged between `57fb985` and `ff2d717`.
+
+Checked after the first deploy: one built-in general question through
 `rsp-frank-trial` was answered in 11.2 s (bridge accepted it in 0.4 s). Not
 checked: `speak` itself, which needs `HUB_FRANK_START=1` and the owner's steps
 in ChatGPT (RESPEAKER-58). To undo: install the files from respeaker commit

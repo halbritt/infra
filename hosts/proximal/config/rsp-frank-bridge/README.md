@@ -36,8 +36,10 @@ print or copy its contents. The hub's socket is `$XDG_RUNTIME_DIR/rsp-frank-brid
 Installed 2026-12-04 13:31 PST from respeaker commit `5b5d5f3` (SHA-256 `a8e5c777…`). Replaced
 2026-12-04 21:49 PST from respeaker commit `57fb985` (RESPEAKER-54: Frank's `speak` tool, the
 hub's attending connection, `re` on a reply); the installed bridge's SHA-256 is
-`22ff68a86f2e684091fff9cf1ac563ea372cc92bad287614a91cfc56d4f64992`. The subscription survived
-that restart. `speak` does nothing until `HUB_FRANK_START=1` is set for rsp-hub. Tunnel client
+`22ff68a8…f64992`. Replaced again 2026-12-04 22:25 PST from respeaker commit `ff2d717`
+(RESPEAKER-57: one sentence on `speak` and `re` in the initialize instructions); the installed
+bridge's SHA-256 is `886d4cac873540950bbcc4ea9d6f7bb5d615fe74288656d1754237802b2611b7`. The
+subscription survived both restarts. `speak` does nothing until `HUB_FRANK_START=1` is set for rsp-hub. Tunnel client
 `0.0.20+c2144b0904980bcbae2636cdca4f4167e9818e0b`.
 
 ## Install and operate
