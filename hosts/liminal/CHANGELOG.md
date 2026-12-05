@@ -15,3 +15,5 @@
   dummy-load check had the load on PORT2 as well.
 - Acquired the antenna on PORT1 at 23:12 UTC and published its
   [VHF match and bandwidth](https://artifact.harm.org/j1712y/antenna.html).
+- Added direct PORT1 readings for Fleetmap's six Mexico bank frequencies to the
+  [antenna report](https://artifact.harm.org/82fjgx/antenna.html#mexico-bank).

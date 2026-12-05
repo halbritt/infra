@@ -61,3 +61,11 @@ dense mean to within 0.005 in complex S11. The saved calibration was active,
 the dummy-load check was deferred, and the original sweep was restored.
 
 [HTML report, plots and raw measurements](https://artifact.harm.org/j1712y/antenna.html)
+
+### Fleetmap Mexico bank
+
+The [expanded antenna report](https://artifact.harm.org/82fjgx/antenna.html#mexico-bank)
+includes three direct PORT1 measurements at each of the six simplex channel
+centers from Fleetmap's `fleets/baja-fleet/channels.toml` at `705102f44456`.
+The bank measured 1.445:1 to 1.557:1 VSWR. The new report preserves the
+full-band data and adds the channel table, raw bank scans and a channel CSV.
