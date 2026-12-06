@@ -38,3 +38,5 @@
   two fully seated blue tape readings.
 - Measured PORT1-to-PORT2 transmission with the wire about 15 ft from the
   whip. Channel medians ranged from −91.6 to −82.6 dB across three passes.
+- Checked the small SMA part directly on PORT1. It measured close to 50 Ω
+  across VHF, with a worst sampled VSWR of 1.0066:1.

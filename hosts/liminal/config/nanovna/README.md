@@ -95,7 +95,7 @@ of extension alone.
 ### PORT1 dummy-load check at 02:09 UTC on 2026-12-06
 
 The owner connected a 4 ft SMA-to-SO-239 coax jumper to PORT1 and fitted
-a nominal 50 Ω dummy load at the SO-239 end. The existing
+a nominal 50 Ω dummy load (identified by the owner as the 50 W unit) at the SO-239 end. The existing
 calibration remained active. Across the six Mexico channel centers, the
 three-pass complex mean gave VSWR 1.029–1.031:1 and resistance 48.51–48.67 Ω.
 The worst of 201 full-VHF sample points was 1.050:1 at 275.70 MHz. These readings describe the input match of the
@@ -172,3 +172,13 @@ Without a PORT2 background measurement, the contribution from the wire
 remains unresolved.
 
 [PORT2 trace, channel readings and raw data](https://artifact.harm.org/mwee51/port2.html)
+
+### Small SMA part attached directly to PORT1
+
+The small SMA part from the NanoVNA case behaved like a 50 Ω termination.
+Across 201 points from 30 to 300 MHz the median indicated VSWR was 1.0019:1
+and the highest was 1.0066:1 at 40.80 MHz. At 151.820 MHz the indicated
+impedance was 49.94 + j0.08 Ω. These are three-pass complex means using the
+stored calibration. The part's power rating and precision grade are unknown.
+
+[Direct SMA load check, channel readings and raw sweeps](https://artifact.harm.org/v9d1d1/load.html)
