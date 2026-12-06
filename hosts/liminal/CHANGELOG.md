@@ -25,3 +25,6 @@
 - Measured the fully seated BR-158-S on the driveway after the load check.
   In the driveway-only comparison, the extended whip matched better on all
   six Mexico channels.
+- Compared the fully seated BR-158-S on a 4 ft plastic bin with the previous
+  fully seated driveway-ground measurement. The worst Mexico-channel VSWR
+  decreased from 1.868:1 to 1.816:1.

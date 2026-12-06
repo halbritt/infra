@@ -107,3 +107,15 @@ The best sampled match in 130–190 MHz was at 164.25 MHz extended versus
 The coax was reconnected between runs and its precise routing was unverified.
 
 [Driveway-only comparison, data and plots](https://artifact.harm.org/cq6b8v/driveway.html)
+
+### Fully seated whip raised on a 4 ft plastic bin
+
+Compared with the fully seated driveway-ground run, the raised setup gave
+lower VSWR on MX OVR 3–6. MX OVR 1 and 2 changed by less than 0.005. The worst
+channel was MX OVR 3 at both heights, 1.868:1 on the ground and 1.816:1
+on the bin. The minimum in 130–190 MHz shifted from 167.10 to 166.20 MHz and
+became shallower (1.094:1 to 1.281:1). The owner reported changing the height
+with the whip fully seated. The readings cannot identify whether nearby ground,
+feedline geometry or another setup difference produced the change.
+
+[Height comparison, channel data and raw sweeps](https://artifact.harm.org/wxceay/height.html)
