@@ -30,3 +30,6 @@
   decreased from 1.868:1 to 1.816:1.
 - Compared the two whip positions on the raised bin. The maximum extension
   shifted the dip down 2.55 MHz and the worst Mexico channel rose to 1.840:1.
+- Repeated the fully seated BR-158-S measurement after maximum extension.
+  The best match returned to 166.95 MHz. All six Mexico channel readings
+  rose by 0.170–0.197 VSWR compared with the first seated run on the bin.

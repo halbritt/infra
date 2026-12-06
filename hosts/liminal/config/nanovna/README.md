@@ -130,3 +130,15 @@ improved slightly and the other four measured higher VSWR. The worst channel
 was MX OVR 3, 1.816:1 seated and 1.840:1 extended. All six remained below 2:1.
 
 [Same-height length comparison, channel data and raw sweeps](https://artifact.harm.org/b3xvce/length.html)
+
+### Fully seated repeat after maximum extension
+
+The owner fully seated the whip again. The comparison assumes the mount and
+weight remained on the 4 ft bin. The 130–190 MHz minimum returned to 166.95 MHz
+(1.247:1), compared with 166.20 MHz (1.281:1) on the first seated run and
+163.65 MHz (1.247:1) at maximum extension. All six Mexico channels increased
+by 0.170–0.197 VSWR from the first seated run. MX OVR 3 and 4 both read
+2.010:1. The largest within-run spread at a channel across the two seated
+runs was 0.012. Stored calibration and electrical delay matched across runs.
+
+[Repeat comparison, plots, channel data and raw sweeps](https://artifact.harm.org/wyw929/repeat.html)
