@@ -77,6 +77,10 @@ extending the whip approximately 25 mm from fully seated. Three further
 passes on the same Mexico bank grid showed higher VSWR on all six channels.
 The highest rose from 1.557:1 to 1.734:1 (MX OVR 3). Within 130–190 MHz,
 the best sampled match moved from 164.00 MHz to 164.25 MHz (1.118:1).
-The owner has the measured baseline for returning to the seated position.
+The owner subsequently clarified the setup. The magnetic NMO base was on a
+10 lb weight for both runs. For the seated run the weight was on a plastic box
+in the garage. For the extended run the weight sat on the driveway ground.
+Both location and whip length changed. These data cannot identify the effect
+of extension alone.
 
-[Whip comparison, plots and channel data](https://artifact.harm.org/gquzm0/whip-comparison.html)
+[Corrected comparison, plots and channel data](https://artifact.harm.org/0km0fp/whip-comparison.html) (supersedes the [original interpretation](https://artifact.harm.org/gquzm0/whip-comparison.html)).

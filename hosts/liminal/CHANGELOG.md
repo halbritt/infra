@@ -18,4 +18,5 @@
 - Added direct PORT1 readings for Fleetmap's six Mexico bank frequencies to the
   [antenna report](https://artifact.harm.org/82fjgx/antenna.html#mexico-bank).
 - Compared the fully seated BR-158-S whip with approximately 25 mm of extension.
-  All six Mexico channel centers matched better at the seated position.
+  The owner later clarified that the seated run was in the garage and the extended
+  run was on the driveway ground. All six centers measured lower VSWR in the garage.
