@@ -40,3 +40,5 @@
   whip. Channel medians ranged from −91.6 to −82.6 dB across three passes.
 - Checked the small SMA part directly on PORT1. It measured close to 50 Ω
   across VHF, with a worst sampled VSWR of 1.0066:1.
+- Measured the PORT2 background with the directly attached SMA termination.
+  The pooled median S21 was −85.3 dB. PORT1 showed an open-circuit response.

@@ -182,3 +182,15 @@ impedance was 49.94 + j0.08 Ω. These are three-pass complex means using the
 stored calibration. The part's power rating and precision grade are unknown.
 
 [Direct SMA load check, channel readings and raw sweeps](https://artifact.harm.org/v9d1d1/load.html)
+
+### PORT2 background with the small SMA termination
+
+The owner moved the verified SMA load to PORT2. Over three passes through
+151.80–154.65 MHz, the pooled median S21 was −85.3 dB with the termination,
+the same to 0.1 dB as the earlier wire run. Terminated medians at the six
+Mexico channels ranged from −93.9 to −81.8 dB. The three-pass ranges overlapped
+on every channel. PORT1 measured like an open circuit during this run and
+had the whip connected during the wire run, limiting the comparison.
+These S21 levels include any leakage and receiver noise with the source active.
+
+[Background comparison, channel readings and raw sweeps](https://artifact.harm.org/wfvmer/background.html)
