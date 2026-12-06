@@ -36,3 +36,5 @@
 - Swept the second BR-158-S fully seated at the same location. Its best match
   in 130–190 MHz occurred at 163.60 MHz. Each Mexico channel fell between the
   two fully seated blue tape readings.
+- Measured PORT1-to-PORT2 transmission with the wire about 15 ft from the
+  whip. Channel medians ranged from −91.6 to −82.6 dB across three passes.

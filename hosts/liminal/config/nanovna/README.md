@@ -160,3 +160,15 @@ readings. The second unit ranged from 1.787:1 at 154.600 MHz (MX OVR 2)
 to 1.911:1 at 151.820 MHz (MX OVR 3).
 
 [Second antenna comparison, full VHF sweep and raw data](https://artifact.harm.org/cmz9fe/second.html)
+
+### PORT2 wire reception at approximately 15 ft
+
+The owner reported a wire just under 19 inches long on a right-angle PORT2
+connector, about 15 ft from the whip. Three scans recorded complex S11 and
+S21 on the Mexico bank grid. Median S21 at the six channel centers ranged
+from −91.6 to −82.6 dB. The smallest three-pass range at a single channel
+was 6.3 dB and the largest was 20.2 dB. PORT1 VSWR was 1.788–1.916:1.
+Without a PORT2 background measurement, the contribution from the wire
+remains unresolved.
+
+[PORT2 trace, channel readings and raw data](https://artifact.harm.org/mwee51/port2.html)
