@@ -7,6 +7,13 @@ returned 0.6.5 and its reported build time was June 4, 2026 at 16:06:29 CST.
 The [manufacturer's model page](https://www.sysjoint.com/index.php?id=65&lang=en&list=2&pid=11&sno=1&tpl=product_detail&uid=17)
 listed 0.6.0 as the latest V2 download. No firmware was flashed.
 
+## Antenna identity
+
+**blue tape** is the owner's name for the first Tram-Browning BR-158-S.
+All PORT1 antenna sweeps through the [fully seated repeat](https://artifact.harm.org/wyw929/repeat.html)
+used this unit. The owner assigned the label after that sweep to distinguish
+it from a second BR-158-S.
+
 ## Antenna connection clarified by the owner
 
 The owner confirmed the antenna was on PORT2 throughout both antenna runs
