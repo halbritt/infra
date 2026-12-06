@@ -33,3 +33,6 @@
 - Repeated the fully seated BR-158-S measurement after maximum extension.
   The best match returned to 166.95 MHz. All six Mexico channel readings
   rose by 0.170–0.197 VSWR compared with the first seated run on the bin.
+- Swept the second BR-158-S fully seated at the same location. Its best match
+  in 130–190 MHz occurred at 163.60 MHz. Each Mexico channel fell between the
+  two fully seated blue tape readings.

@@ -149,3 +149,14 @@ by 0.170–0.197 VSWR from the first seated run. MX OVR 3 and 4 both read
 runs was 0.012. Stored calibration and electrical delay matched across runs.
 
 [Repeat comparison, plots, channel data and raw sweeps](https://artifact.harm.org/wyw929/repeat.html)
+
+### Second BR-158-S, fully seated
+
+The owner installed the second BR-158-S fully seated in the same location.
+Its best sampled match in 130–190 MHz was 1.236:1 (19.53 dB return loss) at
+163.60 MHz, 2.60 and 3.35 MHz below the two fully seated blue tape runs.
+All six Mexico channels measured between the two corresponding blue tape
+readings. The second unit ranged from 1.787:1 at 154.600 MHz (MX OVR 2)
+to 1.911:1 at 151.820 MHz (MX OVR 3).
+
+[Second antenna comparison, full VHF sweep and raw data](https://artifact.harm.org/cmz9fe/second.html)
