@@ -1,5 +1,9 @@
 # Changelog — proximal (system)
 
+## 2026-12-06 — install dfu-util for NanoVNA-H firmware backup and flashing
+
+Installed Ubuntu's `dfu-util` package (`0.11-3build1`, `amd64`) via `sudo -n apt-get update && sudo -n apt-get install -y dfu-util` to support full-flash STM32F072xB readback and DFU firmware flashing for the NanoVNA-H (`/dev/ttyACM0`, `0483:5740` / DFU `0483:df11`). Verified `dfu-util --version` (`dfu-util 0.11`). No udev rule was added; DFU and serial access use `sudo -n`.
+
 ## 2026-12-05 — rsp-hub: the bridge for the Home Assistant integration turned on (wave B, hub side)
 
 - 10:05 PST: a new sign-in token for the Home Assistant integration was made in
