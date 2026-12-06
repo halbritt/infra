@@ -69,3 +69,14 @@ includes three direct PORT1 measurements at each of the six simplex channel
 centers from Fleetmap's `fleets/baja-fleet/channels.toml` at `705102f44456`.
 The bank measured 1.445:1 to 1.557:1 VSWR. The new report preserves the
 full-band data and adds the channel table, raw bank scans and a channel CSV.
+
+### BR-158-S whip extension
+
+The owner identified the antenna as a Tram-Browning BR-158-S and reported
+extending the whip approximately 25 mm from fully seated. Three further
+passes on the same Mexico bank grid showed higher VSWR on all six channels.
+The highest rose from 1.557:1 to 1.734:1 (MX OVR 3). Within 130–190 MHz,
+the best sampled match moved from 164.00 MHz to 164.25 MHz (1.118:1).
+The owner has the measured baseline for returning to the seated position.
+
+[Whip comparison, plots and channel data](https://artifact.harm.org/gquzm0/whip-comparison.html)
