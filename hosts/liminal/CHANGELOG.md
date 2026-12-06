@@ -42,3 +42,5 @@
   across VHF, with a worst sampled VSWR of 1.0066:1.
 - Measured the PORT2 background with the directly attached SMA termination.
   The pooled median S21 was −85.3 dB. PORT1 showed an open-circuit response.
+- Swept the second antenna with the replacement NanoVNA-H. It reproduced the
+  F V2 tuning peak at 163.60 MHz and agreed within 0.011 VSWR on all Mexico channels.

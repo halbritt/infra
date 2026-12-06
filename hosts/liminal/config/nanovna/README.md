@@ -194,3 +194,21 @@ had the whip connected during the wire run, limiting the comparison.
 These S21 levels include any leakage and receiver noise with the source active.
 
 [Background comparison, channel readings and raw sweeps](https://artifact.harm.org/wfvmer/background.html)
+
+## NanoVNA-H cross-check on the second BR-158-S
+
+Liminal enumerated the replacement analyzer as NanoVNA-H on
+`/dev/cu.usbmodem4001`. Its USB console reported firmware 1.2.50,
+an STM32F072xB, 101 points, 1 kHz measurement bandwidth, active calibration
+and zero electrical delay. The owner confirmed the same antenna and location.
+The comparison assumes the second whip remained fully seated.
+
+Three CH0 reflection passes covered 30–300 MHz at 50 kHz spacing. The H and
+F V2 tuning sweeps each found the best sampled match at 163.60 MHz, at
+1.244:1 and 1.236:1 respectively. The H measured 2:1 or better across
+150.65–175.75 MHz. At the six exact Mexico channel centers its readings were
+0.002–0.011 higher than the F V2, with a worst VSWR of 1.922:1 at 151.820 MHz.
+The agents used each analyzer's existing calibration. The H's initial sweep
+and calibration status were verified after acquisition.
+
+[Instrument comparison, channel readings and raw sweeps](https://artifact.harm.org/996ugn/comparison.html)
