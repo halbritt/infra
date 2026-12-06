@@ -84,3 +84,14 @@ Both location and whip length changed. These data cannot identify the effect
 of extension alone.
 
 [Corrected comparison, plots and channel data](https://artifact.harm.org/0km0fp/whip-comparison.html) (supersedes the [original interpretation](https://artifact.harm.org/gquzm0/whip-comparison.html)).
+
+### PORT1 dummy-load check at 02:09 UTC on 2026-12-06
+
+The owner connected a nominal 50 Ω dummy load directly to PORT1. The existing
+calibration remained active. Across the six Mexico channel centers, the
+three-pass complex mean gave VSWR 1.029–1.031:1 and resistance 48.51–48.67 Ω.
+The worst of 201 full-VHF sample points was 1.050:1 at 275.70 MHz. This checks
+near-match response at PORT1. It does not establish absolute uncertainty or
+test the antenna feedline. The original sweep settings were restored.
+
+[Load report, channel CSV and raw sweeps](https://artifact.harm.org/zhwsat/load.html)
