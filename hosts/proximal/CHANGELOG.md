@@ -1,5 +1,33 @@
 # Changelog — proximal (system)
 
+## 2026-12-06 — rsp-hub and the board's assistant updated to respeaker 2f8640b (home questions find devices outside the board's room)
+
+- Cause: in the owner's trial at 12:17 PST the voice said there were no climate
+  devices and could not check a lock he named (hub log: `query climate/- (0):
+  not_found`, `query lock/- (0): not_found`). Both were defects in the hub's
+  resolver, not in Home Assistant. Ticket RESPEAKER-71; repair landed as
+  respeaker `2f8640b` through the reviewer (761 passed).
+- 13:10 PST: `~/.local/bin/rsp-hub` replaced from respeaker `2f8640b` (SHA-256
+  begins `768fe571`; the earlier file, `3a26562`, is kept as
+  `rsp-hub.3a26562`), rsp-hub restarted with no session open. Same start line
+  (`home on; ha_bridge on; Dot off; wake unwatched; Frank bridge on, Cairn
+  fallback off; Frank starts off`); the bridge subscription is still active.
+- 13:12 PST: the board's `/usr/local/bin/rsp-assistant` replaced from respeaker
+  `2f8640b` (SHA-256 begins `010e3e40`; the earlier file, `8231c6d`, is kept on
+  the board as `rsp-assistant.8231c6d`), `rsp-assistant` restarted with no
+  session open; no board reboot. It waits for the wake name again, no warnings,
+  and the hub logs `client rsp-assistant connected, takes starts`.
+- Checked through the hub with read-only requests: climate with no room named
+  now lists the home's three climate devices with their rooms and temperatures;
+  a lock question with a name that matches nothing says so and gives the state
+  of the home's one lock; fan and humidifier questions answer. The Home
+  Assistant integration came back by itself after the hub restart (board shown
+  online, state idle). Nothing was changed on the appliance.
+- To undo: `install -m 755 ~/.local/bin/rsp-hub.3a26562 ~/.local/bin/rsp-hub`
+  and restart rsp-hub; on the board `sudo install -m 755
+  /usr/local/bin/rsp-assistant.8231c6d /usr/local/bin/rsp-assistant` and
+  restart rsp-assistant.
+
 ## 2026-12-06 — install dfu-util for NanoVNA-H firmware backup and flashing
 
 Installed Ubuntu's `dfu-util` package (`0.11-3build1`, `amd64`) via `sudo -n apt-get update && sudo -n apt-get install -y dfu-util` to support full-flash STM32F072xB readback and DFU firmware flashing for the NanoVNA-H (`/dev/ttyACM0`, `0483:5740` / DFU `0483:df11`). Verified `dfu-util --version` (`dfu-util 0.11`). No udev rule was added; DFU and serial access use `sudo -n`.
