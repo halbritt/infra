@@ -119,3 +119,13 @@ with the whip fully seated. The readings cannot identify whether nearby ground,
 feedline geometry or another setup difference produced the change.
 
 [Height comparison, channel data and raw sweeps](https://artifact.harm.org/wxceay/height.html)
+
+### Maximum whip extension on the 4 ft plastic bin
+
+The owner set the BR-158-S whip to its maximum available extension. The actual
+extension distance was unmeasured. Compared with the preceding seated run on
+the bin, the best sampled match moved from 166.20 to 163.65 MHz. MX OVR 1 and 2
+improved slightly and the other four measured higher VSWR. The worst channel
+was MX OVR 3, 1.816:1 seated and 1.840:1 extended. All six remained below 2:1.
+
+[Same-height length comparison, channel data and raw sweeps](https://artifact.harm.org/b3xvce/length.html)

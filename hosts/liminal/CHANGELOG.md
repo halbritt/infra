@@ -28,3 +28,5 @@
 - Compared the fully seated BR-158-S on a 4 ft plastic bin with the previous
   fully seated driveway-ground measurement. The worst Mexico-channel VSWR
   decreased from 1.868:1 to 1.816:1.
+- Compared the two whip positions on the raised bin. The maximum extension
+  shifted the dip down 2.55 MHz and the worst Mexico channel rose to 1.840:1.
