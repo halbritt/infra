@@ -20,8 +20,8 @@
 - Compared the fully seated BR-158-S whip with approximately 25 mm of extension.
   The owner later clarified that the seated run was in the garage and the extended
   run was on the driveway ground. All six centers measured lower VSWR in the garage.
-- Checked the stored NanoVNA calibration against the owner's nominal 50 Ω load
-  directly on PORT1. All six Mexico channel centers read close to 1.03:1.
+- Measured the owner’s nominal 50 Ω load through a 4 ft SMA-to-SO-239 jumper
+  on PORT1 with the stored calibration active. All six Mexico channel centers read close to 1.03:1.
 - Measured the fully seated BR-158-S on the driveway after the load check.
   In the driveway-only comparison, the extended whip matched better on all
   six Mexico channels.

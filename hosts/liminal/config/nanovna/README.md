@@ -87,18 +87,19 @@ of extension alone.
 
 ### PORT1 dummy-load check at 02:09 UTC on 2026-12-06
 
-The owner connected a nominal 50 Ω dummy load directly to PORT1. The existing
+The owner connected a 4 ft SMA-to-SO-239 coax jumper to PORT1 and fitted
+a nominal 50 Ω dummy load at the SO-239 end. The existing
 calibration remained active. Across the six Mexico channel centers, the
 three-pass complex mean gave VSWR 1.029–1.031:1 and resistance 48.51–48.67 Ω.
-The worst of 201 full-VHF sample points was 1.050:1 at 275.70 MHz. This checks
-near-match response at PORT1. It does not establish absolute uncertainty or
-test the antenna feedline. The original sweep settings were restored.
+The worst of 201 full-VHF sample points was 1.050:1 at 275.70 MHz. These readings describe the input match of the
+terminated jumper. Jumper insertion loss and load tolerance were not measured
+separately. The original sweep settings were restored.
 
-[Load report, channel CSV and raw sweeps](https://artifact.harm.org/zhwsat/load.html)
+[Load report, channel CSV and raw sweeps](https://artifact.harm.org/qf5f81/load.html)
 
 ### Fully seated driveway retest
 
-After the direct dummy-load check the owner reconnected the antenna fully
+After the dummy-load check the owner reconnected the antenna fully
 seated. Comparing only the driveway runs, the approximately +25 mm setting
 gave lower VSWR on all six Mexico channels by 0.132–0.143. The worst channel
 was MX OVR 3 at 151.820 MHz, 1.734:1 extended versus 1.868:1 seated.
