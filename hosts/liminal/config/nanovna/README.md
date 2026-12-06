@@ -95,3 +95,15 @@ near-match response at PORT1. It does not establish absolute uncertainty or
 test the antenna feedline. The original sweep settings were restored.
 
 [Load report, channel CSV and raw sweeps](https://artifact.harm.org/zhwsat/load.html)
+
+### Fully seated driveway retest
+
+After the direct dummy-load check the owner reconnected the antenna fully
+seated. Comparing only the driveway runs, the approximately +25 mm setting
+gave lower VSWR on all six Mexico channels by 0.132–0.143. The worst channel
+was MX OVR 3 at 151.820 MHz, 1.734:1 extended versus 1.868:1 seated.
+The best sampled match in 130–190 MHz was at 164.25 MHz extended versus
+167.10 MHz seated. Both measurements used the driveway weight and mount.
+The coax was reconnected between runs and its precise routing was unverified.
+
+[Driveway-only comparison, data and plots](https://artifact.harm.org/cq6b8v/driveway.html)
