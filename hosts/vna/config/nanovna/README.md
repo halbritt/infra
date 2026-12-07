@@ -248,6 +248,26 @@ all-pass median); median standard deviation 0.19 dB, worst 0.75 dB.
 [Repeat transmission report with both runs overlaid](https://artifact.harm.org/zymmud/index.html).
 Raw data: `~/nanovna/runs/20261207T1633Z-s21-140-160-run2/` on proximal.
 
+## Fifth sweep, 12 mm wire added, 2026-12-07 18:53 UTC
+
+Same grids, passes, calibration state and sweep readback as run 4. The owner
+taped about 12 mm of wire to the top of blue tape first (owner's estimate),
+after the agent predicted that 12 mm would put the best match near 153.2 MHz.
+
+- Best match 1.325:1 at 149.70 MHz (17.09 dB return loss, 44.5 - j12.1 ohm).
+  The prediction was wrong: this is 0.1 MHz from run 4 with about 25 mm of
+  wire (149.60 MHz).
+- Mexico channels 1.340-1.379:1; bare (run 3) they were 1.305-1.346:1.
+- The 12 mm and 25 mm curves differ by at most 0.04 in |S11| over
+  140-165 MHz. The minimum is broad and shallow, so its frequency is a poor
+  measure of tuning. Centre of the band under 1.5:1: 154.65 MHz bare,
+  152.38 MHz with 12 mm, 151.93 MHz with 25 mm.
+- The linear rate of 0.26 MHz per mm recorded with the 16:33 UTC run does not
+  hold: most of the change comes with the first 12 mm. Cause not established.
+
+[Run 5 report, overlaid on run 3](https://artifact.harm.org/umbt74/index.html).
+Raw data: `~/nanovna/runs/20261207T1853Z-blue-tape-run5/` on proximal.
+
 ## Processing
 
 [`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a

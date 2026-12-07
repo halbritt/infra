@@ -45,3 +45,6 @@
   to the top of blue tape extending it about 25 mm; it was removed for the
   16:33 UTC run, which is at the same length as run 3. The owner is working
   on a flatter receive antenna.
+- Fifth sweep at 18:53 UTC with about 12 mm of wire taped on: best match
+  1.325:1 at 149.70 MHz, Mexico channels 1.34-1.38:1. Nearly the same as the
+  25 mm wire; the linear tuning rate did not hold.
