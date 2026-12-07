@@ -15,6 +15,8 @@
     "lan_address": "192.168.1.228",
     "lan_mac": "b8:27:eb:fd:32:58",
     "mdns_name": "vna.local",
+    "tailscale_name": "vna",
+    "tailscale_address": "100.90.97.109",
     "observed_on": "2026-12-06"
   },
   "roles": ["linux"],
