@@ -32,3 +32,5 @@
   1.74-1.85:1. Added `process.py` for reports on proximal.
 - Third sweep at 08:15 UTC: best match 1.283:1 at 156.25 MHz, Mexico channels
   1.31-1.35:1.
+- Fourth sweep at 15:42 UTC: best match 1.338:1 at 149.60 MHz, Mexico channels
+  1.36-1.40:1.

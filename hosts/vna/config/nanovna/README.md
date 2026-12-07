@@ -146,6 +146,23 @@ changed since run 2 was not reported.
 [Third report with runs 2 and 3 overlaid, channel data and raw passes](https://artifact.harm.org/xqfwha/index.html).
 Raw data: `~/nanovna/runs/20261207T0815Z-blue-tape-run3/` on proximal.
 
+## Fourth sweep, 2026-12-07 15:42 UTC
+
+Same grids, passes, calibration state and sweep readback, about seven and a
+half hours after run 3. What the owner changed since run 3 was not reported.
+
+- Best match 1.338:1 at 149.60 MHz (16.80 dB return loss, 43.1 - j11.7 ohm),
+  6.65 MHz below run 3. The minimum is now below the Mexico bank; in run 3 it
+  was above.
+- 2:1 interval 142.70-161.95 MHz.
+- Mexico channels 1.358:1 (MX OVR 3) to 1.401:1 (MX OVR 2); run 3 read
+  1.31-1.35:1.
+- Largest pass-to-pass difference in complex S11: 0.013. Largest difference
+  from run 3's mean: 0.135.
+
+[Fourth report with runs 3 and 4 overlaid, channel data and raw passes](https://artifact.harm.org/3tec42/index.html).
+Raw data: `~/nanovna/runs/20261207T1542Z-blue-tape-run4/` on proximal.
+
 ## Processing
 
 [`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a
