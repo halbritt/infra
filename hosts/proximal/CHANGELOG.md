@@ -1,5 +1,24 @@
 # Changelog — proximal (system)
 
+## 2026-12-06 — rsp-hub: Frank may start a conversation on the board (owner's word)
+
+- Cause: the owner said "switch on frank starts" to the campaign lead at about
+  17:20 PST (ticket RESPEAKER-58; built and deployed since 2026-12-04, off
+  until he said so).
+- 17:21 PST: five lines added to `~/.config/rsp-hub/env` (copy of the file
+  before the change: `env.before-frank-start`): `HUB_FRANK_START=1`,
+  `HUB_FRANK_START_QUIET=22:00-07:00`, `HUB_FRANK_START_AT_HOME=1`,
+  `HUB_FRANK_START_GAP_S=600`, `HUB_FRANK_START_PER_DAY=6`. These are the
+  limits he chose on 2026-12-04 (none in the night hours, only when he is at
+  home, at least 10 minutes apart, at most 6 a day). rsp-hub restarted with no
+  session open (the last one closed at 17:20:34).
+- Checked in the hub journal: the start line now ends `Frank starts on`, then
+  `Frank starts: attending the bridge`; the bridge subscription is active; the
+  Home Assistant integration and the board reconnected. No start was sent as a
+  test.
+- To undo: `cp -p ~/.config/rsp-hub/env.before-frank-start ~/.config/rsp-hub/env`
+  (or set `HUB_FRANK_START=0`) and restart rsp-hub with no session open.
+
 ## 2026-12-06 — rsp-hub updated to respeaker 74281d1 (named HomeControl size limits; the integration client's connect and disconnect are logged)
 
 - Cause: ticket RESPEAKER-72, a follow-up to the RESPEAKER-71 repair. The hub's
