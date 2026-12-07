@@ -141,34 +141,62 @@ generation drops ~10%. Depth 2 stays the balanced default (confirmed 58.8 tok/s 
 re-test). Acceptance is strongly content-dependent (0.43–0.94), so single-figure acceptance
 numbers in older entries are not comparable across workloads.
 
-### Qwen4-35B-A3B GSQ-RCO IQ3_S benchmark (2026-12-07, candidate only — not serving)
+### Qwen4-35B-A3B benchmark: GSQ-RCO IQ3_S and Magnitude NVFP4 (2026-12-07, candidates only — not serving)
 
-A/B against the live Qwen3.8-27B UD-Q4_K_XL at the live flags (131072 ctx, q8_0 KV, all
-layers resident, `--fit off`, MTP depth 2, `-np 1`), llama.cpp build 13043 (`6606b17dd`).
-The candidate ran on `127.0.0.1:8091` with `llama-27b` stopped under a gpu-fleet lease.
-Response-`timings` method, mean of three runs, prompt cache off:
+A/B against the live Qwen3.8-27B UD-Q4_K_XL, llama.cpp build 13043 (`6606b17dd`). Each
+candidate ran with `llama-27b` stopped under a gpu-fleet lease.
 
-| metric | Qwen3.8-27B UD-Q4_K_XL | Qwen4-35B-A3B IQ3_S |
-|---|---|---|
-| prompt processing @ 32k tok | 1324 tok/s | 3060 tok/s |
-| prompt processing @ 89k tok | 1039 tok/s | 3024 tok/s |
-| generation, prose / code (thinking off) | 72.7 / 88.0 tok/s | 139.0 / 188.3 tok/s |
-| generation, code (thinking on) | 80.1 tok/s | 174.5 tok/s |
-| MTP acceptance, prose / code | 0.64 / 0.89 | 0.47 / 0.84 |
-| VRAM used / free after inference | 23.5 / 1.0 GiB | 19.4 / 5.2 GiB |
-| AIME25, 30 problems, 1 sample, thinking on | 29/30 (18,065 tok mean, 2 h 10 min) | 29/30 (9,637 tok mean, 30 min) |
+- **IQ3_S (16.6 GB, 3.5 bpw), llama.cpp** on `127.0.0.1:8091` at the live flags (131072 ctx,
+  q8_0 KV, all layers resident, `--fit off`, MTP depth 2, `-np 1`).
+- **NVFP4 (44.8 GB), Magnitude 0.3.19** (`~/.magnitude`, `magnitude serve` on
+  `127.0.0.1:10100/inference/v1`) at its defaults: 1M context, DFlash2 drafter, weights that
+  do not fit in VRAM streamed from system RAM. Not like for like with the 131k llama.cpp runs;
+  no context setting was found in its CLI.
 
-The candidate also loads fully resident at 262144 ctx (22.1 GiB used); 1048576 ctx fails to
-allocate the q8_0 KV cache. Each model's one AIME miss hit the 65536-token output cap while
-thinking. AIME25 is saturated at 29/30, so it does not rank the two on quality; no coding or
-agentic quality test was run, and Qwen4 ran at its default reasoning effort (`high`), not the
-card's `xhigh`. Files: `~/models/qwen4-35b-a3b/` (16.6 GB model + 41.0 GB BF16 n-gram table,
-memory-mapped from system RAM, linked as shard 2), from `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`
-at `cd2fc3d`, SHA-256 verified. Scripts: `bench/qwen4-vs-qwen38/`; raw results:
-`~/.local/state/infra-maintenance/20261207-agent3593/`; report:
-https://artifact.harm.org/qtsbwv/report.html. Note: right after a gpu-fleet lease is released
-the slot is not routable until the next heartbeat (about 15 s), so back-to-back
-`gpu-fleet-run` calls can exit 75.
+Mean of three runs, prompt cache off. llama.cpp figures are response `timings`; Magnitude
+figures are client-side streamed timing (validated within 1% of llama.cpp `timings`):
+
+| metric | Qwen3.8-27B UD-Q4_K_XL | Qwen4 IQ3_S, llama.cpp | Qwen4 NVFP4, Magnitude |
+|---|---|---|---|
+| prompt processing @ 32k tok | 1325 tok/s | 3102 tok/s | 2255 tok/s |
+| prompt processing @ 89k tok | 1040 tok/s | 3037 tok/s | 1910 tok/s |
+| generation, prose / code (thinking off) | 72.8 / 88.1 tok/s | 141.8 / 183.3 tok/s | 50.7 / 75.2 tok/s |
+| generation, code (thinking on) | 80.2 tok/s | 162.7 tok/s | 64.1 tok/s |
+| draft acceptance, prose / code | 0.64 / 0.89 | 0.49 / 0.84 | 0.20 / 0.38 |
+| VRAM used / free after inference | 23.5 / 1.0 GiB | 19.4 / 5.2 GiB | 23.5 / 1.0 GiB, plus host RAM at 93 GB used |
+| AIME25, 30 problems, thinking on | 29/30 (18,065 tok mean, 2 h 10 min) | 29/30 and 26/30 in two runs (9,638 and 12,041 tok mean, 30 and 37 min) | 26/30 (10,561 tok mean, 1 h 19 min) |
+
+IQ3_S also loads fully resident at 262144 ctx (22.1 GiB used); 1048576 ctx fails to allocate
+the q8_0 KV cache. AIME25 misses: the 27B's one miss and one or two per Qwen4 run hit the
+65536-token output cap while thinking; IQ3_S run 2 gave two wrong answers and NVFP4 three
+(each after fewer than 1,800 tokens). With one or two samples near the ceiling the test does
+not rank the models reliably; no coding or agentic quality test was run, and Qwen4 ran at its
+default reasoning effort (`high`), not the card's `xhigh`. Magnitude estimated about 183 tok/s
+for this card up to 75k context and about 103 tok/s at the served 1M context; its benchmark
+page lists 88 tok/s for a 3090.
+
+Operational findings:
+
+- **The Hermes alert responder restarts `llama-27b` during a planned stop.**
+  `~/.hermes/scripts/prom_alert_responder.py` acts on an active `LlamaServerDown` or
+  `TargetDown` (job `llama`) alert, about 5 minutes into the stop. With the GPU occupied the
+  restarted unit crash-loops (`--fit off`); it did so 269 times during IQ3_S run 1. The run
+  scripts now add an Alertmanager silence (`amtool silence add job=llama`) before the stop and
+  expire it once the service is healthy again. Throughput in the contended run 1 and the
+  clean run 2 agreed within 7%; the table uses run 2.
+- **Magnitude caches a failed GPU measurement as permanent.** Installed while `llama-27b`
+  held the card, it then refused every load with `the plan has no prices`. Moving
+  `~/.magnitude/cache/kernels` and `cache/indexes/assessments` aside with the GPU free
+  (`RESET_ASSESSMENT=1` in `run-magnitude.sh`) fixed it. Its installer added PATH blocks to
+  `~/.bashrc` and `~/.profile`, and `magnitude serve` updates itself while running.
+- Right after a gpu-fleet lease is released the slot is not routable until the next heartbeat
+  (about 15 s), so back-to-back `gpu-fleet-run` calls can exit 75.
+
+Files: `~/models/qwen4-35b-a3b/` (16.6 GB model + 41.0 GB BF16 n-gram table, memory-mapped
+from system RAM, linked as shard 2), from `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` at
+`cd2fc3d`, SHA-256 verified; NVFP4 in `~/.magnitude/models`. Scripts: `bench/qwen4-vs-qwen38/`;
+raw results: `~/.local/state/infra-maintenance/20261207-agent3593/`; report:
+https://artifact.harm.org/g971mg/report.html.
 
 ## Daily llama.cpp updater (historical repair, 2026-09-27)
 
