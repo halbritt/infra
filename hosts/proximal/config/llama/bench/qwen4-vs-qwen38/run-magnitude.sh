@@ -27,7 +27,7 @@ restore() {
     done
     sudo -n systemctl start llama-27b
     for _ in $(seq 1 180); do
-        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-27b restored"; return; }
+        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-27b restored"; amtool --alertmanager.url=$am silence expire "$silence"; return; }
         sleep 1
     done
     echo "ERROR: llama-27b did not become healthy" >&2
@@ -35,13 +35,20 @@ restore() {
 trap restore EXIT
 
 "$mag" --version > "$run_dir/magnitude.version" 2>&1
+# The Hermes alert responder restarts llama-27b when LlamaServerDown fires, and
+# the restarted unit then crash-loops against the occupied GPU. Silence the
+# llama alerts for the run; the silence is expired when the service is back.
+am=http://100.85.100.81:9093
+silence=$(amtool --alertmanager.url=$am silence add job=llama --duration=8h \
+    --author="${USER}-llama-bench" --comment="planned llama-27b stop for a model benchmark") || exit 1
+echo "alert silence: $silence"
 sudo -n systemctl stop llama-27b || exit 1
 echo "gpu after stopping llama-27b: $(gpu)"
 
 pkill -f 'magnitude serve' 2>/dev/null; sleep 3
 nohup setsid "$mag" serve > "$run_dir/magnitude-serve-bench.log" 2>&1 &
 for _ in $(seq 1 60); do
-    "$mag" status 2>/dev/null | grep -q 'Runtime *Running' && break
+    "$mag" status 2>/dev/null | grep -q -E 'Runtime +(Ready|Running)' && break
     sleep 2
 done
 "$mag" status | tee "$run_dir/magnitude-status-before.txt"
@@ -50,7 +57,7 @@ sleep 20   # let the hardware assessment see the free GPU
 
 "$mag" models load "$id" 2>&1 | tail -5
 for _ in $(seq 1 180); do
-    "$mag" models list 2>/dev/null | grep 'NVFP4' | grep -q -E 'Loaded|Running|Ready|Active' && break
+    "$mag" models list 2>/dev/null | grep 'NVFP4' | grep -q -E 'Loading|Preparing|Measuring' || break
     sleep 5
 done
 "$mag" models list 2>&1 | grep NVFP4
@@ -65,7 +72,7 @@ echo "gpu after load: $(gpu)" | tee "$run_dir/magnitude-vram.txt"
 curl -s -m 600 "$url/chat/completions" -H 'Content-Type: application/json' \
     -d "$(jq -n --arg m "$model" '{model:$m,max_tokens:200,reasoning_effort:"off",messages:[{role:"user",content:"What is 17*23? Answer briefly."}]}')" \
     > "$run_dir/magnitude-sanity.json"
-jq -c '{content:.choices[0].message.content, usage, keys:keys}' "$run_dir/magnitude-sanity.json" \
+jq -e -c 'if .error then error(.error.message) else {content:.choices[0].message.content, usage, keys:keys} end' "$run_dir/magnitude-sanity.json" \
     || { echo "sanity request failed"; head -c 600 "$run_dir/magnitude-sanity.json"; exit 1; }
 
 python3 "$here/bench.py" throughput --stream --url "$url" --profile magnitude --model "$model" \
@@ -77,3 +84,4 @@ free -g | sed -n 2p | tee -a "$run_dir/magnitude-vram.txt"
 python3 "$here/bench.py" aime --url "$url" --profile magnitude --model "$model" \
     --data "$run_dir/aime25.json" --out "$run_dir/magnitude-aime.jsonl"
 echo "gpu after aime: $(gpu)" | tee -a "$run_dir/magnitude-vram.txt"
+echo "llama-27b active during run: $(systemctl is-active llama-27b)"

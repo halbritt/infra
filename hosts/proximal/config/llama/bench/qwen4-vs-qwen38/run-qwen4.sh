@@ -29,7 +29,7 @@ restore() {
     stop_candidate
     sudo -n systemctl start llama-27b
     for _ in $(seq 1 180); do
-        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-27b restored"; return; }
+        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-27b restored"; amtool --alertmanager.url=$am silence expire "$silence"; return; }
         sleep 1
     done
     echo "ERROR: llama-27b did not become healthy" >&2
@@ -57,6 +57,13 @@ start_candidate() {
 gpu() { nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; }
 
 "$bin" --version > "$run_dir/llama-server.version" 2>&1
+# The Hermes alert responder restarts llama-27b when LlamaServerDown fires, and
+# the restarted unit then crash-loops against the occupied GPU. Silence the
+# llama alerts for the run; the silence is expired when the service is back.
+am=http://100.85.100.81:9093
+silence=$(amtool --alertmanager.url=$am silence add job=llama --duration=8h \
+    --author="${USER}-llama-bench" --comment="planned llama-27b stop for a model benchmark") || exit 1
+echo "alert silence: $silence"
 sudo -n systemctl stop llama-27b || exit 1
 echo "gpu after stopping llama-27b: $(gpu)"
 
@@ -86,3 +93,4 @@ for ctx in 262144 1048576; do
     fi
     stop_candidate
 done
+echo "llama-27b active during run: $(systemctl is-active llama-27b)"
