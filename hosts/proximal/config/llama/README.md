@@ -141,6 +141,35 @@ generation drops ~10%. Depth 2 stays the balanced default (confirmed 58.8 tok/s 
 re-test). Acceptance is strongly content-dependent (0.43–0.94), so single-figure acceptance
 numbers in older entries are not comparable across workloads.
 
+### Qwen4-35B-A3B GSQ-RCO IQ3_S benchmark (2026-12-07, candidate only — not serving)
+
+A/B against the live Qwen3.8-27B UD-Q4_K_XL at the live flags (131072 ctx, q8_0 KV, all
+layers resident, `--fit off`, MTP depth 2, `-np 1`), llama.cpp build 13043 (`6606b17dd`).
+The candidate ran on `127.0.0.1:8091` with `llama-27b` stopped under a gpu-fleet lease.
+Response-`timings` method, mean of three runs, prompt cache off:
+
+| metric | Qwen3.8-27B UD-Q4_K_XL | Qwen4-35B-A3B IQ3_S |
+|---|---|---|
+| prompt processing @ 32k tok | 1324 tok/s | 3060 tok/s |
+| prompt processing @ 89k tok | 1039 tok/s | 3024 tok/s |
+| generation, prose / code (thinking off) | 72.7 / 88.0 tok/s | 139.0 / 188.3 tok/s |
+| generation, code (thinking on) | 80.1 tok/s | 174.5 tok/s |
+| MTP acceptance, prose / code | 0.64 / 0.89 | 0.47 / 0.84 |
+| VRAM used / free after inference | 23.5 / 1.0 GiB | 19.4 / 5.2 GiB |
+| AIME25, 30 problems, 1 sample, thinking on | 29/30 (18,065 tok mean, 2 h 10 min) | 29/30 (9,637 tok mean, 30 min) |
+
+The candidate also loads fully resident at 262144 ctx (22.1 GiB used); 1048576 ctx fails to
+allocate the q8_0 KV cache. Each model's one AIME miss hit the 65536-token output cap while
+thinking. AIME25 is saturated at 29/30, so it does not rank the two on quality; no coding or
+agentic quality test was run, and Qwen4 ran at its default reasoning effort (`high`), not the
+card's `xhigh`. Files: `~/models/qwen4-35b-a3b/` (16.6 GB model + 41.0 GB BF16 n-gram table,
+memory-mapped from system RAM, linked as shard 2), from `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF`
+at `cd2fc3d`, SHA-256 verified. Scripts: `bench/qwen4-vs-qwen38/`; raw results:
+`~/.local/state/infra-maintenance/20261207-agent3593/`; report:
+https://artifact.harm.org/qtsbwv/report.html. Note: right after a gpu-fleet lease is released
+the slot is not routable until the next heartbeat (about 15 s), so back-to-back
+`gpu-fleet-run` calls can exit 75.
+
 ## Daily llama.cpp updater (historical repair, 2026-09-27)
 
 This section records the September incident and implementation. The November
