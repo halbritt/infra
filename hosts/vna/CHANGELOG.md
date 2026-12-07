@@ -1,0 +1,13 @@
+# vna changelog
+
+## 2026-12-06
+
+- Enrolled the Raspberry Pi Zero W Rev 1.1 (`vna.local`, Raspberry Pi OS Lite
+  trixie 13.6) after verifying SSH access and live host facts.
+- Ran `apt-get update && apt-get full-upgrade`: nothing to upgrade; the image
+  was current (kernel 6.18.65+rpt-rpi-v6).
+- Tuned memory and CPU use and rebooted. `MemTotal` rose from 437 MB to 486 MB
+  and boot time fell from 5 min 19 s to 2 min 23 s. See
+  [system tuning](config/system-tuning/README.md).
+- Installed Tailscale 1.106.4. The join waits for the owner's browser login.
+  See [Tailscale](config/tailscale/README.md).

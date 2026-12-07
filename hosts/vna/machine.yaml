@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "name": "vna",
+  "hostname": "vna",
+  "status": "active",
+  "platform": {
+    "os": "linux",
+    "distribution": "Raspberry Pi OS Lite (Raspbian trixie)",
+    "distribution_version": "13.6",
+    "architecture": "armv6l",
+    "kernel": "6.18.65+rpt-rpi-v6"
+  },
+  "network": {
+    "lan_interface": "wlan0",
+    "lan_address": "192.168.1.228",
+    "lan_mac": "b8:27:eb:fd:32:58",
+    "mdns_name": "vna.local",
+    "observed_on": "2026-12-06"
+  },
+  "roles": ["linux"],
+  "responsibilities": ["USB instrument access"],
+  "paths": {
+    "config": "config",
+    "notes": "notes.md",
+    "changelog": "CHANGELOG.md"
+  },
+  "hardware": {
+    "manufacturer": "Raspberry Pi",
+    "model": "Raspberry Pi Zero W Rev 1.1",
+    "revision": "9000c1",
+    "processor": "BCM2835, one ARM1176JZF-S core, 700-1000 MHz",
+    "memory_gib": 0.5,
+    "storage": ["29.7 GiB microSD (mmcblk0)"]
+  }
+}
