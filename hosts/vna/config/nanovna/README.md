@@ -149,7 +149,8 @@ Raw data: `~/nanovna/runs/20261207T0815Z-blue-tape-run3/` on proximal.
 ## Fourth sweep, 2026-12-07 15:42 UTC
 
 Same grids, passes, calibration state and sweep readback, about seven and a
-half hours after run 3. What the owner changed since run 3 was not reported.
+half hours after run 3. The owner said later that a wire taped to the top of the antenna, extending it
+about 25 mm, was in place (see the 16:33 UTC transmission run).
 
 - Best match 1.338:1 at 149.60 MHz (16.80 dB return loss, 43.1 - j11.7 ohm),
   6.65 MHz below run 3. The minimum is now below the Mexico bank; in run 3 it
@@ -231,11 +232,15 @@ all-pass median); median standard deviation 0.19 dB, worst 0.75 dB.
   Reading (agent's): the shape of S21 over this band is set mostly by the
   receive antenna and the path. Not tested.
 - The owner said afterwards: "the rx antenna is an amateur radio HT dual band
-  antenna....  I shortened the antenna about 25mm". The agent takes the
-  shortened antenna to be blue tape and the shortening to fall between the
-  16:16 and 16:33 runs, because that is when the PORT1 match rose; the owner
-  did not say which antenna or when. On that reading the match moved about
-  0.26 MHz per mm (6.6 MHz for about 25 mm).
+  antenna....  I shortened the antenna about 25mm", and then: "an earlier run
+  was at the current length, I taped a bit of wire to the top of the antenna
+  extending it about 25mm then removed it for the last sweep."
+- Sequence this gives (the matching of runs to lengths is the agent's, from
+  the measured match): run 3 at 08:15 UTC and this run are at the same length
+  (156.25 and 156.35 MHz); run 4 at 15:42 UTC and the 16:16 UTC transmission
+  run had the taped wire, about 25 mm longer (149.60 and 149.74 MHz). The
+  match moved about 0.26 MHz per mm (6.6 MHz for about 25 mm), and returned
+  to within 0.1 MHz when the wire was removed.
 - A dual-band amateur handheld antenna is normally made for 144-148 MHz. That
   agrees with the S21 peak near 147.8 MHz and with the reading above. The
   receive antenna's model, gain and distance are still not reported.
