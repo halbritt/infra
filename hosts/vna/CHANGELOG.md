@@ -30,3 +30,5 @@
   the antenna for that run. Record and published report corrected.
 - Repeat sweep at 07:59 UTC: best match 1.285:1 at 145.30 MHz, Mexico channels
   1.74-1.85:1. Added `process.py` for reports on proximal.
+- Third sweep at 08:15 UTC: best match 1.283:1 at 156.25 MHz, Mexico channels
+  1.31-1.35:1.
