@@ -230,6 +230,15 @@ all-pass median); median standard deviation 0.19 dB, worst 0.75 dB.
 - The S21 peak stayed near 147.8 MHz while the PORT1 match moved 6.6 MHz.
   Reading (agent's): the shape of S21 over this band is set mostly by the
   receive antenna and the path. Not tested.
+- The owner said afterwards: "the rx antenna is an amateur radio HT dual band
+  antenna....  I shortened the antenna about 25mm". The agent takes the
+  shortened antenna to be blue tape and the shortening to fall between the
+  16:16 and 16:33 runs, because that is when the PORT1 match rose; the owner
+  did not say which antenna or when. On that reading the match moved about
+  0.26 MHz per mm (6.6 MHz for about 25 mm).
+- A dual-band amateur handheld antenna is normally made for 144-148 MHz. That
+  agrees with the S21 peak near 147.8 MHz and with the reading above. The
+  receive antenna's model, gain and distance are still not reported.
 
 [Repeat transmission report with both runs overlaid](https://artifact.harm.org/zymmud/index.html).
 Raw data: `~/nanovna/runs/20261207T1633Z-s21-140-160-run2/` on proximal.

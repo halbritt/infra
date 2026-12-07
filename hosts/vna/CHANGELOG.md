@@ -40,3 +40,6 @@
   two passes disturbed and excluded.
 - Repeat S21 test at 16:33 UTC: peak -39.48 dB near 147.89 MHz, all ten passes
   clean; PORT1 match had moved to 156.35 MHz. Added `process_s21.py`.
+- The owner reported that the receive antenna is an amateur dual-band handheld
+  antenna and that the antenna was shortened about 25 mm. Recorded with the
+  16:33 UTC run.
