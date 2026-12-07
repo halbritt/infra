@@ -19,3 +19,10 @@
   2.2.4, scikit-rf 1.6.2 (with scipy and pandas), matplotlib 3.10.1 and pip.
   Verified by reading a sweep and writing a Touchstone file and a plot. See the
   [instrument record](config/nanovna/README.md#python-tools).
+
+## 2026-12-07 (UTC)
+
+- Added `acquire.py` (pyserial only) and ran the first antenna sweep through
+  vna: blue tape on PORT1, best match 1.365:1 at 139.65 MHz, Mexico channels
+  2.54-2.64:1. Processing ran on proximal. See the
+  [instrument record](config/nanovna/README.md#blue-tape-on-port1-2026-12-07-0343-utc).

@@ -52,8 +52,60 @@ The test files were removed.
 
 Cost on this board: `import serial, numpy` takes 2 s; `import skrf` takes
 33 s (scipy and pandas load on one ARMv6 core); the whole check peaked at
-115 MB RSS. For repeated sweeps, keep one Python process running, or acquire
-here with pyserial and numpy only and analyse on another host.
+115 MB RSS. The owner decided on 2026-12-06: acquire on vna with pyserial only and do
+all processing on proximal.
+
+## Acquisition
+
+[`acquire.py`](acquire.py) is installed at `~/nanovna/acquire.py` on vna. It
+uses pyserial only. It reads `info`, `version`, `sweep`, `cal` and `edelay`,
+runs segmented `scan START STOP POINTS 3` commands (201 points a segment),
+writes one CSV per pass plus `metadata.json`, then restores the display sweep
+and sends `resume`. It never changes calibration. Runs go to
+`~/nanovna/runs/<UTC time>-<label>/` on vna and are copied with `rsync` to the
+same path on proximal for processing.
+
+```sh
+python3 ~/nanovna/acquire.py --start 30000000 --stop 300000000 --step 50000 \
+  --passes 3 --label "..." --out ~/nanovna/runs/<run>/vhf
+```
+
+A full 30-300 MHz pass (5,401 frequencies in 27 segments) takes 89 s.
+
+## Blue tape on PORT1, 2026-12-07 03:43 UTC
+
+First sweep through vna. The owner reported the antenna (blue tape, the first
+BR-158-S) connected and the instrument power cycled. The mount, location,
+whip setting and feedline were not reported for this run. Stored calibration
+was active (`load open short thru`), electrical delay 0, firmware 0.6.5; the
+sweep read back `50000 3000000000 101` before and after.
+
+Three 30-300 MHz passes at 50 kHz spacing, complex mean after averaging shared
+segment endpoints:
+
+- Best match 1.365:1 at 139.65 MHz (16.23 dB return loss, 42.0 + j11.9 ohm).
+- 2:1 interval 128.30-146.05 MHz. A second dip reached 2.09:1 near 251 MHz.
+- Largest pass-to-pass difference in complex S11 at any frequency: 0.016.
+
+Three passes at 10 kHz spacing over 151.80-154.65 MHz, read at the six
+Fleetmap Mexico channel centers:
+
+| Channel | MHz | VSWR (mean) | Pass range | Impedance (ohm) |
+|---|---|---|---|---|
+| MX OVR 3 | 151.820 | 2.543 | 2.538-2.545 | 50.8 + j48.8 |
+| MX OVR 4 | 151.880 | 2.542 | 2.536-2.547 | 52.4 + j49.4 |
+| MX OVR 5 | 152.930 | 2.560 | 2.556-2.563 | 91.9 + j51.1 |
+| MX OVR 6 | 153.320 | 2.575 | 2.569-2.580 | 110.9 + j40.4 |
+| MX OVR 1 | 154.570 | 2.642 | 2.639-2.646 | 115.8 - j39.8 |
+| MX OVR 2 | 154.600 | 2.641 | 2.639-2.644 | 114.3 - j41.1 |
+
+This differs from every blue tape run recorded under Liminal on 2026-12-05
+and 2026-12-06, where the best match lay between 163.65 and 167.10 MHz and
+the Mexico channels read 1.45-2.01:1. The minimum is now about 25 MHz lower.
+The data cannot say why; the physical setup for this run is unrecorded.
+
+Raw passes, `vhf-mean.s1p` and `vhf-vswr.png` are in
+`~/nanovna/runs/20261207T0343Z-blue-tape/` on proximal. Nothing was published.
 
 ## Reboot when the instrument was connected
 
