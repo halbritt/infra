@@ -268,6 +268,24 @@ after the agent predicted that 12 mm would put the best match near 153.2 MHz.
 [Run 5 report, overlaid on run 3](https://artifact.harm.org/umbt74/index.html).
 Raw data: `~/nanovna/runs/20261207T1853Z-blue-tape-run5/` on proximal.
 
+## Sixth sweep, lengthened very slightly, 2026-12-07 19:50 UTC
+
+Same grids, passes, calibration state and sweep readback as run 4. The owner
+said: "try again, lengthened very slightly." The amount was not reported. The
+taped wire of run 5 is taken to be removed, because the curve is back at the
+bare position; the owner did not say so, and the published report states it
+as fact.
+
+- Best match 1.286:1 at 156.00 MHz (18.05 dB return loss, 57.7 + j11.1 ohm);
+  run 3, before lengthening, was 1.283:1 at 156.25 MHz.
+- Mexico channels 1.296-1.322:1; in run 3 they were 1.305-1.346:1.
+- Centre of the band under 1.5:1: 154.45 MHz, against 154.65 MHz in run 3.
+- The shift is about 0.2 MHz down. Run 3 is about eleven and a half hours
+  older, so drift or changed surroundings may account for part of it.
+
+[Run 6 report, overlaid on run 3](https://artifact.harm.org/64m9ez/index.html).
+Raw data: `~/nanovna/runs/20261207T1950Z-blue-tape-run6/` on proximal.
+
 ## Processing
 
 [`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a

@@ -48,3 +48,5 @@
 - Fifth sweep at 18:53 UTC with about 12 mm of wire taped on: best match
   1.325:1 at 149.70 MHz, Mexico channels 1.34-1.38:1. Nearly the same as the
   25 mm wire; the linear tuning rate did not hold.
+- Sixth sweep at 19:50 UTC after the owner lengthened the antenna very
+  slightly: best match 1.286:1 at 156.00 MHz, Mexico channels 1.30-1.32:1.
