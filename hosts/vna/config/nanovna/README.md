@@ -75,7 +75,7 @@ A full 30-300 MHz pass (5,401 frequencies in 27 segments) takes 89 s.
 ## Blue tape on PORT1, 2026-12-07 03:43 UTC
 
 First sweep through vna. The owner reported the antenna (blue tape, the first
-BR-158-S) connected and the instrument power cycled. The mount, location,
+BR-158-S, with an extra-long copper wire as explained below) connected and the instrument power cycled. The mount, location,
 whip setting and feedline were not reported for this run. Stored calibration
 was active (`load open short thru`), electrical delay 0, firmware 0.6.5; the
 sweep read back `50000 3000000000 101` before and after.
@@ -102,12 +102,16 @@ Fleetmap Mexico channel centers:
 This differs from every blue tape run recorded under Liminal on 2026-12-05
 and 2026-12-06, where the best match lay between 163.65 and 167.10 MHz and
 the Mexico channels read 1.45-2.01:1. The minimum is now about 25 MHz lower.
-The data cannot say why; the physical setup for this run is unrecorded.
+The owner explained after the run: "I put an extra long copper wire in there,
+thus the 139mhz peak." This run therefore measured a longer radiator, not the
+stock blue tape whip. The wire length, mount and location are unrecorded.
 
 Raw passes, `vhf-mean.s1p` and `vhf-vswr.png` are in
 `~/nanovna/runs/20261207T0343Z-blue-tape/` on proximal.
 
-[HTML report, plots, channel data and raw passes](https://artifact.harm.org/gqdxgg/blue-tape.html)
+[HTML report, plots, channel data and raw passes](https://artifact.harm.org/8ab00j/blue-tape.html) (supersedes the
+[first version](https://artifact.harm.org/gqdxgg/blue-tape.html), which called the shift unexplained, and an
+[intermediate version](https://artifact.harm.org/9wdhs7/blue-tape.html) whose wording about the wire was the agent's guess).
 
 ## Reboot when the instrument was connected
 

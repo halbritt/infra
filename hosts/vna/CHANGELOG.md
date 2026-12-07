@@ -26,3 +26,5 @@
   vna: blue tape on PORT1, best match 1.365:1 at 139.65 MHz, Mexico channels
   2.54-2.64:1. Processing ran on proximal. See the
   [instrument record](config/nanovna/README.md#blue-tape-on-port1-2026-12-07-0343-utc).
+- The owner explained the low 139.65 MHz match: an extra-long copper wire was in
+  the antenna for that run. Record and published report corrected.
