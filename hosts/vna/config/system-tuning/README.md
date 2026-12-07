@@ -35,6 +35,10 @@ Left alone: the `ondemand` CPU governor (700-1000 MHz), no overclock,
 NetworkManager and wpa_supplicant (26 MB together; replacing them risks the
 only network path), AppArmor, avahi (serves `vna.local`), SSH settings.
 
+The owner decided on 2026-12-06 to keep the stock clock (1000 MHz, no
+`over_voltage`). The expected gain was about 10%, and a bad setting would need
+the SD card pulled to recover.
+
 `NetworkManager.service` still takes about 78 s to start. The journal shows
 the single core busy with netplan generation and parallel unit start, not a
 timeout.
