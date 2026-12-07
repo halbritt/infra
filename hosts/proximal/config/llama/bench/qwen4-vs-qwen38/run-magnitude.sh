@@ -46,13 +46,31 @@ sudo -n systemctl stop llama-27b || exit 1
 echo "gpu after stopping llama-27b: $(gpu)"
 
 pkill -f 'magnitude serve' 2>/dev/null; sleep 3
+# Magnitude measures the GPU when it first sees a model. If that happened while
+# llama-27b held the card, the failed measurement is cached as permanent
+# ("the plan has no prices") and every load fails. RESET_ASSESSMENT=1 sets the
+# cached assessments aside so they are measured again on the free GPU.
+if [ "${RESET_ASSESSMENT:-0}" = 1 ]; then
+    aside="$run_dir/magnitude-cache-set-aside.$(date +%s)"
+    mkdir -p "$aside"
+    # kernels/ holds the measurement records and attempts; assessments/ the plans built on them.
+    for d in kernels indexes/assessments; do
+        [ -d "$HOME/.magnitude/cache/$d" ] && mv "$HOME/.magnitude/cache/$d" "$aside/$(basename "$d")"
+    done
+fi
 nohup setsid "$mag" serve > "$run_dir/magnitude-serve-bench.log" 2>&1 &
 for _ in $(seq 1 60); do
     "$mag" status 2>/dev/null | grep -q -E 'Runtime +(Ready|Running)' && break
     sleep 2
 done
 "$mag" status | tee "$run_dir/magnitude-status-before.txt"
-sleep 20   # let the hardware assessment see the free GPU
+# Let the assessment measure the free GPU before asking for a load.
+sleep 20
+for _ in $(seq 1 120); do
+    "$mag" models list 2>/dev/null | grep -q 'Assessment: In progress' || break
+    sleep 10
+done
+"$mag" models list 2>&1 | grep -E 'Assessment|NVFP4'
 "$mag" models show "$id" > "$run_dir/magnitude-show-before-load.txt" 2>&1
 
 "$mag" models load "$id" 2>&1 | tail -5
