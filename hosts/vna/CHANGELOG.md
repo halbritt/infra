@@ -34,3 +34,5 @@
   1.31-1.35:1.
 - Fourth sweep at 15:42 UTC: best match 1.338:1 at 149.60 MHz, Mexico channels
   1.36-1.40:1.
+- Measured S21 from blue tape to a receive antenna on PORT2: about -43 dB on the
+  Mexico channels, 40 dB above the terminated background. Not an ERP figure.

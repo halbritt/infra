@@ -163,6 +163,30 @@ half hours after run 3. What the owner changed since run 3 was not reported.
 [Fourth report with runs 3 and 4 overlaid, channel data and raw passes](https://artifact.harm.org/3tec42/index.html).
 Raw data: `~/nanovna/runs/20261207T1542Z-blue-tape-run4/` on proximal.
 
+## Transmission to a receive antenna on PORT2, 2026-12-07 15:55 UTC
+
+The owner reported an antenna on the receive port and suggested testing ERP.
+`acquire.py --s21` recorded S11 and S21 (`scan ... 7`): three 30-300 MHz
+passes and five passes over the Mexico bank grid. The receive antenna's type,
+gain, match and distance from blue tape were not reported.
+
+- Mexico channel medians: S21 -42.6 dB at 151.820 MHz falling to -44.0 dB at
+  154.570 MHz. The five passes agree within 0.6 dB on every channel.
+- That is about 40 dB above the terminated PORT2 background recorded under
+  Liminal on 2026-12-06 (-85.3 dB pooled median).
+- Highest S21 in 30-300 MHz: -36.8 dB near 63.9 MHz. The median falls from
+  -42.9 dB in 120-150 MHz to -67.0 dB in 270-300 MHz.
+- PORT1 during this run: best match 1.338:1 at 149.90 MHz; mismatch loss on
+  the Mexico channels about 0.1 dB.
+
+This is a relative path measurement, not ERP. An ERP figure needs the receive
+antenna's gain, the separation (far field: several metres at 2 m wavelength),
+and the transmitter power. Coupling along the two coax shields was not
+excluded.
+
+[Transmission report, channel data and raw passes](https://artifact.harm.org/d2tda0/index.html).
+Raw data: `~/nanovna/runs/20261207T1555Z-s21-rx-antenna/` on proximal.
+
 ## Processing
 
 [`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a
