@@ -1,5 +1,18 @@
 # Changelog — proximal (system)
 
+## 2026-12-06 — clear the root filesystem low-space alert
+
+The root filesystem fell below the 15% available-space warning threshold on
+December 3 at 18:58 PST. On December 6, pruning unused Docker build cache and
+cleaning downloaded APT packages increased available space on the root LV from
+268.2 GiB to 309.6 GiB (14.65% to 16.92%). vmalert reported the rule inactive
+at 16:49 PST. Docker still had 24 running containers.
+
+The July Striatum NVR builder also reported 28.57 GB of pruned build cache.
+Its BuildKit volume is a ZFS bind mount, so that figure is separate from the
+root filesystem recovery. Check the mount behind each BuildKit volume before
+using its reclaimable total to estimate space on root.
+
 ## 2026-12-06 — rsp-hub and the board's assistant updated to respeaker 2f8640b (home questions find devices outside the board's room)
 
 - Cause: in the owner's trial at 12:17 PST the voice said there were no climate
