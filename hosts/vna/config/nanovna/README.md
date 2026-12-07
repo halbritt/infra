@@ -187,6 +187,31 @@ excluded.
 [Transmission report, channel data and raw passes](https://artifact.harm.org/d2tda0/index.html).
 Raw data: `~/nanovna/runs/20261207T1555Z-s21-rx-antenna/` on proximal.
 
+## Transmission, 140-160 MHz at 10 kHz, 2026-12-07 16:16 UTC
+
+The owner asked for a more precise transmission test over 140-160 MHz. Ten
+passes of 2,001 frequencies, about 42 s each, S11 and S21, same antennas.
+
+- Passes 4 and 5 were disturbed: from about 142 MHz in pass 4 to about
+  147 MHz in pass 5 (roughly a minute around 16:19 UTC) S21 read up to 8 dB
+  low. PORT1's complex S11 stayed within 0.004 of pass 1 throughout, so the
+  change was in the path or the receive antenna, not in blue tape. The cause
+  was not observed.
+- Result from passes 6-10 (complex mean): S21 peaks at -39.24 dB near
+  147.79 MHz (201 kHz smoothing) and is within 3 dB of the peak from 144.88 to
+  151.35 MHz. It reads -51.9 dB at 140 MHz and -52.5 dB at 160 MHz.
+- Repeatability across passes 6-10: median standard deviation 0.15 dB, worst
+  0.95 dB. Passes 1-3 read a median 0.49 dB higher than passes 6-10.
+- Mexico channels: -42.56 dB (151.820), -42.58 (151.880), -43.79 (152.930),
+  -44.26 (153.320), -44.62 (154.570), -44.49 (154.600).
+- PORT1 best match 1.335:1 at 149.74 MHz.
+
+Still a relative path figure; the receive antenna, distance and shield
+coupling remain uncharacterised.
+
+[140-160 MHz transmission report, all passes and data](https://artifact.harm.org/pzakwf/index.html).
+Raw data: `~/nanovna/runs/20261207T1616Z-s21-140-160/` on proximal.
+
 ## Processing
 
 [`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a
