@@ -213,12 +213,35 @@ coupling remain uncharacterised.
 (supersedes the [first version](https://artifact.harm.org/pzakwf/index.html), which left the cause open).
 Raw data: `~/nanovna/runs/20261207T1616Z-s21-140-160/` on proximal.
 
+## Transmission repeat, 140-160 MHz, 2026-12-07 16:33 UTC
+
+Same grid and ten passes. All ten were clean (each within 0.17 dB of the
+all-pass median); median standard deviation 0.19 dB, worst 0.75 dB.
+
+- S21 peak -39.48 dB near 147.89 MHz; within 3 dB from 144.66 to 151.81 MHz.
+  The 16:16 run peaked at -39.21 dB near 147.80 MHz.
+- Change from the 16:16 run across the band: median -0.12 dB, range -1.44 to
+  +1.52 dB.
+- Mexico channels: -42.46 dB (151.820), -42.69 (151.880), -43.32 (152.930),
+  -43.55 (153.320), -43.95 (154.570), -44.02 (154.600).
+- PORT1 best match moved to 1.283:1 at 156.35 MHz, from 1.335:1 at
+  149.74 MHz in the 16:16 run. The antenna on PORT1 was therefore changed
+  between the runs; the owner did not report what was changed.
+- The S21 peak stayed near 147.8 MHz while the PORT1 match moved 6.6 MHz.
+  Reading (agent's): the shape of S21 over this band is set mostly by the
+  receive antenna and the path. Not tested.
+
+[Repeat transmission report with both runs overlaid](https://artifact.harm.org/zymmud/index.html).
+Raw data: `~/nanovna/runs/20261207T1633Z-s21-140-160-run2/` on proximal.
+
 ## Processing
 
 [`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a
 run directory from `acquire.py` it writes `report/` with `index.html`, plots,
 `vhf-mean.s1p`, `channels.csv` and the raw passes, and can overlay an earlier
-run with `--compare`. Publish with `artifact publish RUN/report/ --entry index.html`.
+run with `--compare`. [`process_s21.py`](process_s21.py) does the same for
+`acquire.py --s21` band runs and sets aside passes that differ from the
+all-pass median by more than 1 dB. Publish with `artifact publish RUN/report/ --entry index.html`.
 
 ## Reboot when the instrument was connected
 

@@ -38,3 +38,5 @@
   Mexico channels, 40 dB above the terminated background. Not an ERP figure.
 - Ten-pass S21 test over 140-160 MHz at 10 kHz: peak -39.24 dB near 147.79 MHz;
   two passes disturbed and excluded.
+- Repeat S21 test at 16:33 UTC: peak -39.48 dB near 147.89 MHz, all ten passes
+  clean; PORT1 match had moved to 156.35 MHz. Added `process_s21.py`.
