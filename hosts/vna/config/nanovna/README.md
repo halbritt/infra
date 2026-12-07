@@ -195,8 +195,8 @@ passes of 2,001 frequencies, about 42 s each, S11 and S21, same antennas.
 - Passes 4 and 5 were disturbed: from about 142 MHz in pass 4 to about
   147 MHz in pass 5 (roughly a minute around 16:19 UTC) S21 read up to 8 dB
   low. PORT1's complex S11 stayed within 0.004 of pass 1 throughout, so the
-  change was in the path or the receive antenna, not in blue tape. The cause
-  was not observed.
+  change was in the path or the receive antenna, not in blue tape. The owner
+  said afterwards: "I think I walked in front of the receive antenna."
 - Result from passes 6-10 (complex mean): S21 peaks at -39.24 dB near
   147.79 MHz (201 kHz smoothing) and is within 3 dB of the peak from 144.88 to
   151.35 MHz. It reads -51.9 dB at 140 MHz and -52.5 dB at 160 MHz.
@@ -209,7 +209,8 @@ passes of 2,001 frequencies, about 42 s each, S11 and S21, same antennas.
 Still a relative path figure; the receive antenna, distance and shield
 coupling remain uncharacterised.
 
-[140-160 MHz transmission report, all passes and data](https://artifact.harm.org/pzakwf/index.html).
+[140-160 MHz transmission report, all passes and data](https://artifact.harm.org/mmu13x/index.html)
+(supersedes the [first version](https://artifact.harm.org/pzakwf/index.html), which left the cause open).
 Raw data: `~/nanovna/runs/20261207T1616Z-s21-140-160/` on proximal.
 
 ## Processing
