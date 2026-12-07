@@ -1,5 +1,26 @@
 # Changelog — proximal (system)
 
+## 2026-12-07 — RF toolchain for the antenna repo; NanoVNA serial port access
+
+- Cause: the owner asked for antenna design tooling in `~/git/antenna`
+  (`halbritt/antenna`) and named the NanoVNA-H4 as the instrument.
+- apt: `nec2c`, `gmsh`, `splat`, `voacapl`, `atlc`, and openEMS build
+  dependencies (`build-essential cmake libhdf5-dev libboost-all-dev
+  libtinyxml-dev zlib1g-dev libcgal-dev libfparser-dev python3-venv
+  python3-dev`). `libvtk9-dev` was tried and could not be installed (unmet
+  dependencies); nothing was removed.
+- openEMS built from openEMS-Project master (openEMS `39529db`, CSXCAD
+  `73188ec`) into `~/opt/openEMS`, Python modules in `~/.venvs/openems`,
+  source in `~/.cache/build/openEMS-Project`. `makeitshfbc` created
+  `~/itshfbc` for voacapl.
+- udev: `/etc/udev/rules.d/70-nanovna.rules` added (group `plugdev`, symlink
+  `/dev/nanovna`); see `config/nanovna/README.md`. Checked: `/dev/nanovna`
+  is readable and writable by `halbritt` without `sudo`.
+- One apt run blocked on a needrestart "Pending kernel upgrade" dialog; the
+  dialog process was killed after the packages had installed, and
+  `dpkg --audit` was clean afterwards.
+- Tool list and checks: `~/git/antenna/AGENTS.md`, `scripts/check_tools.py`.
+
 ## 2026-12-06 — rsp-hub: Frank may start a conversation on the board (owner's word)
 
 - Cause: the owner said "switch on frank starts" to the campaign lead at about

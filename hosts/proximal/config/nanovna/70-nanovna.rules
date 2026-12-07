@@ -1,0 +1,3 @@
+# NanoVNA-H / NanoVNA-H4 USB serial port (STM32 virtual COM port, 0483:5740).
+# Matched on the manufacturer string so other STM32 serial devices keep the default.
+SUBSYSTEM=="tty", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="5740", ATTRS{manufacturer}=="nanovna.com", GROUP="plugdev", MODE="0660", TAG+="uaccess", SYMLINK+="nanovna"
