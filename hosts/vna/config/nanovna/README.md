@@ -283,6 +283,11 @@ as fact.
 - The shift is about 0.2 MHz down. Run 3 is about eleven and a half hours
   older, so drift or changed surroundings may account for part of it.
 
+- The owner said afterwards: "it's also an 8awg copper wire... I'll use it to
+  get close on a stainless whip". The element in blue tape for this run is
+  therefore 8 AWG copper wire, not the stock whip. Which earlier runs used
+  the copper wire, and its exposed length, were not reported.
+
 [Run 6 report, overlaid on run 3](https://artifact.harm.org/64m9ez/index.html).
 Raw data: `~/nanovna/runs/20261207T1950Z-blue-tape-run6/` on proximal.
 

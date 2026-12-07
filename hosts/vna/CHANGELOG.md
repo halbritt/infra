@@ -50,3 +50,5 @@
   25 mm wire; the linear tuning rate did not hold.
 - Sixth sweep at 19:50 UTC after the owner lengthened the antenna very
   slightly: best match 1.286:1 at 156.00 MHz, Mexico channels 1.30-1.32:1.
+- The owner reported that the element in blue tape is 8 AWG copper wire, used
+  to find a length for a stainless whip.
