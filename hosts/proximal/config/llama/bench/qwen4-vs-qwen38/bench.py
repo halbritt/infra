@@ -29,6 +29,8 @@ PROFILES = {
         "think": {},  # template default (high); --effort overrides
     },
 }
+# The same Qwen4 request settings serve the Magnitude engine (--stream timing).
+PROFILES["magnitude"] = PROFILES["qwen4"]
 
 PROSE = "Write an essay of about 500 words on the history of the transistor."
 CODE = ("Write a Python module that implements an LRU cache class with get, put "
@@ -47,6 +49,54 @@ def chat(url, body, timeout=7200):
         out = json.load(r)
     out["_wall_s"] = round(time.time() - t0, 2)
     return out
+
+
+def chat_stream(url, body, timeout=7200):
+    """Streamed completion timed at the client, for servers without `timings`.
+
+    Prompt rate is prompt tokens over time to the first streamed delta; decode
+    rate is completion tokens over the time from that delta to the end.
+    """
+    body = {**body, "stream": True, "stream_options": {"include_usage": True}}
+    req = urllib.request.Request(
+        url.rstrip("/") + "/chat/completions",
+        data=json.dumps(body).encode(),
+        headers={"Content-Type": "application/json"},
+    )
+    t0 = time.time()
+    first = None
+    content, reasoning, usage, finish, timings = [], [], {}, None, {}
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        for raw in r:
+            line = raw.decode("utf-8", "replace").strip()
+            if not line.startswith("data:") or line == "data: [DONE]":
+                continue
+            ev = json.loads(line[5:])
+            usage = ev.get("usage") or usage
+            timings = ev.get("timings") or timings
+            for ch in ev.get("choices") or []:
+                d = ch.get("delta") or {}
+                piece = d.get("content") or ""
+                think = d.get("reasoning_content") or d.get("reasoning") or ""
+                if (piece or think) and first is None:
+                    first = time.time()
+                content.append(piece)
+                reasoning.append(think)
+                finish = ch.get("finish_reason") or finish
+    t1 = time.time()
+    first = first or t1
+    pn, cn = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    client = {
+        "prompt_n": pn,
+        "prompt_per_second": pn / (first - t0) if pn and first > t0 else None,
+        "predicted_n": cn,
+        "predicted_per_second": cn / (t1 - first) if cn and t1 > first else None,
+        "ttft_s": round(first - t0, 3),
+    }
+    return {"choices": [{"finish_reason": finish, "message": {
+                "content": "".join(content), "reasoning_content": "".join(reasoning)}}],
+            "usage": usage, "timings": {**client, **timings},
+            "_client_timings": client, "_wall_s": round(t1 - t0, 2)}
 
 
 def vram():
@@ -69,6 +119,7 @@ def timing_row(label, rep, resp):
         "draft_n": t.get("draft_n"),
         "draft_n_accepted": t.get("draft_n_accepted"),
         "wall_s": resp["_wall_s"],
+        "client_timings": resp.get("_client_timings"),
         "finish": resp["choices"][0].get("finish_reason"),
         "content_chars": len(msg.get("content") or ""),
         "reasoning_chars": len(msg.get("reasoning_content") or ""),
@@ -79,9 +130,11 @@ def timing_row(label, rep, resp):
 
 def cmd_throughput(a):
     p = PROFILES[a.profile]
+    chat = chat_stream if a.stream else globals()["chat"]
+    model = a.model or a.profile
     corpus = open(a.corpus, encoding="utf-8").read()
     rows = []
-    base = {"model": a.profile, "cache_prompt": False, **p["sampler"], **p["no_think"]}
+    base = {"model": model, "cache_prompt": False, **p["sampler"], **p["no_think"]}
     # Prompt processing: a long document, then a one-token-class answer.
     for chars in a.pp_chars:
         doc = (corpus * (chars // len(corpus) + 1))[:chars]
@@ -97,7 +150,7 @@ def cmd_throughput(a):
                     "messages": [{"role": "user", "content": prompt}]}
             rows.append(timing_row(label, rep, chat(a.url, body)))
     # Generation with thinking on, as most callers use the endpoint.
-    think = {"model": a.profile, "cache_prompt": False, **p["sampler"], **p["think"]}
+    think = {"model": model, "cache_prompt": False, **p["sampler"], **p["think"]}
     for rep in range(a.reps):
         body = {**think, "max_tokens": 1500,
                 "messages": [{"role": "user", "content": CODE}]}
@@ -137,7 +190,7 @@ def cmd_aime(a):
             for r in rows:
                 if (r["id"], sample) in done:
                     continue
-                body = {"model": a.profile, "cache_prompt": False,
+                body = {"model": a.model or a.profile, "cache_prompt": False,
                         "max_tokens": a.max_tokens, **p["sampler"], **extra,
                         "messages": [{"role": "user", "content":
                             r["problem"] + "\n\nSolve the problem. The answer is an "
@@ -176,6 +229,8 @@ def main():
     t.add_argument("--corpus", required=True)
     t.add_argument("--pp-chars", type=int, nargs="+", default=[100000, 360000])
     t.add_argument("--reps", type=int, default=3)
+    t.add_argument("--stream", action="store_true",
+                   help="time a streamed response at the client")
     t.set_defaults(fn=cmd_throughput)
     q = sub.add_parser("aime")
     q.add_argument("--data", required=True)
@@ -187,6 +242,7 @@ def main():
         s.add_argument("--url", required=True)
         s.add_argument("--profile", required=True, choices=sorted(PROFILES))
         s.add_argument("--out", required=True)
+        s.add_argument("--model", default=None, help="request model id (default: profile name)")
     a = ap.parse_args()
     a.fn(a)
 
