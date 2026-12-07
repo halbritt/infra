@@ -15,3 +15,7 @@
   of the connection; the owner had jostled the power connector. After the boot the serial link
   answered `info`, `version`, `sweep` and five complete 101-point data reads.
   See the [instrument record](config/nanovna/README.md).
+- Installed the Python tools for NanoVNA work from apt: pyserial 3.5, numpy
+  2.2.4, scikit-rf 1.6.2 (with scipy and pandas), matplotlib 3.10.1 and pip.
+  Verified by reading a sweep and writing a Touchstone file and a plot. See the
+  [instrument record](config/nanovna/README.md#python-tools).
