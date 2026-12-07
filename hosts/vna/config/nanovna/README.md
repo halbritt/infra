@@ -105,7 +105,9 @@ the Mexico channels read 1.45-2.01:1. The minimum is now about 25 MHz lower.
 The data cannot say why; the physical setup for this run is unrecorded.
 
 Raw passes, `vhf-mean.s1p` and `vhf-vswr.png` are in
-`~/nanovna/runs/20261207T0343Z-blue-tape/` on proximal. Nothing was published.
+`~/nanovna/runs/20261207T0343Z-blue-tape/` on proximal.
+
+[HTML report, plots, channel data and raw passes](https://artifact.harm.org/gqdxgg/blue-tape.html)
 
 ## Reboot when the instrument was connected
 
