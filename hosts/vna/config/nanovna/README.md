@@ -113,6 +113,30 @@ Raw passes, `vhf-mean.s1p` and `vhf-vswr.png` are in
 [first version](https://artifact.harm.org/gqdxgg/blue-tape.html), which called the shift unexplained, and an
 [intermediate version](https://artifact.harm.org/9wdhs7/blue-tape.html) whose wording about the wire was the agent's guess).
 
+## Repeat sweep, 2026-12-07 07:59 UTC
+
+The owner asked for the sweep again. Same grids, three passes each, same
+calibration state and sweep readback. What changed in the antenna or its
+surroundings since the first run was not reported.
+
+- Best match 1.285:1 at 145.30 MHz (18.07 dB return loss, 64.3 - j0.7 ohm),
+  5.65 MHz above the first run.
+- 2:1 interval 136.35-156.75 MHz, which now covers the Mexico bank.
+- Mexico channels 1.740:1 (MX OVR 3, 151.820 MHz) to 1.849:1 (MX OVR 2,
+  154.600 MHz); the first run read 2.54-2.64:1.
+- Largest pass-to-pass difference in complex S11: 0.015. Largest difference
+  between the two runs' means: 0.352, so the change is in the setup, not noise.
+
+[Repeat report with both traces, channel data and raw passes](https://artifact.harm.org/64c1df/index.html).
+Raw data: `~/nanovna/runs/20261207T0759Z-blue-tape-rerun/` on proximal.
+
+## Processing
+
+[`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a
+run directory from `acquire.py` it writes `report/` with `index.html`, plots,
+`vhf-mean.s1p`, `channels.csv` and the raw passes, and can overlay an earlier
+run with `--compare`. Publish with `artifact publish RUN/report/ --entry index.html`.
+
 ## Reboot when the instrument was connected
 
 When the owner connected the instrument at about 17:20 PST, vna left the

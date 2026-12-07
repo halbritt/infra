@@ -28,3 +28,5 @@
   [instrument record](config/nanovna/README.md#blue-tape-on-port1-2026-12-07-0343-utc).
 - The owner explained the low 139.65 MHz match: an extra-long copper wire was in
   the antenna for that run. Record and published report corrected.
+- Repeat sweep at 07:59 UTC: best match 1.285:1 at 145.30 MHz, Mexico channels
+  1.74-1.85:1. Added `process.py` for reports on proximal.
