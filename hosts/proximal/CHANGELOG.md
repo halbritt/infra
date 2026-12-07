@@ -1,5 +1,25 @@
 # Changelog — proximal (system)
 
+## 2026-12-06 — rsp-hub updated to respeaker 74281d1 (named HomeControl size limits; the integration client's connect and disconnect are logged)
+
+- Cause: ticket RESPEAKER-72, a follow-up to the RESPEAKER-71 repair. The hub's
+  resolver held its size limits as bare numbers, and the hub did not log when
+  the Home Assistant integration's client connected or disconnected. Landed as
+  respeaker `74281d1` through the reviewer (763 passed). Hub only; the board's
+  assistant is unchanged at `2f8640b`.
+- 17:10 PST: `~/.local/bin/rsp-hub` replaced from respeaker `74281d1` (SHA-256
+  begins `8bef7de1`; the earlier file, `2f8640b`, is kept as
+  `rsp-hub.2f8640b`), rsp-hub restarted with no session open (the last one
+  closed at 17:05). Same start line (`home on; ha_bridge on; Dot off; wake
+  unwatched; Frank bridge on, Cairn fallback off; Frank starts off`); the
+  bridge subscription is still active.
+- Checked in the hub journal: `client ha-rsp-voice connected` one second after
+  the start (the new log line; the integration came back by itself) and
+  `client rsp-assistant connected, takes starts` one second later. Nothing was
+  changed on the board or on the appliance.
+- To undo: `install -m 755 ~/.local/bin/rsp-hub.2f8640b ~/.local/bin/rsp-hub`
+  and restart rsp-hub.
+
 ## 2026-12-06 — clear the root filesystem low-space alert
 
 The root filesystem fell below the 15% available-space warning threshold on
