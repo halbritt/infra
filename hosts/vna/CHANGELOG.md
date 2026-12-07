@@ -12,6 +12,6 @@
 - Installed Tailscale 1.106.4. The owner authorized the join; the node is
   `vna` at `100.90.97.109`, verified by ping and SSH from proximal. See [Tailscale](config/tailscale/README.md).
 - The owner connected the SYSJOINT NanoVNA-F V2. vna rebooted around the time
-  of the connection (cause not established). After the boot the serial link
+  of the connection; the owner had jostled the power connector. After the boot the serial link
   answered `info`, `version`, `sweep` and five complete 101-point data reads.
   See the [instrument record](config/nanovna/README.md).

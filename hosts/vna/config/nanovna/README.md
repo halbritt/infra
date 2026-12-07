@@ -26,6 +26,6 @@ installed. Use the `by-id` path, not `ttyACM0`.
 ## Reboot when the instrument was connected
 
 When the owner connected the instrument at about 17:20 PST, vna left the
-network and came back with a fresh boot (up 2 minutes at 17:23:50). The cause
-was not established: the journal is volatile, so nothing survives from the
-earlier boot, and `get_throttled` only covers the current boot.
+network and came back with a fresh boot (up 2 minutes at 17:23:50). The owner
+reported the cause: the power connector was jostled while connecting the
+instrument. It was not a brownout from the USB load.
