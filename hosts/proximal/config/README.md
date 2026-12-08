@@ -59,6 +59,7 @@ Each directory beside this file is one subsystem, self-contained with its own `R
 | [`vitae-elicitation/`](vitae-elicitation/) | Vitae RFC 0007 elicitation interview | tailnet-only web interview mining the Principal's episodic memory into the `vitae` graph; defined in `~/git/vitae`, enacted here as a user unit on loopback `:8909` + Tailscale Serve; loopback-only bind enforced |
 | [`zfs/`](zfs/) | ZFS ARC limit for the `nvr` pool (16 GiB; default was half of RAM) | `/etc/modprobe.d/zfs.conf` |
 | [`sysctl/`](sysctl/) | host-wide kernel settings | `fs.inotify.max_user_instances = 1024` (kernel default 128), installed as `/etc/sysctl.d/60-inotify-instances.conf` |
+| [`symposium/`](symposium/) | Symposium 0.7.0: Rust skills, MCP servers and hooks for coding agents | `cargo install` binaries in `~/.cargo/bin` + `~/.local/bin/symposium` link; `~/.symposium/config.toml`; global hook rows in `~/.claude{,-harm}/settings.json`, `~/.codex{,-harm}/hooks.json`, `~/.gemini/config/hooks.json` |
 
 Agents using either Plane instance should load
 [`../PLANE_AGENT_GUIDE.md`](../PLANE_AGENT_GUIDE.md) before reading or writing Plane data.

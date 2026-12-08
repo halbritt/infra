@@ -1,5 +1,27 @@
 # Changelog — proximal (system)
 
+## 2026-12-08 — Symposium 0.7.0 installed with global agent hooks
+
+- Cause: the owner asked to install Symposium from
+  <https://symposium.dev/install.html> and chose global hook registration.
+- `cargo install symposium --locked` (crates.io 0.7.0, build tree under
+  `~/.cache`, removed afterwards) put `symposium`, `cargo-agents` and
+  `symposium-pm-cargo` in `~/.cargo/bin`. Added the link
+  `~/.local/bin/symposium` so the hook rows resolve under the systemd user
+  manager PATH.
+- `symposium init --hook-scope global` ran once for each profile set. It wrote
+  `~/.symposium/config.toml` (agents antigravity, claude, codex, opencode; all
+  defaults, `auto-update = "on"`) and added hook rows to
+  `~/.claude/settings.json`, `~/.claude-harm/settings.json`,
+  `~/.codex/hooks.json`, `~/.codex-harm/hooks.json` and
+  `~/.gemini/config/hooks.json`. OpenCode gets skills only.
+- Checked: each file parses, keeps mode 600 and every earlier hook command;
+  the five hook events exit 0 in a non-Rust and a Rust project; the removal
+  procedure gives back the pre-install files. Pre-install copies are in
+  `~/.local/state/symposium/pre-install-20261208/`.
+- Open: Codex skips the new rows until the owner trusts them in `/hooks`.
+- Record: [`config/symposium/README.md`](config/symposium/README.md).
+
 ## 2026-12-08 — llama-27b: 262144 context, model reported as qwen4-35b-a3b
 
 - Cause: the owner asked to raise the Qwen4 trial's context to 262144 and to
