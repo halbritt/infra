@@ -1,5 +1,32 @@
 # Changelog — proximal (system)
 
+## 2026-12-08 — Coach UI published on the tailnet; ReSpeaker board gets the array tap
+
+- Cause: the owner asked for the earshot coach UI wired to the ReSpeaker board
+  while the voice assistant keeps running (tickets RESPEAKER-73, 74, 75 and
+  EARSHOT-8, 9), and asked for the UI on the tailnet because this host is
+  headless.
+- 14:05 PST: transient user unit `coach-ui` (`systemd-run --user`, `uv run
+  --frozen coach serve` from `~/git/earshot`, loopback port 8790, brief and
+  database under `~/.local/share/earshot/`). It is not a unit file and does not
+  survive a reboot. Port 8765, the coach's default, belongs to
+  `engram-operator`.
+- 14:12 PST: `tailscale serve --bg --https=8790 http://127.0.0.1:8790`, tailnet
+  only; the unit was restarted with `--ui-allow-origin` for that address. The UI
+  is token-gated and the token changes at each start. Revert: `tailscale serve
+  --https=8790 off` and `systemctl --user stop coach-ui`.
+- 15:06 PST: the board's `rsp-stt` replaced from respeaker `ebca3c7` and
+  `STT_ARRAY_TAP=127.0.0.1:8913` added to its settings (all eight channels after
+  the canceller, board loopback only, read over SSH). Rollback copies carry the
+  suffix `2f8640b` beside both files. `rsp-stt` restarted; both taps on.
+- The earshot release binary under `~/.cache/earshot-target/` was built from
+  earshot `e836aed` (`--mute-playback`, shared capture).
+- Live check (RESPEAKER-75): a second coach instance read the tap for 607 s at
+  31,976 B/s without a drop and without stopping `rsp-stt`.
+- 14:16 PST: `rsp-assistant` on the board stopped at the owner's complaint that
+  it answered a meeting (ticket RESPEAKER-76). It stays stopped until the repair
+  (RESPEAKER-77 to 80) is deployed and the owner says to start it.
+
 ## 2026-12-08 — Retire the codex-3 subscription
 
 Removed the retired Codex login from Proximal, Archon, Talos and Peecee WSL.
