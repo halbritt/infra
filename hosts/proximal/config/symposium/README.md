@@ -57,7 +57,22 @@ warns at startup.
 - In a Rust workspace the first hook event runs `symposium sync`. It copies
   skills into `.claude/skills/`, `.agents/skills/`, `.opencode/skills/` and
   `.symposium/` in the project. Each copy has a `.gitignore` containing `*`
-  and a `.symposium` marker file, so `git status --porcelain` stays empty.
+  and a `.symposium` marker file, so the copies do not show in
+  `git status --porcelain`.
+- Symposium finds the workspace from the hook payload's working directory
+  with a plain `cargo metadata` (no `--locked`). Cargo then writes
+  `Cargo.lock` when the file is absent or is not in the form cargo generates,
+  and that change does show in `git status`. Found on 2026-12-08 on a copy of
+  cairn `11b4e968`: `rust/semantic-backend/Cargo.lock` (assembled by hand;
+  cargo adds its two header lines) and `rust/semantic-text/Cargo.lock`
+  (`version = 3` becomes `version = 4`) are rewritten. The other six lock
+  files there do not change. `cargo metadata --locked` changes none. The
+  answer is cached for each workspace with the lock mtime
+  (`~/.symposium/cache/workspaces/`), so the write occurs when Symposium first
+  sees a crate and after each lock change. A session whose working directory
+  is the cairn repository root is not affected: no manifest is there, and
+  Symposium finds no workspace. Symposium has no documented switch to skip one
+  project; the documented alternative is `hook-scope = "project"`.
 - A plugin embedded in a dependency stays off until the owner enables it
   (`symposium status` lists the ones that wait). The registry
   `symposium-dev/recommendations` is trusted by default.
@@ -80,7 +95,7 @@ Checked on 2026-12-08:
   repository (NanoVNA-H): exit 0 for all five events, 8 to 32 ms each,
   session-start 160 to 470 ms, tree clean afterwards.
 - The same in a scratch `cargo init` project: skills were installed, all under
-  ignored paths.
+  ignored paths. `cargo metadata` also created the missing `Cargo.lock`.
 - With the systemd user manager PATH (no `~/.cargo/bin`, no `cargo`): exit 0
   through the `~/.local/bin` link in both project types.
 

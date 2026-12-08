@@ -20,6 +20,11 @@
   procedure gives back the pre-install files. Pre-install copies are in
   `~/.local/state/symposium/pre-install-20261208/`.
 - Open: Codex skips the new rows until the owner trusts them in `/hooks`.
+- Found later the same day: when a session's working directory is inside a
+  crate, Symposium runs `cargo metadata` without `--locked`, and cargo rewrites
+  a `Cargo.lock` that is not in its generated form. In cairn that is
+  `rust/semantic-backend/Cargo.lock` and `rust/semantic-text/Cargo.lock`. The
+  live cairn tree was not changed (checked on a copy).
 - Record: [`config/symposium/README.md`](config/symposium/README.md).
 
 ## 2026-12-08 — llama-27b: 262144 context, model reported as qwen4-35b-a3b
