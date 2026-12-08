@@ -1,5 +1,29 @@
 # Changelog — proximal (system)
 
+## 2026-12-08 — Retire the codex-3 subscription
+
+Removed the retired Codex login from Proximal, Archon, Talos and Peecee WSL.
+On each host, the former profile's session history is under
+`~/.local/state/retired-profiles/codex-3/` with a private parent directory.
+Removed the profile's `auth.json` from each host. Proximal's profile daemon and
+updater stopped. The active Cairn watcher and Swarm subscription map, shell
+alias, host monitor and installers no longer select that account.
+
+The public quota collector had kept serving the retired profile's last
+observation after its login started returning 401. `agent-usage` commits
+`0fa9c49` and `aea2161` removed the collector and fixed the loading count.
+A browser at `https://usage.harm.org/` displayed 5/5. Both public quota APIs
+reported Claude, Claude Harm, Codex, Codex Harm and Gemini healthy.
+`token-dashboard` commit `d347b60` reads historical usage from the archive.
+The first completed post-move ingest preserved the previous total of
+26,835,805,460 tokens for that account. The fleet skill installer fix is
+`skillpack` commit `bebb723`.
+
+Iris, VNA, Peecee Windows and Enceladus had no profile in the checked user
+homes. The former GCP gate and its disk were deleted in October. Liminal and
+Truck PC could not be reached for a live check. Neither appears among the
+recorded mirror destinations.
+
 ## 2026-12-08 — Symposium 0.7.0 installed with global agent hooks
 
 - Cause: the owner asked to install Symposium from

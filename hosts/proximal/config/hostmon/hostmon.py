@@ -17,8 +17,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 PROBE = HERE / "probe.py"
 MODELS = {"sonnet": "sonnet", "luna": "gpt-6-luna"}
-HOMES = {"claude": "~/.claude", "claude-harm": "~/.claude-harm", "codex": "~/.codex", "codex-harm": "~/.codex-harm",
-         "codex-3": "~/.codex-3"}
+HOMES = {"claude": "~/.claude", "claude-harm": "~/.claude-harm", "codex": "~/.codex", "codex-harm": "~/.codex-harm"}
 SAMPLE_S, TURN_MIN_S, ROTATE_TURNS = 60, 300, 40
 FULL_SUITE_MIN = 200  # modules; the full strict suite is ~277
 QUOTA = re.compile(r"quota|usage limit|rate limit|unauthori[sz]ed|401|403|credit|exhausted|log ?in", re.I)

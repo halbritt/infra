@@ -269,13 +269,11 @@ capacity/throughput first, at `/srv/workspaces`. Target raw capacity is about
 4.8 TB once Linux recognizes the 960 GB SSD's full capacity. Never include the
 Seagate NVR drive or NVMe OS drive in this operation.
 
-`ssd-recovery-archive-notify.conf` is installed as a runtime drop-in on the
-archive service, with success/failure activation of `ssd-recovery-continue.service`.
-The latter queues a follow-up on the same native Codex conversation/profile
-using supported `codex queue --resume`; it does not create a replacement agent.
-The follow-up must inspect actual verification results before wiping or formatting.
-Its journal records whether queueing and resumption succeeded. The original
-archive service itself never wipes drives.
+The November 2026 recovery used a runtime success/failure drop-in to queue a
+verification follow-up in its original Codex conversation. The follow-up had to
+inspect the verification results before wiping or formatting. The archive job
+itself never wiped drives. The drop-in and continuation unit were retired with
+that Codex profile on 2026-12-08. Their definitions are in Git history.
 
 ### Verification continuation — 2026-11-10
 

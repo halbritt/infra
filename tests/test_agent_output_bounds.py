@@ -37,7 +37,7 @@ class AgentOutputBoundsTests(unittest.TestCase):
             '[features]\n'
             'code_mode = true\n'
         )
-        for rel in (".codex/config.toml", ".codex-harm/config.toml", ".codex-3/config.toml"):
+        for rel in (".codex/config.toml", ".codex-harm/config.toml"):
             p = self.home / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(codex_toml, encoding="utf-8")
@@ -78,7 +78,7 @@ class AgentOutputBoundsTests(unittest.TestCase):
             [sys.executable, str(SYNC_SCRIPT), "--apply", "--home", str(self.home), "--policy", str(POLICY_PATH)],
             capture_output=True, text=True, check=True,
         )
-        self.assertIn("6 file(s) updated", apply1.stdout)
+        self.assertIn("5 file(s) updated", apply1.stdout)
 
         # Second check passes with exit 0.
         post = subprocess.run(
@@ -95,7 +95,7 @@ class AgentOutputBoundsTests(unittest.TestCase):
         self.assertIn("0 file(s) updated", apply2.stdout)
 
         # Verify Codex TOML parses cleanly and keeps top-level key before [projects.*].
-        for rel in (".codex/config.toml", ".codex-harm/config.toml", ".codex-3/config.toml"):
+        for rel in (".codex/config.toml", ".codex-harm/config.toml"):
             p = self.home / rel
             self.assertEqual(stat.S_IMODE(p.stat().st_mode), 0o600)
             raw = p.read_text(encoding="utf-8")
@@ -121,7 +121,7 @@ class AgentOutputBoundsTests(unittest.TestCase):
 
         # Verify backups exist under ~/.local/state/agent-output-bounds/.
         state_dir = self.home / ".local" / "state" / "agent-output-bounds"
-        self.assertGreaterEqual(len(list(state_dir.glob("*.bak"))), 6)
+        self.assertGreaterEqual(len(list(state_dir.glob("*.bak"))), 5)
 
         # Revert removes only managed keys and preserves original keys; --check returns 1 again.
         subprocess.run(

@@ -12,7 +12,7 @@ Canonical output-bounding policy, surgical config sync script, and bounded comma
 
 ## Per-Harness Mechanisms & Caps
 
-1. **Codex (`0.172.0` — `~/.codex/config.toml`, `~/.codex-harm/config.toml`, `~/.codex-3/config.toml`)**
+1. **Codex (`0.172.0` — `~/.codex/config.toml`, `~/.codex-harm/config.toml`)**
    - Top-level TOML key `tool_output_token_limit = 6000` (placed before the first `[section]` header).
    - Codex truncates inline head+tail without spilling to disk; `6000` tokens (~24 KB) preserves error/stack context while eliminating multi-hundred-KB command floods.
 2. **Claude Code (`2.1.332` — `~/.claude/settings.json`, `~/.claude-harm/settings.json`)**

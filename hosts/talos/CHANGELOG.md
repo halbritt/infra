@@ -1,5 +1,12 @@
 # Host changelog
 
+## 2026-12-08 — Retire the codex-3 subscription
+
+Removed the third Codex login and its active home. Preserved its session history
+under `~/.local/state/retired-profiles/codex-3/` and updated the skill installer
+to `bebb723`. Verified the default and Harm mirrored credential files remained
+present. The driving agent already uses the Harm profile.
+
 ## 2026-12-01 — Repair stalled RCEB agent replacement
 
 - Owner reported the driving agent down. The controller had blocked on a Cairn

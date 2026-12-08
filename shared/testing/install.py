@@ -15,7 +15,7 @@ BINARY_SHA256 = "8f5426d9971eaf713b37509749174ca69cf2f08b8b25e389168dcfcab9cd1a4
 URL = f"https://github.com/jdx/mise/releases/download/v{VERSION}/mise-v{VERSION}-linux-x64.tar.gz"
 BEGIN = "<!-- BEGIN SHARED TEST WORKFLOW -->"
 END = "<!-- END SHARED TEST WORKFLOW -->"
-INSTRUCTIONS = (".codex/AGENTS.md", ".codex-harm/AGENTS.md", ".codex-3/AGENTS.md",
+INSTRUCTIONS = (".codex/AGENTS.md", ".codex-harm/AGENTS.md",
                 ".claude/CLAUDE.md", ".claude-harm/CLAUDE.md", ".gemini/config/AGENTS.md")
 
 

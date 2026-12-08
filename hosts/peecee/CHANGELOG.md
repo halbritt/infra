@@ -1,5 +1,12 @@
 # Changelog — peecee
 
+## 2026-12-08 — Retire the codex-3 subscription
+
+Removed the mirrored third Codex login from Peecee WSL, archived its session
+history under `~/.local/state/retired-profiles/codex-3/` and updated the installed
+WSL host monitor. Verified both current WSL credential files remained present.
+The Windows user-profile directory check found no third Codex home.
+
 ## 2026-12-02 — Install the REA CLI
 
 Installed [REA](config/rea/README.md) 7.0.0 for native Windows. Verified ZIP

@@ -1,5 +1,12 @@
 # Host changelog
 
+## 2026-12-08 — Retire the codex-3 subscription
+
+Removed the mirrored third Codex login and its active home. Its session history
+is under `~/.local/state/retired-profiles/codex-3/`. Verified the default and
+Harm credential files remained present. Updated the installed host monitor and
+fast-forwarded the skill installer to `bebb723` to prevent profile recreation.
+
 ## 2026-12-01 — Restore LAN SSH access from Proximal
 
 Archon's Wi-Fi lease moved from `192.168.1.179` to `192.168.1.222`.
