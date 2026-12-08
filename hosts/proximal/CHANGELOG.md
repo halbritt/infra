@@ -1,5 +1,18 @@
 # Changelog — proximal (system)
 
+## 2026-12-08 — llama-27b: 262144 context, model reported as qwen4-35b-a3b
+
+- Cause: the owner asked to raise the Qwen4 trial's context to 262144 and to
+  fix the reported model name (it was still `qwen3.8-27b`).
+- `/etc/systemd/system/llama-27b.service.d/override.conf`: `-c 262144`,
+  `--alias qwen4-35b-a3b`. Restarted under a gpu-fleet lease.
+- gpu-fleet migration `016_proximal_qwen4_moe.sql` applied (declared
+  `served_model`/`probe_model`). `/etc/systemd/system/missive-enrich.service`
+  reinstalled from `~/git/missive` with `--model qwen4-35b-a3b`.
+- Checked: `/v1/models` id `qwen4-35b-a3b`, `n_ctx` 262144, 22.05 GiB VRAM
+  used, slot routable as `qwen4-35b-a3b` at epoch 13, a leased request sent
+  with the old model name answers correctly.
+
 ## 2026-12-07 — llama-27b serves Qwen4-35B-A3B IQ3_S (trial); Magnitude removed
 
 - Cause: the owner asked to run the Qwen4 MoE model "for a bit" in place of the

@@ -203,13 +203,17 @@ https://artifact.harm.org/efn23d/report.html.
 At the owner's request, `llama-27b.service` serves
 `~/models/qwen4-35b-a3b/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf` "for a bit" in place
 of Qwen3.8-27B UD-Q4_K_XL. Changes in `override.conf`: `-m`, `--temp 0.6` → `1.0` (Qwen4
-card), `--alias qwen4-35b-a3b,qwen3.8-27b`. Context, KV type, residency and MTP flags are
-unchanged (131072 ctx, 19.3 GiB VRAM used after load, about 5 GiB free).
+card), `-c 131072` → `262144` and `--alias qwen4-35b-a3b` (both 2026-12-08, owner). KV type,
+residency and MTP flags are unchanged. VRAM after load at 262144: 22.05 GiB used, about
+2.5 GiB free.
 
-- **Names:** llama-server sorts aliases, so `/v1/models` still reports the id `qwen3.8-27b`
-  (with both names under `aliases`). gpu-fleet therefore still advertises the slot as
-  `qwen3.8-27b` and consumers that lease by that name (for example `missive-enrich`) run on
-  Qwen4 unchanged. No fleet row was changed.
+- **Names:** `/v1/models` reports `qwen4-35b-a3b`. On 2026-12-07 the alias was
+  `qwen4-35b-a3b,qwen3.8-27b`; llama-server sorts aliases, so the reported id stayed
+  `qwen3.8-27b`, and the owner asked for that to be fixed. The server still ignores the
+  request `model` field, so direct callers that send `qwen3.8-27b` keep working. gpu-fleet
+  discovers the new name; `fleet_nodes` was updated by gpu-fleet migration 016, and
+  `missive-enrich` now leases `--model qwen4-35b-a3b`. Any other consumer that leases
+  `qwen3.8-27b` through gpu-fleet gets exit 75 until it is changed.
 - **Thinking:** `chat_template_kwargs={"enable_thinking": false}` still gives zero reasoning
   tokens; `reasoning_effort` (`xhigh|high|low|off`, default `high`) is the model's own control.
   Tool calls parse (verified with one function call).

@@ -13,7 +13,7 @@ Deployed 2026-11-09. Values only, no credentials.
 | database | `missive` in the `19/main` cluster, owner `halbritt` (peer auth); extensions `vector`, `pg_trgm` |
 | attachments | `~/.local/share/missive/attachments/` (content-addressed, 0700 dirs / 0600 files), in the home restic backup |
 | embeddings | Ollama `nomic-embed-text:latest` (loopback `:11434`) |
-| LLM | `qwen3.8-27b` via `gpu-fleet-run` exact-model lease (proximal slot 0, `localhost:8081`) |
+| LLM | `qwen4-35b-a3b` (since 2026-12-08; was `qwen3.8-27b`) via `gpu-fleet-run` exact-model lease (proximal slot 0, `localhost:8081`) |
 | transcription | faster-whisper `small.en` int8 on CPU (model cached in `~/.cache/huggingface`) |
 | agent endpoint | MCP `127.0.0.1:8770/mcp`; tailnet `https://proximal.tail0ecc2e.ts.net:8770/mcp` (`tailscale serve --https=8770`) |
 | secrets (names only) | `~/.config/missive/bb-readonly-token` (gateway client token), `~/.config/missive/mcp-token` (MCP bearer), both 0600 |
