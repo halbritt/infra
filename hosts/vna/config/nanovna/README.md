@@ -288,6 +288,15 @@ as fact.
   therefore 8 AWG copper wire, not the stock whip. Which earlier runs used
   the copper wire, and its exposed length, were not reported.
 
+- The owner then measured the copper wire: "843mm exposed length". This is
+  the length for run 6 (best match 156.00 MHz, band centre under 1.5:1 at
+  154.45 MHz). Insertion depth was not reported.
+- Comparison (agent's): the stock whip on blue tape at 772 mm exposed gave a
+  best match of 163.65 MHz on 2026-12-06 (different element diameter,
+  location and day). That is 71 mm and 7.65 MHz, about 0.11 MHz per mm. The
+  two BR-158-S units differed by 0.12 MHz per mm. Treat about 0.1 MHz per mm
+  as a rough trim rate only.
+
 [Run 6 report, overlaid on run 3](https://artifact.harm.org/64m9ez/index.html).
 Raw data: `~/nanovna/runs/20261207T1950Z-blue-tape-run6/` on proximal.
 

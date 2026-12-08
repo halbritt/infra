@@ -52,3 +52,4 @@
   slightly: best match 1.286:1 at 156.00 MHz, Mexico channels 1.30-1.32:1.
 - The owner reported that the element in blue tape is 8 AWG copper wire, used
   to find a length for a stainless whip.
+- The owner measured the copper element of run 6: 843 mm exposed.
