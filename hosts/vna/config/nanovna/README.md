@@ -300,6 +300,13 @@ as fact.
 [Run 6 report, overlaid on run 3](https://artifact.harm.org/64m9ez/index.html).
 Raw data: `~/nanovna/runs/20261207T1950Z-blue-tape-run6/` on proximal.
 
+## Antenna work summary
+
+The whip-length search for blue tape (lengths, trim rate, plan for the
+stainless whip, Touchstone files of runs 1-6) is summarised in
+`~/git/antenna/designs/br158s_whip/README.md` (`halbritt/antenna`). This file
+stays the per-run record.
+
 ## Processing
 
 [`process.py`](process.py) runs on proximal (numpy and matplotlib). Given a
