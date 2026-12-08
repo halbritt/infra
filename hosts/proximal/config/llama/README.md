@@ -198,6 +198,30 @@ from system RAM, linked as shard 2), from `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGU
 raw results: `~/.local/state/infra-maintenance/20261207-agent3593/`; report:
 https://artifact.harm.org/efn23d/report.html.
 
+### Serving trial: Qwen4-35B-A3B IQ3_S replaces Qwen3.8-27B (2026-12-07)
+
+At the owner's request, `llama-27b.service` serves
+`~/models/qwen4-35b-a3b/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf` "for a bit" in place
+of Qwen3.8-27B UD-Q4_K_XL. Changes in `override.conf`: `-m`, `--temp 0.6` → `1.0` (Qwen4
+card), `--alias qwen4-35b-a3b,qwen3.8-27b`. Context, KV type, residency and MTP flags are
+unchanged (131072 ctx, 19.3 GiB VRAM used after load, about 5 GiB free).
+
+- **Names:** llama-server sorts aliases, so `/v1/models` still reports the id `qwen3.8-27b`
+  (with both names under `aliases`). gpu-fleet therefore still advertises the slot as
+  `qwen3.8-27b` and consumers that lease by that name (for example `missive-enrich`) run on
+  Qwen4 unchanged. No fleet row was changed.
+- **Thinking:** `chat_template_kwargs={"enable_thinking": false}` still gives zero reasoning
+  tokens; `reasoning_effort` (`xhigh|high|low|off`, default `high`) is the model's own control.
+  Tool calls parse (verified with one function call).
+- **System RAM:** the 41 GB n-gram table shard is memory-mapped; it lives in page cache.
+- **Revert:** `sudo cp /etc/systemd/system/llama-27b.service.d/override.pre-qwen4-20261207
+  /etc/systemd/system/llama-27b.service.d/override.conf && sudo systemctl daemon-reload &&
+  sudo systemctl restart llama-27b`.
+
+Magnitude and its NVFP4 model (`~/.magnitude`, 44 GB) and the installer's PATH blocks in
+`~/.bashrc` and `~/.profile` were removed the same day; `bench/qwen4-vs-qwen38/run-magnitude.sh`
+remains as the record of that run and needs a fresh install to run again.
+
 ## Daily llama.cpp updater (historical repair, 2026-09-27)
 
 This section records the September incident and implementation. The November

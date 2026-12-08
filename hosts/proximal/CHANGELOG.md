@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-07 — llama-27b serves Qwen4-35B-A3B IQ3_S (trial); Magnitude removed
+
+- Cause: the owner asked to run the Qwen4 MoE model "for a bit" in place of the
+  27B after the same-day benchmark, and to remove Magnitude and its model.
+- `/etc/systemd/system/llama-27b.service.d/override.conf`: model
+  `Qwen4-35B-A3B-GSQ-RCO-IQ3_S`, `--temp 1.0`, `--alias
+  qwen4-35b-a3b,qwen3.8-27b`; previous file kept as
+  `override.pre-qwen4-20261207`. Restarted under a gpu-fleet lease.
+- Checked: `/health` ok, 19.3 GiB VRAM used, `enable_thinking:false` and
+  `reasoning_effort:"off"` give zero reasoning tokens, a tool call parses,
+  the gpu-fleet slot is routable (still named `qwen3.8-27b`).
+- Removed `~/.magnitude` (44 GB, including the NVFP4 model) and the Magnitude
+  PATH blocks in `~/.bashrc` and `~/.profile` (copies of both files from before
+  the edit: `~/.cache/bashrc.pre-magnitude-removal`,
+  `~/.cache/profile.pre-magnitude-removal`).
+- Details and revert: `config/llama/README.md`, "Serving trial".
+
 ## 2026-12-07 — RF toolchain for the antenna repo; NanoVNA serial port access
 
 - Cause: the owner asked for antenna design tooling in `~/git/antenna`
