@@ -164,10 +164,10 @@ figures are client-side streamed timing (validated within 1% of llama.cpp `timin
 | generation, code (thinking on) | 80.2 tok/s | 162.7 tok/s | 64.1 tok/s |
 | draft acceptance, prose / code | 0.64 / 0.89 | 0.49 / 0.84 | 0.20 / 0.38 |
 | VRAM used / free after inference | 23.5 / 1.0 GiB | 19.4 / 5.2 GiB | 23.5 / 1.0 GiB, plus host RAM at 93 GB used |
-| AIME25, 30 problems, thinking on | 29/30 (18,065 tok mean, 2 h 10 min) | 29/30 and 26/30 in two runs (9,638 and 12,041 tok mean, 30 and 37 min) | 26/30 (10,561 tok mean, 1 h 19 min) |
+| AIME25, 30 problems, thinking on | 29/30 in each of two runs (18,065 and 18,470 tok mean, 2 h 10 min and 2 h 13 min) | 29/30 and 26/30 in two runs (9,638 and 12,041 tok mean, 30 and 37 min) | 26/30 (10,561 tok mean, 1 h 19 min) |
 
 IQ3_S also loads fully resident at 262144 ctx (22.1 GiB used); 1048576 ctx fails to allocate
-the q8_0 KV cache. AIME25 misses: the 27B's one miss and one or two per Qwen4 run hit the
+the q8_0 KV cache. AIME25 misses: the 27B's one miss per run (problem 13 both times) and one or two per Qwen4 run hit the
 65536-token output cap while thinking; IQ3_S run 2 gave two wrong answers and NVFP4 three
 (each after fewer than 1,800 tokens). With one or two samples near the ceiling the test does
 not rank the models reliably; no coding or agentic quality test was run, and Qwen4 ran at its
@@ -196,7 +196,7 @@ Files: `~/models/qwen4-35b-a3b/` (16.6 GB model + 41.0 GB BF16 n-gram table, mem
 from system RAM, linked as shard 2), from `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` at
 `cd2fc3d`, SHA-256 verified; NVFP4 in `~/.magnitude/models`. Scripts: `bench/qwen4-vs-qwen38/`;
 raw results: `~/.local/state/infra-maintenance/20261207-agent3593/`; report:
-https://artifact.harm.org/u8ytyc/report.html.
+https://artifact.harm.org/efn23d/report.html.
 
 ## Daily llama.cpp updater (historical repair, 2026-09-27)
 
