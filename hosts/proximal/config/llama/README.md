@@ -196,7 +196,7 @@ Files: `~/models/qwen4-35b-a3b/` (16.6 GB model + 41.0 GB BF16 n-gram table, mem
 from system RAM, linked as shard 2), from `ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF` at
 `cd2fc3d`, SHA-256 verified; NVFP4 in `~/.magnitude/models`. Scripts: `bench/qwen4-vs-qwen38/`;
 raw results: `~/.local/state/infra-maintenance/20261207-agent3593/`; report:
-https://artifact.harm.org/g971mg/report.html.
+https://artifact.harm.org/u8ytyc/report.html.
 
 ## Daily llama.cpp updater (historical repair, 2026-09-27)
 
