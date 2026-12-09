@@ -18,6 +18,13 @@ and connect using the alias itself. Follow explicit read-only requests and
 host-specific restrictions. Involve the owner when the repair requires a
 disruptive action, a change of scope, or a decision only they can make.
 
+## Cloud costs
+
+When provisioning, changing, or retiring paid cloud resources, verify recurring
+charges in the affected billing scope before the change and after cleanup.
+Follow the [provider cost checks](providers/README.md#verify-recurring-charges),
+including for temporary jobs launched from another project.
+
 ## Scope and routing
 
 - Work on one machine under `hosts/<machine>/`.
