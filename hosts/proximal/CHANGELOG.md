@@ -1,5 +1,35 @@
 # Changelog — proximal (system)
 
+## 2026-12-08 — ReSpeaker board: the assistant's meeting repair installed, service left stopped (respeaker fe5d22e)
+
+- Cause: at about 14:11 PST the board's assistant woke on meeting speech and
+  answered the meeting for 4 min 41 s (RESPEAKER-76). The lead stopped
+  `rsp-assistant` on the board at 14:16 PST. The repair landed on respeaker
+  main as RESPEAKER-77 (stop at once), 78 (a wake is confirmed by the model),
+  79 (limits), 80 (requests that leave the house need the name) and 85
+  (leftovers); main `fe5d22e`, whole suite 864 passed on the workstation.
+- 19:47 PST (RESPEAKER-82), with the service stopped: the board's
+  `/usr/local/bin/rsp-assistant` replaced from respeaker `fe5d22e` (SHA-256
+  begins `8799204d`; the earlier file, `2f8640b`, SHA-256 begins `010e3e40`,
+  is kept beside it as `rsp-assistant.2f8640b`).
+- `/etc/default/rsp-assistant` on the board: eight lines appended
+  (`ASSIST_TURN_MAX_S=30`, `ASSIST_WAKE_CONFIRM_S=8`,
+  `ASSIST_TALKED_OVER_MAX=2`, `ASSIST_NAME_MAX_S=180`,
+  `ASSIST_MAX_SESSION=600`, `ASSIST_STOP_WORDS` with the repo's list,
+  `ASSIST_TOOLS_NAME=always`, `ASSIST_TOOL_NAME_WAIT_S=2`); all equal the
+  defaults in the code. The earlier file is kept as
+  `/etc/default/rsp-assistant.2f8640b`.
+- Check: `rsp-assistant --list-models` run as a transient unit with the
+  service's user and both settings files listed the ten models and exited 0.
+  `rsp-assistant` is still inactive and still enabled: it was not started,
+  and a board power-cycle starts it. `rsp-stt`, the hub, the bridge and Home
+  Assistant are unchanged.
+- The service starts only on the owner's word, after which his five-minute
+  trial on RESPEAKER-82 follows.
+- To undo, on the board with the service stopped:
+  `sudo install -m 755 /usr/local/bin/rsp-assistant.2f8640b /usr/local/bin/rsp-assistant`
+  and `sudo cp -p /etc/default/rsp-assistant.2f8640b /etc/default/rsp-assistant`.
+
 ## 2026-12-08 — llama-27b serves the dealignai Qwen4 uncensored Q4_K_M; opencode default
 
 - Cause: the owner asked to load `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF`,
