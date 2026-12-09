@@ -7,7 +7,7 @@ desired state belong here; credentials do not.
 
 ## This box
 
-- **Host:** `peecee` · Windows 11 Pro build `26200` · user `halbr` (SSH from proximal:
+- **Host:** `peecee` · Windows 11 Pro build `26300.10248` (verified 2026-12-09) · user `halbr` (SSH from proximal:
   `ssh peecee`, key auth, elevated admin session; Linux side: `ssh peecee-wsl` →
   WSL2 Ubuntu sshd on :2222, see [`config/wsl/README.md`](config/wsl/README.md))
 - **GPU:** NVIDIA **RTX 3090 Ti, 24 GiB**

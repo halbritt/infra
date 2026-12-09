@@ -1,5 +1,42 @@
 # Changelog — peecee
 
+## 2026-12-09 — GPU-unlock EFI halted during a Windows Update restart
+
+The LAN gateway last saw peecee at 01:45:01 PST on 5 GHz Wi-Fi
+(`192.168.1.118`, MAC `08:6a:c5:77:cd:88`). Tailscale last saw it at
+01:45:12. The GPU scrape changed from up to down in the same minute while
+proximal's GPU scrape stayed up. The 01:30 WHEA probe had completed normally
+with three events since boot, the same count as at midnight.
+
+At 09:22, the gateway listed peecee offline. LAN probes from proximal and
+archon failed to resolve its MAC by ARP. Proximal sent Wake-on-LAN packets to
+the recorded Wi-Fi adapter. Subsequent SSH attempts timed out. After the
+owner powered on peecee, Windows recorded a new boot at 09:24:45. Windows SSH,
+WSL SSH, Ollama's version endpoint and `nvidia-smi` responded.
+
+Windows System event 1074 records `MoUsoCoreWorker.exe` requesting a planned
+restart at 01:44:11. Kernel-General event 13 records shutdown at 01:45:05.
+The 01:45:40 EFI log (`HLS000012.TXT`) contains no Graphics Output Protocol
+instance in either captured graph. Console preflight and preparation returned
+`EFI_NOT_FOUND` and the log ends at `handoff-stopped`. The 09:24:42 log
+(`HLS000013.TXT`) contains the protocol, successful preflight and the Windows
+handoff marker. The reason the firmware exposed no graphics output on the
+overnight restart remains unknown.
+
+At 09:26:05, TrustedInstaller requested a second restart. The EFI log
+(`HLS000014.TXT`) records successful console preparation and Windows handoff.
+Windows booted at 09:27:12 and reported successful installation of KB5137299
+and KB5135566 at 09:27:53. The resulting Windows build is 26300.10248.
+All three EFI logs and the Windows event timeline are preserved under
+`~/.local/share/infra/evidence/peecee-20261209/` on proximal. The three log
+hashes match the source files on peecee. For a one-boot bypass if this recurs,
+use F8 at ASUS startup and select Windows Boot Manager. See the
+[GPU-unlock boot record](config/gpu-unlock/README.md).
+
+After the second boot, Windows and WSL accepted fresh SSH connections.
+Ollama returned its version and Kev returned its model list. The delayed-start
+NVIDIA exporter came up automatically and returned RTX 3090 Ti metrics.
+
 ## 2026-12-08 — Retire the codex-3 subscription
 
 Removed the mirrored third Codex login from Peecee WSL, archived its session
