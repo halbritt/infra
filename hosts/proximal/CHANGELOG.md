@@ -1,5 +1,26 @@
 # Changelog — proximal (system)
 
+## 2026-12-08 — llama-27b serves the dealignai Qwen4 uncensored Q4_K_M; opencode default
+
+- Cause: the owner asked to load `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF`,
+  chose the Q4_K_M at a reduced context, and asked for opencode to use it.
+- Downloaded `Qwen4-35B-A3B-Q4_K_M.gguf` and `mtp-Qwen4-35B-A3B-Q4_K_M.gguf`
+  to `~/models/qwen4-35b-a3b-uncensored/` (repo commit `0f8c356`, SHA-256
+  verified).
+- `/etc/systemd/system/llama-27b.service.d/override.conf`: that model,
+  `-lzm on`, `-c 98304`, no MTP flags, `--alias qwen4-35b-a3b-uncensored`;
+  previous file kept as `override.pre-uncensored-20261208`. An intermediate
+  32768-context configuration with MTP ran for about 40 minutes and was
+  replaced because opencode's first request did not fit.
+- The service was stopped twice for fit tests (about 10 and 20 minutes), with
+  the llama alerts silenced and under a gpu-fleet lease.
+- gpu-fleet migrations 017 and 018 applied; `missive-enrich.service`
+  reinstalled with `--model qwen4-35b-a3b-uncensored`.
+- `~/.config/opencode/opencode.json`: new `llamacpp` models and default
+  `model`; previous file `opencode.json.pre-qwen4-uncensored-20261208`.
+- Checked: `/v1/models`, `n_ctx` 98304, 23.9 GiB VRAM used, an opencode run
+  with a tool call, `NRestarts=0`. Details: `config/llama/README.md`.
+
 ## 2026-12-08 — Coach UI published on the tailnet; ReSpeaker board gets the array tap
 
 - Cause: the owner asked for the earshot coach UI wired to the ReSpeaker board

@@ -222,6 +222,48 @@ residency and MTP flags are unchanged. VRAM after load at 262144: 22.05 GiB used
   /etc/systemd/system/llama-27b.service.d/override.conf && sudo systemctl daemon-reload &&
   sudo systemctl restart llama-27b`.
 
+### Serving: dealignai Qwen4-35B-A3B-UNCENSORED Q4_K_M (2026-12-08)
+
+At the owner's request, `llama-27b.service` serves
+`~/models/qwen4-35b-a3b-uncensored/Qwen4-35B-A3B-Q4_K_M.gguf` (37.4 GB file,
+`dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` at `0f8c356`, SHA-256 verified) as alias
+`qwen4-35b-a3b-uncensored`, replacing the GSQ-RCO IQ3_S trial above. Flags: `-c 98304`,
+`-lzm on` (the embedded n-gram table is read from disk on demand), q8_0 KV, `-ngl all`,
+`--fit off`, temp 1.0, **no speculative decoding**.
+
+The quant holds about 20.6 GiB on the GPU, so context and drafting compete for the rest.
+Measured on 2026-12-08 (`bench/qwen4-vs-qwen38/fit-uncensored.sh`, one run each):
+
+| configuration | result | generation | prompt processing |
+|---|---|---|---|
+| MTP head (`-md`), ctx 65536 / 49152 | load fails | | |
+| MTP head, ctx 40960 | loads, aborts on the first long prompt | | |
+| MTP head, ctx 32768 | 24.07 GiB used after inference | 113–152 tok/s | 2683 tok/s @ 21k |
+| no MTP, ctx 131072 | load fails | | |
+| **no MTP, ctx 98304 (serving)** | 23.9 GiB used after inference | 116–121 tok/s | 3349 tok/s @ 73k |
+| no MTP, ctx 65536 | 23.35 GiB used | 116–123 tok/s | 3650 tok/s @ 50k |
+| MTP + `-ncmoe 6`, ctx 131072 | 23.35 GiB used | 52–111 tok/s | 1016 tok/s @ 89k |
+| MTP + `-ncmoe 4`, ctx 131072 | 24.17 GiB used | not usable | |
+| MTP + `-ncmoe 3`, ctx 98304 | 23.99 GiB used | 15–26 tok/s | 1406 tok/s @ 73k |
+
+32768 with MTP was served first, but opencode's first request is about 33–35k tokens
+(system prompt, tools, instruction files) and failed with "exceeds the available context
+size"; 98304 without MTP is the fastest configuration that fits it. About 0.65 GiB of VRAM
+stays free, so another GPU process of that size will make the next restart fail to load.
+Council chair turns of about 85k tokens fit only just.
+
+- **Fleet:** gpu-fleet migrations 017 (name) and 018 (`max_context` 98304);
+  `missive-enrich` leases `--model qwen4-35b-a3b-uncensored`.
+- **opencode:** `~/.config/opencode/opencode.json` has `llamacpp/qwen4-35b-a3b-uncensored`
+  (and `-structured`, thinking off) with a 98304 context limit and is the default `model`.
+  The old `qwen3.8-27b` keys remain and reach the same server. Previous file:
+  `opencode.json.pre-qwen4-uncensored-20261208` (default was `zai/glm-5.3`).
+- **Checked:** plain, thinking on/off and tool-call requests; a 35k-token opencode run that
+  read a file with its tool; no service restarts.
+- **Back to the IQ3_S trial:** restore `override.pre-uncensored-20261208`, `daemon-reload`,
+  restart; add a fleet migration (`qwen4-35b-a3b`, 262144) and change the missive unit back.
+  The MTP head `mtp-Qwen4-35B-A3B-Q4_K_M.gguf` stays on disk beside the model.
+
 Magnitude and its NVFP4 model (`~/.magnitude`, 44 GB) and the installer's PATH blocks in
 `~/.bashrc` and `~/.profile` were removed the same day; `bench/qwen4-vs-qwen38/run-magnitude.sh`
 remains as the record of that run and needs a fresh install to run again.
