@@ -300,7 +300,7 @@ as fact.
 [Run 6 report, overlaid on run 3](https://artifact.harm.org/64m9ez/index.html).
 Raw data: `~/nanovna/runs/20261207T1950Z-blue-tape-run6/` on proximal.
 
-## Unidentified antenna on PORT1, 2026-12-10 19:12 UTC
+## Tram 1410 discone on PORT1, 2026-12-10 19:12 UTC
 
 The owner said: "there is a nanovna-f v2 with an antenna connected to what I
 think is port 1. go run a sweep on it." The antenna, feedline and location
@@ -321,7 +321,15 @@ been up 7 minutes when the run started.
   frequencies above 0.02 lie between 88 and 106 MHz (FM broadcast band), and
   the median is 0.0012.
 
-[Report, overlaid on run 6](https://artifact.harm.org/ndu89a/index.html).
+- The owner identified it after the run: "a tram 1410 on 25ft of RG8x mostly
+  coiled up, in the attic, probably near some metal".
+- Time-domain transform of S11 (agent's): the larger reflection is 139 ns
+  away (round trip), 16.6 m or 54.5 ft of cable at a velocity factor of 0.80;
+  a smaller one, a little under half its size, is 19.5 ns away (2.3 m, 7.7 ft
+  from the instrument). This replaces the 14 to 15 m ripple estimate above.
+  The 54.5 ft does not agree with the reported 25 ft; not explained.
+
+[Report, overlaid on run 6](https://artifact.harm.org/s2fy1t/index.html).
 Raw data: `~/nanovna/runs/20261210T1912Z-port1-antenna/` on proximal.
 
 ## Antenna work summary
