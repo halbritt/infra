@@ -327,9 +327,14 @@ been up 7 minutes when the run started.
   away (round trip), 16.6 m or 54.5 ft of cable at a velocity factor of 0.80;
   a smaller one, a little under half its size, is 19.5 ns away (2.3 m, 7.7 ft
   from the instrument). This replaces the 14 to 15 m ripple estimate above.
-  The 54.5 ft does not agree with the reported 25 ft; not explained.
+  The owner then corrected the cable length: "50ft, not 25", which agrees.
+  The cause of the reflection at 7.7 ft is not identified.
+- Antenna alone (agent's estimate): far reflection separated by time gating
+  and corrected for 50 ft of RG-8X at an assumed 4.5 dB per 100 ft at
+  150 MHz. VSWR about 1.9 at 120 MHz, 1.45 at 150, 1.6 at 160, 1.8 at 175,
+  2.3 at 200-225, 1.5 at 275 MHz.
 
-[Report, overlaid on run 6](https://artifact.harm.org/s2fy1t/index.html).
+[Report, overlaid on run 6](https://artifact.harm.org/wutmu3/index.html).
 Raw data: `~/nanovna/runs/20261210T1912Z-port1-antenna/` on proximal.
 
 ## Antenna work summary
