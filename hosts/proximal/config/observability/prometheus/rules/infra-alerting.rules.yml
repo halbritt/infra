@@ -52,7 +52,7 @@ groups:
 
   # llama-server (job "llama", :8081) — the most load-bearing service on the box: every
   # praxis/engram/mining call hits it. Series are llamacpp:* from --metrics (see
-  # llama/llama-27b.service.d/override.conf). NOTE: this llama.cpp build (76da2450a) exposes
+  # llama/llama-server.service). NOTE: this llama.cpp build (76da2450a) exposes
   # NO KV-cache-usage series — upstream removed kv_cache_usage_ratio/kv_cache_tokens (only a
   # stale reference in tools/server/bench/bench.py remains), so queue depth
   # (requests_deferred) is the pressure signal, not cache fill.
@@ -68,7 +68,7 @@ groups:
           severity: page
         annotations:
           summary: "llama-server (:8081) is down"
-          description: "The metrics backend cannot scrape llama-server on {{ $labels.instance }} (up=0 for 1m) — the primary inference endpoint is unreachable. Check: systemctl status llama-27b / journalctl -u llama-27b."
+          description: "The metrics backend cannot scrape llama-server on {{ $labels.instance }} (up=0 for 1m) — the primary inference endpoint is unreachable. Check: systemctl status llama-server / journalctl -u llama-server."
 
       # Demand, not utilization: the unit runs -np 1 (one full-context slot), so any
       # deferred request means callers are queueing behind the busy slot. Sustained 5m of

@@ -4,10 +4,10 @@
 #
 #   gpu-fleet-run --model <served> --job <id> -- fit-uncensored.sh RUN_DIR LABEL:CTX:MODE[:NCMOE]...
 #
-# Stops llama-27b.service, tries each configuration on 127.0.0.1:8091 with the live
+# Stops llama-server.service, tries each configuration on 127.0.0.1:8091 with the live
 # residency flags (--fit off: a load that does not fit fails), runs one
 # long prompt and the generation probes per configuration that loads, and always
-# restarts llama-27b.service on exit.
+# restarts llama-server.service on exit.
 set -uo pipefail
 
 run_dir=${1:?usage: fit-uncensored.sh RUN_DIR LABEL:CTX:MODE[:NCMOE]...}; shift
@@ -24,20 +24,20 @@ stop_candidate() {
 }
 restore() {
     stop_candidate
-    sudo -n systemctl start llama-27b
+    sudo -n systemctl start llama-server
     for _ in $(seq 1 240); do
-        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-27b restored"; amtool --alertmanager.url=$am silence expire "$silence"; return; }
+        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-server restored"; amtool --alertmanager.url=$am silence expire "$silence"; return; }
         sleep 1
     done
-    echo "ERROR: llama-27b did not become healthy" >&2
+    echo "ERROR: llama-server did not become healthy" >&2
 }
 trap restore EXIT
 gpu() { nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; }
 
 silence=$(amtool --alertmanager.url=$am silence add job=llama --duration=2h \
-    --author="${USER}-llama-bench" --comment="planned llama-27b stop for a model fit test") || exit 1
-sudo -n systemctl stop llama-27b || exit 1
-echo "gpu after stopping llama-27b: $(gpu)"
+    --author="${USER}-llama-bench" --comment="planned llama-server stop for a model fit test") || exit 1
+sudo -n systemctl stop llama-server || exit 1
+echo "gpu after stopping llama-server: $(gpu)"
 
 # Each argument is LABEL:CTX:MODE[:NCMOE]. MODE mtp loads the MTP draft head;
 # nomtp serves without speculative decoding. NCMOE keeps the expert weights of

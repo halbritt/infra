@@ -4,7 +4,7 @@ Desired-state + provenance for the **Ollama** service on host **proximal**. The 
 subsystem of the [`proximal`](../README.md) whole-system repo. Captured 2026-06-19.
 
 Ollama is the **secondary** local inference endpoint on this box. The primary is mainline
-`llama.cpp` (`llama-27b.service`, OpenAI-compatible at `:8081`, serving Qwen3.8-27B — see
+`llama.cpp` (`llama-server.service`, OpenAI-compatible at `:8081`, serving Qwen4-35B-A3B — see
 [`../llama/`](../llama/)). Both time-share the single **RTX 3090 (24 GiB)**, so Ollama is used
 for the few models below, not as a general always-loaded server.
 

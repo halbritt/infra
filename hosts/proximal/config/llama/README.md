@@ -1,35 +1,23 @@
-# proximal/llama — llama.cpp inference service (`llama-27b.service`)
+# proximal/llama — llama.cpp inference service (`llama-server.service`)
 
-Desired-state + provenance for the **primary local LLM endpoint** on host **proximal**.
-The `llama/` subsystem of the [`proximal`](../README.md) whole-system repo. Captured 2026-07-20;
-current serving constraints updated 2026-08-18.
+Proximal serves Qwen4-35B-A3B MoE (ISTA-DASLab GSQ-RCO IQ3_S) on port 8081.
+On 2026-12-10 the owner selected the original Qwen4 MoE weights and requested a
+service rename. The system unit is `llama-server.service`. Systemd installs
+`llama-27b.service` as an alias for existing callers. Both names control the same process.
 
-This is the box's main inference service: mainline `llama.cpp` `llama-server`, OpenAI-compatible
-at **`:8081`**. The unit name `llama-27b` is historical — since 2026-06 a drop-in override
-served **Qwen3.6-35B-A3B (APEX MoE, ~3B active)**; as of **2026-08-14** the override serves
-**Qwen3.8-27B (dense, Q5_K_M)** after a clean before/after eval (see "Why Qwen3.8-27B"). The
-RTX 3090 (24 GiB) is ~fully pinned by this service. Full-speed serving requires unloading
-whisper.cpp and Ollama GPU residents first; see "Strict GPU residency" below.
-
-## At a glance
-
-| | |
+| Setting | Live configuration |
 |---|---|
-| build | mainline llama.cpp from upstream master — `~/.local/state/llama-cpp-update/current/bin/llama-server`. Complete immutable bundles replaced the former executable-only deployment on 2026-11-03; see the repair record below. |
-| auto-update | `llama-cpp-update.timer` (daily 04:50 UTC ±20m) → `llama-cpp-update.service` (user) — isolated build, fast-forward `master`, publish a complete bundle. See "CUDA and complete-bundle repair" |
-| unit | `llama-27b.service` (system, `User=halbritt`, `Restart=on-failure`) + drop-in override |
-| endpoint | `http://0.0.0.0:8081/v1` (OpenAI-compatible) — reachable on LAN/tailnet, **no API key** |
-| model (live) | `~/models/qwen3.8-27b/Qwen3.8-27B-UD-Q4_K_XL.gguf` (~16.4 GiB, unsloth UD), alias `qwen3.8-27b` |
-| context | 131072 tokens · `-np 1` (one full-context slot) · flash-attn · q8_0 KV cache |
-| GPU residency | `-ngl all -ngld all --fit off` · main and MTP draft layers must fit or startup fails |
-| sampler | `temp 0.6 / top-p 0.95 / top-k 20 / min-p 0.0` · `--jinja` |
-| speculative | `--spec-type draft-mtp` (3.8-27B carries `qwen35.nextn_predict_layers` MTP tensors) |
+| Executable | `~/.local/state/llama-cpp-update/current/bin/llama-server` |
+| Weights | `~/models/qwen4-35b-a3b/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf` with the BF16 n-gram shard in system RAM |
+| API and gpu-fleet model | `qwen4-35b-a3b` on proximal slot 0 |
+| Context | 262144 tokens in one slot, flash attention and q8_0 KV |
+| GPU placement | All model and MTP draft layers, fitting disabled |
+| Speculative decoding | Embedded MTP, maximum draft depth 2 |
+| Sampler | Temperature 1.0, top-p 0.95, top-k 20, min-p 0.0 |
 
-⚠️ **Reasoning model** — it emits `reasoning_content` (thinking) before `content`. Give it
-generous `max_tokens` or short prompts finish (`finish_reason: length`) with empty `content`.
-Suppress thinking per-request with `chat_template_kwargs={"enable_thinking": false}` (verified
-working on this model 2026-08-14). llama-server **ignores the request `model` field** (single
-loaded model), so callers still passing old names (`qwen3.6-27b`, `qwen3.6-35b-a3b`) keep working.
+Missive leases the exact model. OpenCode defaults to `llamacpp/qwen4-35b-a3b`.
+For planned stops, acquire the fleet slot and silence the `job=llama` alert.
+The daily llama.cpp updater publishes a bundle for the next managed restart.
 
 ## Stock unit vs. the override (history)
 
@@ -43,16 +31,9 @@ loaded model), so callers still passing old names (`qwen3.6-27b`, `qwen3.6-35b-a
   prior **Qwen3.6-35B-A3B APEX MoE + Striatum-FT LoRA** config (which ran 262144 ctx, no MTP
   draft). See "Why Qwen3.8-27B" below for the decision.
 
-**Revert to stock 27B** (recorded verbatim from `~/CLAUDE.md`):
-
-```bash
-sudo rm -r /etc/systemd/system/llama-27b.service.d && sudo systemctl daemon-reload && sudo systemctl restart llama-27b
-```
-
-**Revert to the 35B-A3B MoE** (previous live config): copy the on-box
-`/etc/systemd/system/llama-27b.service.d/override.pre-qwen3.8-20260814` back over
-`override.conf`, `daemon-reload`, restart. (The Striatum-FT LoRA lives behind a symlink under
-`~/models/Qwen3.6-35B-A3B-Striatum-FT/` — do not delete its target while the unit loads it.)
+The retired stock unit and its drop-ins are preserved in Git history.
+The 2026-12-10 cutover also archived the deployed unit and drop-ins under
+`/var/backups/llama-service-20261210-agent3662/`.
 
 ## Why Qwen3.8-27B (2026-08-14)
 
@@ -200,7 +181,7 @@ https://artifact.harm.org/efn23d/report.html.
 
 ### Serving trial: Qwen4-35B-A3B IQ3_S replaces Qwen3.8-27B (2026-12-07)
 
-At the owner's request, `llama-27b.service` serves
+At the owner's request, `llama-27b.service` served
 `~/models/qwen4-35b-a3b/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf` "for a bit" in place
 of Qwen3.8-27B UD-Q4_K_XL. Changes in `override.conf`: `-m`, `--temp 0.6` → `1.0` (Qwen4
 card), `-c 131072` → `262144` and `--alias qwen4-35b-a3b` (both 2026-12-08, owner). KV type,
@@ -218,13 +199,11 @@ residency and MTP flags are unchanged. VRAM after load at 262144: 22.05 GiB used
   tokens; `reasoning_effort` (`xhigh|high|low|off`, default `high`) is the model's own control.
   Tool calls parse (verified with one function call).
 - **System RAM:** the 41 GB n-gram table shard is memory-mapped; it lives in page cache.
-- **Revert:** `sudo cp /etc/systemd/system/llama-27b.service.d/override.pre-qwen4-20261207
-  /etc/systemd/system/llama-27b.service.d/override.conf && sudo systemctl daemon-reload &&
-  sudo systemctl restart llama-27b`.
+The pre-trial configuration was saved as `override.pre-qwen4-20261207`.
 
-### Serving: dealignai Qwen4-35B-A3B-UNCENSORED Q4_K_M (2026-12-08)
+### Previous deployment: dealignai Qwen4-35B-A3B-UNCENSORED Q4_K_M (2026-12-08)
 
-At the owner's request, `llama-27b.service` serves
+At the owner's request, `llama-27b.service` served
 `~/models/qwen4-35b-a3b-uncensored/Qwen4-35B-A3B-Q4_K_M.gguf` (37.4 GB file,
 `dealignai/Qwen4-35B-A3B-UNCENSORED-GGUF` at `0f8c356`, SHA-256 verified) as alias
 `qwen4-35b-a3b-uncensored`, replacing the GSQ-RCO IQ3_S trial above. Flags: `-c 98304`,
@@ -260,8 +239,7 @@ Council chair turns of about 85k tokens fit only just.
   `opencode.json.pre-qwen4-uncensored-20261208` (default was `zai/glm-5.3`).
 - **Checked:** plain, thinking on/off and tool-call requests; a 35k-token opencode run that
   read a file with its tool; no service restarts.
-- **Back to the IQ3_S trial:** restore `override.pre-uncensored-20261208`, `daemon-reload`,
-  restart; add a fleet migration (`qwen4-35b-a3b`, 262144) and change the missive unit back.
+- **Restored 2026-12-10:** the IQ3_S settings from `override.pre-uncensored-20261208` now live in `llama-server.service`. Fleet migration 019 restores the alias and context.
   The MTP head `mtp-Qwen4-35B-A3B-Q4_K_M.gguf` stays on disk beside the model.
 
 Magnitude and its NVFP4 model (`~/.magnitude`, 44 GB) and the installer's PATH blocks in
@@ -327,8 +305,7 @@ on `llama-cpp-update.service` failure or on "llama.cpp has not advanced in N day
 
 | repo file | install path |
 |---|---|
-| `llama-27b.service` | `/etc/systemd/system/llama-27b.service` (stock 27B+MTP config) |
-| `llama-27b.service.d/override.conf` | `/etc/systemd/system/llama-27b.service.d/override.conf` (live 3.8-27B config) |
+| `llama-server.service` | `/etc/systemd/system/llama-server.service` |
 | `llama-cpp-update` | `/home/halbritt/.local/bin/llama-cpp-update` (mode 0755) |
 | `llama-cpp-update.service` | `/home/halbritt/.config/systemd/user/llama-cpp-update.service` (user unit) |
 | `llama-cpp-update.timer` | `/home/halbritt/.config/systemd/user/llama-cpp-update.timer` (user timer) |
@@ -358,19 +335,20 @@ above).
 #144/#152) — mainline llama-server cannot load it; it belongs to the `ik-llama-server` user unit
 / `~/git/ik_llama.cpp` build. Never point this unit at it.
 
-After editing: `sudo systemctl daemon-reload && sudo systemctl restart llama-27b`.
+After editing: `sudo systemctl daemon-reload && sudo systemctl restart llama-server`.
 
 ## Manage
 
 ```bash
-systemctl status llama-27b
-sudo systemctl restart llama-27b
-journalctl -u llama-27b -f
+systemctl status llama-server
+sudo systemctl restart llama-server
+journalctl -u llama-server -f
 curl -s localhost:8081/health                          # {"status":"ok"}
 curl -s localhost:8081/metrics | grep -c '^llamacpp:'  # 11 Prometheus series (--metrics)
 curl -s localhost:8081/v1/models | jq '.data[].id'     # loaded model alias
-curl -s localhost:8081/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"qwen3.8-27b","messages":[{"role":"user","content":"hi"}],"max_tokens":256,"chat_template_kwargs":{"enable_thinking":false}}' \
+~/git/gpu-fleet/bin/gpu-fleet-run --model qwen4-35b-a3b --job llama-smoke --timeout 60 -- \
+  curl -fsS localhost:8081/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"qwen4-35b-a3b","messages":[{"role":"user","content":"hi"}],"max_tokens":256,"chat_template_kwargs":{"enable_thinking":false}}' \
   | jq -r '.choices[0].message.content'
 ```
 

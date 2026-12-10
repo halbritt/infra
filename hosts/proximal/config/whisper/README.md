@@ -27,7 +27,7 @@ Praxis consumes it via `PRAXIS_STT_URL=http://127.0.0.1:8082/transcribe`.
 | ports | `127.0.0.1:8910` (whisper-server) · `127.0.0.1:8082` (shim) — loopback only |
 | shim env | `WHISPER_SERVER=http://127.0.0.1:8910` · `PRAXIS_STT_SHIM_PORT=8082` (set in the unit) |
 
-⚠️ **Time-shares the RTX 3090 with `llama-27b`** (see [`../llama/`](../llama/)). The
+⚠️ **Time-shares the RTX 3090 with `llama-server`** (see [`../llama/`](../llama/)). The
 LLM's current strict-GPU configuration uses 22.676 GiB in its measured chair workload and must
 run without a resident whisper model for its verified full-speed profile. Stop `whisper-stt`
 before starting that workload; the separate CPU-only Praxis shim can remain active. The fleet

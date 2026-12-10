@@ -92,8 +92,8 @@ scrape_configs:
   # the infra up==0 alert would page on the dead target. Restore from git history
   # if it ever returns.)
 
-  # llama-server (llama-27b.service) — the box's primary inference endpoint. /metrics is
-  # enabled via --metrics in the unit's drop-in override (see llama/llama-27b.service.d/)
+  # llama-server (llama-server.service) — the box's primary inference endpoint. /metrics is
+  # enabled via --metrics in the unit's drop-in override (see llama/llama-server.service)
   # and multiplexed onto the API port :8081. The server binds 0.0.0.0, but scrape via
   # loopback per the striatumd precedent — no reason to route the scrape over the tailnet.
   # Series are llamacpp:* (colon-namespaced, tokenless). Alerts: rules/infra-alerting.rules.yml.

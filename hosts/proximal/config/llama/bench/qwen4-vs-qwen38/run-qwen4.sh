@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Benchmark Qwen4-35B-A3B GSQ-RCO IQ3_S on the RTX 3090 in place of llama-27b.
+# Benchmark Qwen4-35B-A3B GSQ-RCO IQ3_S on the RTX 3090 in place of llama-server.
 #
 # Run it under a gpu-fleet lease on the proximal llama slot, so no fleet
 # consumer is routed to :8081 while the service is stopped:
 #
 #   gpu-fleet-run --model qwen3.8-27b --job <id> -- run-qwen4.sh RUN_DIR
 #
-# The script stops llama-27b.service, serves the candidate on 127.0.0.1:8091
+# The script stops llama-server.service, serves the candidate on 127.0.0.1:8091
 # with the live service's flags, runs the probes, and always restarts
-# llama-27b.service on exit.
+# llama-server.service on exit.
 set -uo pipefail
 
 run_dir=${1:?usage: run-qwen4.sh RUN_DIR}
@@ -27,12 +27,12 @@ stop_candidate() {
 
 restore() {
     stop_candidate
-    sudo -n systemctl start llama-27b
+    sudo -n systemctl start llama-server
     for _ in $(seq 1 180); do
-        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-27b restored"; amtool --alertmanager.url=$am silence expire "$silence"; return; }
+        curl -sf -m 2 localhost:8081/health >/dev/null && { echo "llama-server restored"; amtool --alertmanager.url=$am silence expire "$silence"; return; }
         sleep 1
     done
-    echo "ERROR: llama-27b did not become healthy" >&2
+    echo "ERROR: llama-server did not become healthy" >&2
 }
 trap restore EXIT
 
@@ -57,15 +57,15 @@ start_candidate() {
 gpu() { nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader; }
 
 "$bin" --version > "$run_dir/llama-server.version" 2>&1
-# The Hermes alert responder restarts llama-27b when LlamaServerDown fires, and
+# The Hermes alert responder restarts llama-server when LlamaServerDown fires, and
 # the restarted unit then crash-loops against the occupied GPU. Silence the
 # llama alerts for the run; the silence is expired when the service is back.
 am=http://100.85.100.81:9093
 silence=$(amtool --alertmanager.url=$am silence add job=llama --duration=8h \
-    --author="${USER}-llama-bench" --comment="planned llama-27b stop for a model benchmark") || exit 1
+    --author="${USER}-llama-bench" --comment="planned llama-server stop for a model benchmark") || exit 1
 echo "alert silence: $silence"
-sudo -n systemctl stop llama-27b || exit 1
-echo "gpu after stopping llama-27b: $(gpu)"
+sudo -n systemctl stop llama-server || exit 1
+echo "gpu after stopping llama-server: $(gpu)"
 
 start_candidate 131072 "$run_dir/qwen4-server-131072.log" || exit 1
 echo "gpu after load, ctx 131072: $(gpu)" | tee "$run_dir/qwen4-vram-131072.txt"
@@ -93,4 +93,4 @@ for ctx in 262144 1048576; do
     fi
     stop_candidate
 done
-echo "llama-27b active during run: $(systemctl is-active llama-27b)"
+echo "llama-server active during run: $(systemctl is-active llama-server)"

@@ -1,5 +1,19 @@
 # Changelog — proximal (system)
 
+## 2026-12-10 — Restore Qwen4-35B-A3B MoE and rename the inference unit
+
+At the owner's request, proximal now loads the GSQ-RCO IQ3_S weights with their
+BF16 n-gram shard, embedded MTP and one 262144-token slot. The canonical
+system unit is `llama-server.service`. The legacy name resolves to the same PID
+for existing restart hooks. Previous unit files are in
+`/var/backups/llama-service-20261210-agent3662/`.
+
+Gpu-fleet migration 019 restores the served and probe model on proximal slot 0.
+Missive leases `qwen4-35b-a3b`, and OpenCode defaults to `llamacpp/qwen4-35b-a3b`.
+After the heartbeat made the slot routable, an exact-model lease confirmed the
+model ID, IQ3_S shard path and slot size through the API and returned `42` for
+six times seven. Systemd reports the new unit enabled with zero restarts.
+
 ## 2026-12-08 — ReSpeaker board: the assistant's meeting repair installed, service left stopped (respeaker fe5d22e)
 
 - Cause: at about 14:11 PST the board's assistant woke on meeting speech and

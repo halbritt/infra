@@ -47,7 +47,7 @@ what keeps it off `192.168.1.92`). Default ports collided, so:
 | vmalert             | `vmalert`                       | `127.0.0.1:8880`      | loopback origin; Tailscale Serve exposes HTTPS `:9480` |
 | Grafana             | `grafana-server`                | `100.85.100.81:3003`  | 3000/3001/3002 taken (open-webui, token-dashboard) |
 | Alertmanager        | `prometheus-alertmanager`       | `100.85.100.81:9093`  | 9093 free; HA cluster listener (:9094) disabled (single node) |
-| llama-server /metrics | `llama-27b` (llama.cpp `--metrics`) | **`127.0.0.1:8081`** (scrape) | multiplexed on the API port; server binds 0.0.0.0 but is scraped via loopback — see [`../llama/`](../llama/) |
+| llama-server /metrics | `llama-server` (llama.cpp `--metrics`) | **`127.0.0.1:8081`** (scrape) | multiplexed on the API port; server binds 0.0.0.0 but is scraped via loopback — see [`../llama/`](../llama/) |
 
 VictoriaMetrics and the tailnet-bound exporters start after `tailscaled.service` and
 `network-online.target`, then retry after five seconds if the address is not ready. `vmalert`

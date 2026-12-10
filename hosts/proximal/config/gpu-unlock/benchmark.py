@@ -39,7 +39,7 @@ def main():
     props = request(base, "/props")
     if props["model_alias"] != "qwen3.8-27b":
         raise SystemExit("Unexpected model")
-    pid = command("systemctl", "show", "llama-27b", "-p", "MainPID", "--value")
+    pid = command("systemctl", "show", "llama-server", "-p", "MainPID", "--value")
     corpus = Path("/home/halbritt/git/qwen-eval/corpus/wikitext-2-test.txt")
     tokens = request(base, "/tokenize", {"content": corpus.read_text()[:250000],
                                         "add_special": True})["tokens"]
@@ -48,7 +48,7 @@ def main():
         "build": props["build_info"], "model_path": props["model_path"],
         "model_sha256": digest(props["model_path"]),
         "server_sha256": digest(f"/proc/{pid}/exe"),
-        "exec_start": command("systemctl", "show", "llama-27b", "-p", "ExecStart", "--value").split(" ; ignore_errors")[0],
+        "exec_start": command("systemctl", "show", "llama-server", "-p", "ExecStart", "--value").split(" ; ignore_errors")[0],
         "n_ctx": props["default_generation_settings"]["n_ctx"],
         "kernel": command("uname", "-r"),
         "gpu": command("nvidia-smi", "--query-gpu=name,uuid,driver_version,power.limit", "--format=csv,noheader"),

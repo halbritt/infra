@@ -1,6 +1,6 @@
 [Unit]
 Description=One-time Qwen benchmark after GPU unlock activation
-After=network-online.target postgresql.service llama-27b.service
+After=network-online.target postgresql.service llama-server.service
 Wants=network-online.target
 ConditionKernelCommandLine=gpu_unlock.targets=0000:01:00.0
 ConditionPathExists=!/home/halbritt/.local/state/gpu-unlock/after.json
