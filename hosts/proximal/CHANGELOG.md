@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-10 — Cairn wake slots worker-08 (Gemini Neon) and worker-09 (Muse Wonder)
+
+At the owner's request, two fresh-worker slots joined the `coding` pool.
+`cairn profile create` made principals `agent/worker-08` and
+`agent/worker-09` with tokens under `~/.local/share/cairn/event-profiles/`.
+Bindings live at `~/.local/share/cairn/wake/worker-08.json` (Agy
+`gemini-4-neon-high`) and `worker-09.json` (Muse `muse-wonder-full-1.0`
+through `muse exec --yolo`). Both units carry the standard
+`50-managed-database.conf` drop-in. `cairn-api` was restarted once so it
+would load the new profiles; no other service changed.
+
+Proof: campaign `minimax-mining` ran four read-only research assignments
+(neon on worker-08, astra on worker-01 and worker-02, wonder on worker-09),
+and all four completed with results linked in the campaign ledger. Turn a
+slot off with `systemctl --user disable --now
+cairn-wake-worker-NN.service`.
+
 ## 2026-12-10 — Restore Qwen4-35B-A3B MoE and rename the inference unit
 
 At the owner's request, proximal now loads the GSQ-RCO IQ3_S weights with their
