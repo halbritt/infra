@@ -300,6 +300,30 @@ as fact.
 [Run 6 report, overlaid on run 3](https://artifact.harm.org/64m9ez/index.html).
 Raw data: `~/nanovna/runs/20261207T1950Z-blue-tape-run6/` on proximal.
 
+## Unidentified antenna on PORT1, 2026-12-10 19:12 UTC
+
+The owner said: "there is a nanovna-f v2 with an antenna connected to what I
+think is port 1. go run a sweep on it." The antenna, feedline and location
+were not reported. Same grids and passes as run 4 (S11 only), stored
+calibration active (`load open short thru`), electrical delay 0, sweep read
+back `50000 3000000000 101` before and after, `get_throttled` 0x0. vna had
+been up 7 minutes when the run started.
+
+- VSWR is under 2:1 from 113.55 MHz to the 300 MHz end of the sweep, and
+  rises steadily below 100 MHz (above 5:1 under 50 MHz). There is no single
+  resonance.
+- Regular ripple with a period of about 8.3 MHz across the whole sweep,
+  between about 1.05:1 and 1.8:1 above 120 MHz. Agent's reading: two
+  reflections separated by roughly 14 to 15 m of coax at a velocity factor of
+  0.8. Not confirmed.
+- 140-175 MHz: return loss 11.1 to 26.5 dB. Mexico channels 1.11-1.34:1.
+- Largest pass-to-pass difference in complex S11 0.066 at 94.1 MHz; all seven
+  frequencies above 0.02 lie between 88 and 106 MHz (FM broadcast band), and
+  the median is 0.0012.
+
+[Report, overlaid on run 6](https://artifact.harm.org/ndu89a/index.html).
+Raw data: `~/nanovna/runs/20261210T1912Z-port1-antenna/` on proximal.
+
 ## Antenna work summary
 
 The whip-length search for blue tape (lengths, trim rate, plan for the
