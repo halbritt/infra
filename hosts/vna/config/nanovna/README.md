@@ -328,7 +328,11 @@ been up 7 minutes when the run started.
   a smaller one, a little under half its size, is 19.5 ns away (2.3 m, 7.7 ft
   from the instrument). This replaces the 14 to 15 m ripple estimate above.
   The owner then corrected the cable length: "50ft, not 25", which agrees.
-  The cause of the reflection at 7.7 ft is not identified.
+  The owner then described the feedline: "there is an sma-so239 pigtail that
+  is ~6ft and then the RG8x which is 50ft". The near reflection is therefore
+  the SO-239 joint at the end of the pigtail: 19.5 ns round trip is 6.3 ft at
+  a velocity factor of 0.66 (pigtail cable type not reported). The remaining
+  119.5 ns to the antenna is 47 ft at 0.80 or 50 ft at 0.85.
 - Antenna alone (agent's estimate): far reflection separated by time gating
   and corrected for 50 ft of RG-8X at an assumed 4.5 dB per 100 ft at
   150 MHz. VSWR about 1.9 at 120 MHz, 1.45 at 150, 1.6 at 160, 1.8 at 175,
