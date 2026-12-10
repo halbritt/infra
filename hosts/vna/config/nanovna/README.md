@@ -364,6 +364,7 @@ the SMA port was not reported.
   1.13-1.36:1.
 
 [Report, overlaid on the 19:12 UTC run](https://artifact.harm.org/9g55fe/index.html).
+[Combined page for both sweeps, with the time-domain and antenna-only plots](https://artifact.harm.org/3hm5b9/index.html).
 Raw data: `~/nanovna/runs/20261210T1933Z-tram1410-no-pigtail/` on proximal.
 
 ## Antenna work summary
@@ -380,7 +381,9 @@ run directory from `acquire.py` it writes `report/` with `index.html`, plots,
 `vhf-mean.s1p`, `channels.csv` and the raw passes, and can overlay an earlier
 run with `--compare`. [`process_s21.py`](process_s21.py) does the same for
 `acquire.py --s21` band runs and sets aside passes that differ from the
-all-pass median by more than 1 dB. Publish with `artifact publish RUN/report/ --entry index.html`.
+all-pass median by more than 1 dB. [`tdr_report.py`](tdr_report.py) takes one
+or more processed S11 runs, locates the reflections along the feedline in the
+time domain and estimates the antenna alone after cable loss. Publish with `artifact publish RUN/report/ --entry index.html`.
 
 ## Reboot when the instrument was connected
 
