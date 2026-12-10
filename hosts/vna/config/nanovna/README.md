@@ -341,6 +341,31 @@ been up 7 minutes when the run started.
 [Report, overlaid on run 6](https://artifact.harm.org/wutmu3/index.html).
 Raw data: `~/nanovna/runs/20261210T1912Z-port1-antenna/` on proximal.
 
+## Tram 1410, pigtail removed, 2026-12-10 19:33 UTC
+
+The owner said: "run the sweep again, I've removed the pigtail". Same
+antenna, 50 ft RG-8X, grids, passes and calibration state as the 19:12 UTC
+run; sweep read back unchanged, `get_throttled` 0x0. How the cable now joins
+the SMA port was not reported.
+
+- Antenna reflection at 119.6 ns round trip (138.5 ns with the pigtail): 50 ft
+  at a velocity factor of 0.85.
+- The second reflection remains, now at the port (0.6 ns), about 0.11 in size
+  (0.08 before). It belongs to the SMA to SO-239 transition, not the pigtail
+  cable. The ripple remains and is slightly larger; VSWR at the instrument
+  passes 2:1 between about 175 and 230 MHz.
+- Antenna reflection at 150 MHz 0.141 against 0.109: the pigtail lost about
+  1.1 dB each way.
+- Antenna alone (agent's estimate, time gated, 4.5 dB per 100 ft at 150 MHz
+  assumed): VSWR about 2.1 at 120 MHz, 1.7 at 140, 1.6 at 150, 1.75 at 160,
+  2.2 at 175, 2.8 at 200-225, 2.0 at 250, 1.45 at 275 MHz. This supersedes
+  the estimate in the 19:12 UTC section, which did not include pigtail loss.
+- 140-175 MHz at the instrument: return loss 9.3 to 28.6 dB. Mexico channels
+  1.13-1.36:1.
+
+[Report, overlaid on the 19:12 UTC run](https://artifact.harm.org/9g55fe/index.html).
+Raw data: `~/nanovna/runs/20261210T1933Z-tram1410-no-pigtail/` on proximal.
+
 ## Antenna work summary
 
 The whip-length search for blue tape (lengths, trim rate, plan for the
