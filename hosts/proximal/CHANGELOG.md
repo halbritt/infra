@@ -1,5 +1,17 @@
 # Changelog — proximal (system)
 
+## 2026-12-10 — Cairn wake slot worker-10 (Claude Opus)
+
+At the owner's request, a tenth fresh-worker slot joined the `coding`
+pool: `cairn-wake-worker-10` (`agent/worker-10`, Muse
+`claude-opus-5-5`, binding `~/.local/share/cairn/wake/worker-10.json`,
+standard `50-managed-database.conf` drop-in). `cairn-api` was restarted
+once so it would load the new event profile. Proof: campaign
+`minimax-plans` ran ten read-only implementation-planning assignments
+across the neon, opus, wonder, and astra lanes; all ten completed and
+their plans are comments on CAIRN-1055 through CAIRN-1064. Turn the slot
+off with `systemctl --user disable --now cairn-wake-worker-10.service`.
+
 ## 2026-12-10 — Cairn wake slots worker-08 (Gemini Neon) and worker-09 (Muse Wonder)
 
 At the owner's request, two fresh-worker slots joined the `coding` pool.

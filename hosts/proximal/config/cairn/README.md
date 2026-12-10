@@ -10,7 +10,7 @@ identities remain under the existing Cairn home.
 
 - `managed-database.conf` is installed as `50-managed-database.conf` beneath the
   user unit drop-in directories for `cairn-api`, `cairn-scheduler`,
-  `cairn-presence`, and each of the nine `cairn-wake-worker-NN` services.
+  `cairn-presence`, and each of the ten `cairn-wake-worker-NN` services.
 - `cairn-api.service` and `cairn-scheduler.service` are installed as the user
   unit base files, without a dependency on the retired private store. Existing
   unrelated drop-ins are retained. Dependency removal requires replacing the base
@@ -35,7 +35,7 @@ re-registration is part of this relocation.
 
 ## Runtime, semantic worker, and lifecycle hooks
 
-- The installed CLI and API run Cairn `4f2f2a8b` on schema 108 (since 2026-12-09, the `muse` harness label). Two wake slots were added on 2026-12-10: `cairn-wake-worker-08` (Agy `gemini-4-neon-high`) and `cairn-wake-worker-09` (Muse `muse-wonder-full-1.0` via `muse exec --yolo`), each with its own event profile under `~/.local/share/cairn/event-profiles/` and binding under `~/.local/share/cairn/wake/`. The API was restarted once so it would load the new profiles. Stop a slot with `systemctl --user disable --now cairn-wake-worker-NN.service`. The host changelog records the [Capacity reader configuration and rollback](../../CHANGELOG.md#2026-12-02--live-quota-and-token-usage-on-capacity) and the [Shift schema cutover and landing producer](../../CHANGELOG.md#2026-12-02--shift-history-for-ledger-changes-and-trunk-landings).
+- The installed CLI and API run Cairn `4f2f2a8b` on schema 108 (since 2026-12-09, the `muse` harness label). Two wake slots were added on 2026-12-10: `cairn-wake-worker-08` (Agy `gemini-4-neon-high`) and `cairn-wake-worker-09` (Muse `muse-wonder-full-1.0` via `muse exec --yolo`), each with its own event profile under `~/.local/share/cairn/event-profiles/` and binding under `~/.local/share/cairn/wake/`. The API was restarted once so it would load the new profiles. Later the same day `cairn-wake-worker-10` (Muse `claude-opus-5-5`) joined the pool for the `minimax-plans` campaign, with the same profile and drop-in pattern and one more API restart. Stop a slot with `systemctl --user disable --now cairn-wake-worker-NN.service`. The host changelog records the [Capacity reader configuration and rollback](../../CHANGELOG.md#2026-12-02--live-quota-and-token-usage-on-capacity) and the [Shift schema cutover and landing producer](../../CHANGELOG.md#2026-12-02--shift-history-for-ledger-changes-and-trunk-landings).
 - `cairn-api.service` uses drop-in `zz-c301-api-rust.conf` to run `~/.local/bin/cairn serve --semantic-rust-config ~/.local/share/cairn/semantic-rust/configs/d6b1b845e456d4e9…/semantic-rust-embed.json ...` with Rust `cairn-semantic-embed` query/document workers from `semantic-rust/payloads/834eda5e…`. The config is a byte-identical, content-addressed copy (since 2026-11-24, w24) of the former `go-rollout-d809e8f3/semantic-rust-embed.json`, so the API no longer depends on any rollout directory.
 - `cairn-presence.service` uses `zz-c301-go-presence.conf` to run `~/.local/bin/cairn-lifecycle coordination watch --config-dir ~/.local/share/cairn/go-rollout-31d88da6/watcher-bindings` with its existing Codex wrapper arguments. That directory contains the sole Agy binding, `agy-one`.
 - Rollout and recovery for CAIRN-906 are recorded in the [host changelog](../../CHANGELOG.md#2026-11-30--retire-finished-agy-helpers-cairn-906). The API starts first because the watcher uses the guarded `agent-leave` request.
