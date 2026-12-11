@@ -450,11 +450,7 @@ sudo systemctl start proximal-inotify.service
 
 ## Cairn delivery starvation metrics
 
-`cairn-delivery-alerts.timer` runs `cairn delivery-alerts` every ten minutes. Until the
-coordinated Cairn migration 109–114 rollout, its unit runs the dedicated
-`~/.local/libexec/cairn/cairn-delivery-alerts` build (installed revision `4f2f2a8b` plus the
-Prometheus exporter change from Cairn `a4aba9b7`), because the trunk binary cannot scan the
-pre-migration schema. After that rollout, restore `ExecStart` to `%h/.local/bin/cairn`.
+`cairn-delivery-alerts.timer` runs the global `cairn delivery-alerts` every ten minutes.
 It atomically replaces `/var/lib/prometheus/node-exporter/cairn/cairn-delivery.prom` with one series per
 observed starvation condition, plus `cairn_delivery_alert_scan_complete` and a scan timestamp.
 Node exporter is configured with both its host textfile root and that Cairn subdirectory.

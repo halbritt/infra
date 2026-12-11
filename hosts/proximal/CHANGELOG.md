@@ -1,5 +1,23 @@
 # Changelog — proximal (system)
 
+## 2026-12-11 — Cairn global binaries upgraded to 6eb3c05b and schema 114
+
+At the owner's request, proximal's global `cairn`, `cairn-lifecycle`, and
+`cairn-stage-lifecycle` binaries moved from `4f2f2a8b` to `6eb3c05b`, and the
+managed Cairn database migrated from schema 108 to 114. A fresh pgBackRest
+differential backup (`20261206-010010F_20261211-085015D`) completed first.
+The API, scheduler, swarm view, presence watcher, ten wake workers, and both
+Cairn oneshot timers were stopped in one window; migration checks confirmed
+versions 109–114 and the new schema objects. Services restarted on the new
+binaries, and `cairn-delivery-alerts` now uses the global binary instead of
+the temporary compatibility build described in the next entry. Proof: the
+API reports client and server revision `6eb3c05b`, candidate retention
+dry-ran successfully, and delivery metrics continued into VictoriaMetrics
+and Alertmanager. Existing agent sessions keep their already-running MCP
+facades until they restart. The old binaries remain as
+`*.before-schema114-20261211` rollback artifacts; do not start them against
+schema 114.
+
 ## 2026-12-11 — Cairn delivery starvation alerts move from Plane to Prometheus
 
 Cairn `a4aba9b7` replaced the `delivery-alerts` Plane notifier with a
