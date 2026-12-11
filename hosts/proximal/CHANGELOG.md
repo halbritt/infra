@@ -1,5 +1,24 @@
 # Changelog — proximal (system)
 
+## 2026-12-11 — Cairn delivery starvation alerts move from Plane to Prometheus
+
+Cairn `a4aba9b7` replaced the `delivery-alerts` Plane notifier with a
+node_exporter textfile publisher. Proximal now has vmalert rules for starved
+inboxes, stalled delivery holds, stale scans, and incomplete scans, and node
+exporter reads both `/var/lib/prometheus/node-exporter` and its `cairn`
+subdirectory. The global Cairn binary and database were not upgraded: until
+the coordinated migration 109–114 rollout, the timer runs a dedicated
+compatibility build of installed revision `4f2f2a8b` plus that exporter
+change (SHA-256 begins `648c252c`). Proof: the two live
+`pending_starved` sessions appeared in VictoriaMetrics and fired as
+`CairnInboxStarved` in Alertmanager. Plane contained 636 generated delivery
+alerts; 634 were already Done, and the only open two (CAIRN-1019 and
+CAIRN-1066) were Cancelled as superseded, with comments stating that closure
+does not mean their inbox conditions cleared. No other live Cairn alert path
+to Plane was found. Turn this off with
+`systemctl --user disable --now cairn-delivery-alerts.timer` after a healthy
+scan so the condition series clear.
+
 ## 2026-12-10 — Cairn wake slot worker-10 (Claude Opus)
 
 At the owner's request, a tenth fresh-worker slot joined the `coding`

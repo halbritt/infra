@@ -1,0 +1,122 @@
+rule_files:
+- ../rules/cairn-delivery.rules.yml
+evaluation_interval: 1m
+tests:
+- name: pending starved
+  interval: 1m
+  input_series:
+  - series: cairn_delivery_starved_session{job="node",instance="proximal",condition="pending_starved",session="agent-2771",recipient="agent/test",execution_id="exec-1"}
+    values: 1+0x5
+  - series: cairn_delivery_alert_scan_timestamp_seconds{job="node",instance="proximal"}
+    values: 0+60x5
+  - series: cairn_delivery_alert_scan_complete{job="node",instance="proximal"}
+    values: 1+0x5
+  alert_rule_test:
+  - eval_time: 0m
+    alertname: CairnInboxStarved
+    exp_alerts: []
+  - eval_time: 1m
+    alertname: CairnInboxStarved
+    exp_alerts:
+    - exp_labels:
+        job: node
+        instance: proximal
+        condition: pending_starved
+        session: agent-2771
+        recipient: agent/test
+        execution_id: exec-1
+        severity: warning
+      exp_annotations:
+        summary: "Cairn inbox starved: agent-2771 on proximal"
+        description: "The online Cairn session agent-2771 (agent/test, execution exec-1) has deliveries pending beyond the starvation detector threshold. Inspect it with Cairn coordination-review; delivery-alerts takes no recovery action."
+
+- name: hold stalled
+  interval: 1m
+  input_series:
+  - series: cairn_delivery_starved_session{job="node",instance="proximal",condition="hold_stalled",session="agent-2771",recipient="agent/test",execution_id="exec-1"}
+    values: 1+0x5
+  - series: cairn_delivery_alert_scan_timestamp_seconds{job="node",instance="proximal"}
+    values: 0+60x5
+  - series: cairn_delivery_alert_scan_complete{job="node",instance="proximal"}
+    values: 1+0x5
+  alert_rule_test:
+  - eval_time: 1m
+    alertname: CairnDeliveryHoldStalled
+    exp_alerts:
+    - exp_labels:
+        job: node
+        instance: proximal
+        condition: hold_stalled
+        session: agent-2771
+        recipient: agent/test
+        execution_id: exec-1
+        severity: warning
+      exp_annotations:
+        summary: "Cairn delivery hold stalled: agent-2771 on proximal"
+        description: "The online Cairn session agent-2771 (agent/test, execution exec-1) holds a delivery beyond the stalled-hold threshold with no open tool call on its latest native attempt. Inspect it with Cairn coordination-review; delivery-alerts takes no recovery action."
+
+- name: condition clears
+  interval: 1m
+  input_series:
+  - series: cairn_delivery_starved_session{job="node",instance="proximal",condition="pending_starved",session="agent-2771",recipient="agent/test",execution_id="exec-1"}
+    values: 1 1 1 0+0x5
+  - series: cairn_delivery_alert_scan_timestamp_seconds{job="node",instance="proximal"}
+    values: 0+60x8
+  - series: cairn_delivery_alert_scan_complete{job="node",instance="proximal"}
+    values: 1+0x8
+  alert_rule_test:
+  - eval_time: 2m
+    alertname: CairnInboxStarved
+    exp_alerts:
+    - exp_labels:
+        job: node
+        instance: proximal
+        condition: pending_starved
+        session: agent-2771
+        recipient: agent/test
+        execution_id: exec-1
+        severity: warning
+      exp_annotations:
+        summary: "Cairn inbox starved: agent-2771 on proximal"
+        description: "The online Cairn session agent-2771 (agent/test, execution exec-1) has deliveries pending beyond the starvation detector threshold. Inspect it with Cairn coordination-review; delivery-alerts takes no recovery action."
+  - eval_time: 4m
+    alertname: CairnInboxStarved
+    exp_alerts: []
+
+- name: missing scan
+  interval: 1m
+  input_series: []
+  alert_rule_test:
+  - eval_time: 4m
+    alertname: CairnDeliveryAlertScanStale
+    exp_alerts: []
+  - eval_time: 5m
+    alertname: CairnDeliveryAlertScanStale
+    exp_alerts:
+    - exp_labels:
+        severity: warning
+      exp_annotations:
+        summary: "Cairn delivery starvation scan is stale on proximal"
+        description: "No successful cairn delivery-alerts scan has published metrics in the last 25 minutes. Check cairn-delivery-alerts.timer, its oneshot service, and node_exporter's Cairn textfile directory."
+
+- name: incomplete scan
+  interval: 1m
+  input_series:
+  - series: cairn_delivery_alert_scan_timestamp_seconds{job="node",instance="proximal"}
+    values: 0+60x25
+  - series: cairn_delivery_alert_scan_complete{job="node",instance="proximal"}
+    values: 0+0x25
+  alert_rule_test:
+  - eval_time: 19m
+    alertname: CairnDeliveryAlertScanIncomplete
+    exp_alerts: []
+  - eval_time: 20m
+    alertname: CairnDeliveryAlertScanIncomplete
+    exp_alerts:
+    - exp_labels:
+        job: node
+        instance: proximal
+        severity: warning
+      exp_annotations:
+        summary: "Cairn delivery starvation scans are incomplete on proximal"
+        description: "Cairn delivery-alerts has reported partial pending, leased, or held delivery coverage for at least 20 minutes. Previously published conditions stay in the metrics snapshot, but newly hidden conditions may be missing; check scan volume and max_pages."

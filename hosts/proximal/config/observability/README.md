@@ -403,6 +403,7 @@ severities and route through Alertmanager to `#proximal-alerts`.
 | `gpu-alerting` | high/critical temp, HW thermal throttling | **no VRAM alert** — the LLM pins ~22.8 GiB by design, so VRAM-full would fire forever; temp + the driver's thermal-slowdown flag are the real hardware-risk signals. Fires per-GPU (proximal 3090, peecee 3090 Ti, and enceladus 3060) |
 | `postgres-alerting` | pg down, connections >80/90%, deadlocks, long-running txn, XID wraparound warn/crit | wraparound metric is **XID age** (not seconds) → thresholds 1.5e9/1.9e9 of the 2³¹ limit; exporter 0.19 long-txn "oldest" is an **age in seconds** despite its timestamp suffix → compare directly with 600, guarded by `count>0` |
 | `infra-alerting` | `TargetDown` (any `up==0` for 10m); `LlamaServerDown` (`up{job="llama"}==0` for 1m, `page`); `LlamaSlotSaturated` (`llamacpp:requests_deferred>0` for 5m) | `TargetDown` covers every job uniformly; the off-box peecee GPU target can flap when that host sleeps — silence there, don't loosen the rule. llama gets its own fast down-alert (1m — primary inference endpoint; a normal restart stays pending) and a queue-pressure alert: **no KV-cache-usage series exists** in this llama.cpp build (upstream removed `kv_cache_usage_ratio`), so deferred requests behind the single `-np 1` slot are the pressure signal. Down-alert fire-tested 2026-07-20 (90s deliberate stop, fired at 75s, reached Alertmanager). Also hosts `gpu_fleet_alerts`: `GpuFleetZeroRoutableSlots` (`==0` for 3m, `page`) + `GpuFleetHeartbeatStale` (`>90s` for 1m) — see "gpu-fleet exporter" above |
+| `cairn-delivery` | `CairnInboxStarved`, `CairnDeliveryHoldStalled`, `CairnDeliveryAlertScanStale`, `CairnDeliveryAlertScanIncomplete` | Cairn's `delivery-alerts` timer publishes node_exporter textfile metrics; Prometheus owns firing and resolution. Plane is not notified. Tests are in `prometheus/tests/cairn-delivery.test.yml` |
 
 Refresh/verify after editing with the installed `vmalert-prod` binary, then reload `vmalert`:
 
@@ -446,6 +447,22 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now proximal-inotify.timer
 sudo systemctl start proximal-inotify.service
 ```
+
+## Cairn delivery starvation metrics
+
+`cairn-delivery-alerts.timer` runs `cairn delivery-alerts` every ten minutes. Until the
+coordinated Cairn migration 109–114 rollout, its unit runs the dedicated
+`~/.local/libexec/cairn/cairn-delivery-alerts` build (installed revision `4f2f2a8b` plus the
+Prometheus exporter change from Cairn `a4aba9b7`), because the trunk binary cannot scan the
+pre-migration schema. After that rollout, restore `ExecStart` to `%h/.local/bin/cairn`.
+It atomically replaces `/var/lib/prometheus/node-exporter/cairn/cairn-delivery.prom` with one series per
+observed starvation condition, plus `cairn_delivery_alert_scan_complete` and a scan timestamp.
+Node exporter is configured with both its host textfile root and that Cairn subdirectory.
+Prometheus resolves a firing alert when the next complete scan drops the condition. When the
+scan is partial, the exporter preserves the previous complete condition set and marks the scan
+incomplete, so a partial result cannot falsely resolve an existing alert. To turn this off, run
+`systemctl --user disable --now cairn-delivery-alerts.timer` and complete one healthy scan so
+the metrics clear.
 
 ## Alertmanager — alert routing
 

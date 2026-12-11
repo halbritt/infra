@@ -141,6 +141,19 @@ Search diagnostics expire after 14 days, by a daily timer. See
 [candidate-retention.md](candidate-retention.md) for the decision, operation and
 recovery.
 
+## Delivery starvation alerting
+
+`cairn-delivery-alerts.timer` runs `cairn delivery-alerts` every ten minutes. Until the
+coordinated migration 109–114 rollout, the unit uses the dedicated
+`~/.local/libexec/cairn/cairn-delivery-alerts` compatibility build; see the linked
+observability section for its exact provenance and removal step. It publishes
+starved inbox and held-delivery conditions as node_exporter textfile metrics at
+`/var/lib/prometheus/node-exporter/cairn/cairn-delivery.prom`; vmalert owns the alerts and
+Prometheus state owns resolution. No Plane work item is created. See
+[the observability README](../observability/README.md#cairn-delivery-starvation-metrics).
+Turn alerting off with `systemctl --user disable --now cairn-delivery-alerts.timer` after a
+healthy scan, so the current condition series clear rather than lingering.
+
 ## Native coordination hooks
 
 `coordination-entrypoint.py` is installed as the regular executable file

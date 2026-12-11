@@ -1,0 +1,40 @@
+groups:
+  - name: cairn-delivery
+    rules:
+      - alert: CairnInboxStarved
+        expr: cairn_delivery_starved_session{condition="pending_starved"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cairn inbox starved: {{ $labels.session }} on {{ $labels.instance }}"
+          description: "The online Cairn session {{ $labels.session }} ({{ $labels.recipient }}, execution {{ $labels.execution_id }}) has deliveries pending beyond the starvation detector threshold. Inspect it with Cairn coordination-review; delivery-alerts takes no recovery action."
+
+      - alert: CairnDeliveryHoldStalled
+        expr: cairn_delivery_starved_session{condition="hold_stalled"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cairn delivery hold stalled: {{ $labels.session }} on {{ $labels.instance }}"
+          description: "The online Cairn session {{ $labels.session }} ({{ $labels.recipient }}, execution {{ $labels.execution_id }}) holds a delivery beyond the stalled-hold threshold with no open tool call on its latest native attempt. Inspect it with Cairn coordination-review; delivery-alerts takes no recovery action."
+
+      - alert: CairnDeliveryAlertScanStale
+        expr: |
+          (time() - cairn_delivery_alert_scan_timestamp_seconds > 1500)
+          or absent(cairn_delivery_alert_scan_timestamp_seconds)
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cairn delivery starvation scan is stale on proximal"
+          description: "No successful cairn delivery-alerts scan has published metrics in the last 25 minutes. Check cairn-delivery-alerts.timer, its oneshot service, and node_exporter's Cairn textfile directory."
+
+      - alert: CairnDeliveryAlertScanIncomplete
+        expr: cairn_delivery_alert_scan_complete == 0
+        for: 20m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Cairn delivery starvation scans are incomplete on {{ $labels.instance }}"
+          description: "Cairn delivery-alerts has reported partial pending, leased, or held delivery coverage for at least 20 minutes. Previously published conditions stay in the metrics snapshot, but newly hidden conditions may be missing; check scan volume and max_pages."
