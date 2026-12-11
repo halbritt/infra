@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-11 — Muse subscription added to usage.harm.org
+
+At the owner's request, the quota dashboard gained a Muse card. `agent-usage`
+commit `ce90f79` adds a collector that runs the local CLI's
+`muse usage --json` (no model turn) every poll tick, maps its short and
+weekly allowance windows, and fingerprints `~/.config/muse/auth.json` for
+credential-change invalidation like the other accounts. The short window's
+duration is not reported by the provider, so it shows a reset countdown
+without a clock ring. Restarted `agent-usage.service`. Proof: the local and
+public `/api/usage` and `/api/machine/quotas/v1` report six live accounts
+including `muse`, and a browser at `https://usage.harm.org/` showed 6/6 with
+the Muse card reading live values. The requested codex-3 removal needed no
+new change: it left the collector on 2026-12-08 (`0fa9c49`, `aea2161`), and
+both public quota APIs and the page were verified to carry no `codex-3`
+account. Its historical token lane on tokens.harm.org stays, as recorded in
+the 2026-12-08 retirement entry.
+
 ## 2026-12-11 — Cairn global binaries upgraded to 6eb3c05b and schema 114
 
 At the owner's request, proximal's global `cairn`, `cairn-lifecycle`, and
