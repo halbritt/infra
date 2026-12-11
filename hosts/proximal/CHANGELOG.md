@@ -6,9 +6,11 @@ At the owner's request, the quota dashboard gained a Muse card. `agent-usage`
 commit `ce90f79` adds a collector that runs the local CLI's
 `muse usage --json` (no model turn) every poll tick, maps its short and
 weekly allowance windows, and fingerprints `~/.config/muse/auth.json` for
-credential-change invalidation like the other accounts. The short window's
-duration is not reported by the provider, so it shows a reset countdown
-without a clock ring. Restarted `agent-usage.service`. Proof: the local and
+credential-change invalidation like the other accounts. Watching the first
+live reset showed the short window is five hours anchored at first use, and
+the server reports no allowance before that first use; a follow-up commit
+labels it `5-hour` and keeps the prior snapshot through that gap. Restarted
+`agent-usage.service`. Proof: the local and
 public `/api/usage` and `/api/machine/quotas/v1` report six live accounts
 including `muse`, and a browser at `https://usage.harm.org/` showed 6/6 with
 the Muse card reading live values. The requested codex-3 removal needed no
