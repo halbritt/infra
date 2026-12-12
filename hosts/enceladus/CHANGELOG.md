@@ -1,5 +1,117 @@
 # Host changelog
 
+## SolidCraft 0.53.0 → 0.62.0 attempt; side-by-side installation — 2026-12-12
+
+Owner requested an in-place MSI upgrade, checksum verification and a STEP round
+trip, with only one fallback and no reboot, commit or push. No Windows Installer
+COM objects were used. Upgrade remains incomplete: 0.62.0 is installed and
+verified, but the original 0.53.0 product and binaries remain unchanged.
+
+Downloaded `solidcraft-windows-x64.msi` and `SHA256SUMS.txt` from
+[upstream v0.62.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.62.0)
+into `/home/halbritt/.hermes/cache/scratch/solidcraft-062/` on proximal.
+The published checksum, Linux MSI hash, and Windows `Get-FileHash -Algorithm
+SHA256` all matched:
+
+```text
+91875a530c8cb329ecb0377ede0df16b62be884f41985dd1ad045e5253fc7a4f
+```
+
+Copied the MSI to
+`C:\Users\halbritt\Downloads\solidcraft-windows-x64-0.62.0.msi`.
+All remote commands ran through `ssh enceladus` using
+`powershell -NoLogo -NoProfile -NonInteractive -EncodedCommand` with UTF-16LE
+base64; the administrator elevation check returned `True`.
+
+Baseline under `C:\Users\Saturn\AppData\Local\Programs\SolidCraft`:
+
+| Executable | `--version` output | Bytes | LastWriteTimeUtc |
+| --- | --- | ---: | --- |
+| solidcraft-cli.exe | `solidcraft-cli 0.53.0` | 326466048 | 2026-12-01T02:46:22Z |
+| solidcraft.exe | `solidcraft 0.53.0` | 436427776 | 2026-12-01T02:29:36Z |
+
+Both version calls exited 0; no SolidCraft process was running.
+
+Ran elevated and waited for each installer process to exit:
+
+```powershell
+msiexec.exe /i "C:\Users\halbritt\Downloads\solidcraft-windows-x64-0.62.0.msi" /qn /norestart /L*v "C:\Users\halbritt\Downloads\solidcraft-062-upgrade.log"
+# Exit: 0
+```
+
+The installer selected `ALLUSERS=1` and
+`INSTALLFOLDER=C:\Program Files\SolidCraft\`. `FindRelatedProducts` and
+`RemoveExistingProducts` completed without removing 0.53.0. Because this left
+the original product intact, used the one authorized uninstall-then-install
+fallback:
+
+```powershell
+msiexec.exe /x {331F1A1D-81D8-4AFA-B895-52AFC3849A83} /qn /norestart /L*v "C:\Users\halbritt\Downloads\solidcraft-062-fallback-uninstall.log"
+# Exit: 1605
+```
+
+Windows Installer did not recognize the old product in the elevated `halbritt`
+execution context. The log tail included:
+
+```text
+MSI (s) (38:00) [10:17:04:410]: MainEngineThread is returning 1605
+MSI (c) (78:D0) [10:17:04:411]: MainEngineThread is returning 1605
+```
+
+Stopped the fallback before its install step; made no further installer
+attempts. The last-known-good 0.53.0 binaries, versions, sizes and dates were
+verified unchanged afterward. No reboot or sign-out occurred.
+
+Final HKLM uninstall registry evidence (both have empty `InstallLocation`):
+
+```text
+ProductCode={331F1A1D-81D8-4AFA-B895-52AFC3849A83}; DisplayVersion=0.53.0; InstallLocation=""
+ProductCode={07DA07B2-4DAD-4B4F-ACB1-7C6A4C0004F1}; DisplayVersion=0.62.0; InstallLocation=""
+```
+
+New binaries under `C:\Program Files\SolidCraft`:
+
+| Executable | Verbatim `--version` output | Bytes | LastWriteTimeUtc |
+| --- | --- | ---: | --- |
+| solidcraft-cli.exe | `solidcraft-cli 0.62.0` | 342016 | 2026-12-12T09:37:54Z |
+| solidcraft.exe | `solidcraft 0.62.0` | 587360768 | 2026-12-12T10:00:38Z |
+
+Both version calls exited 0. CLI syntax was confirmed using `run --help` and
+`eval --help`: `run <script.json> --out <part.step>` and `eval <part.step>`.
+Created this UTF-8 JSON script in the owner's Downloads verification directory:
+
+```json
+{"commands":[{"command":"solid.box","params":{"length":3,"width":4,"height":5,"body_name":"upgrade_box_3x4x5"}}]}
+```
+
+Executed:
+
+```powershell
+& 'C:\Program Files\SolidCraft\solidcraft-cli.exe' run 'C:\Users\halbritt\Downloads\solidcraft-062-verification\box-3x4x5.json' --out 'C:\Users\halbritt\Downloads\solidcraft-062-verification\box-3x4x5.step'
+& 'C:\Program Files\SolidCraft\solidcraft-cli.exe' eval 'C:\Users\halbritt\Downloads\solidcraft-062-verification\box-3x4x5.step'
+```
+
+Both exited 0. Reimported STEP measured one body, `closed: true`,
+`volume_mm3: 60.0`, bounds `[0,0,0]` to `[3,4,5]`, six planar faces,
+12 edges, eight vertices, one shell, and `open_bodies_skipped: 0`.
+STEP size: 9357 bytes. Parsed the actual eval JSON and asserted one closed
+body, volume 60 within 1e-9 mm³, and no open bodies skipped:
+
+```text
+STEP_ASSERTION=PASS: body_count=1; closed=true; volume_mm3=60; open_bodies_skipped=0
+```
+
+Complete verbatim CLI output, baseline, final verification, CLI help,
+installer logs, source JSON, STEP and eval JSON are retained on proximal in
+`/home/halbritt/.hermes/cache/scratch/solidcraft-062/`. Windows installer logs
+remain in `C:\Users\halbritt\Downloads\`, with STEP/script/eval artifacts in
+its `solidcraft-062-verification\` subdirectory.
+
+Unresolved: removing/replacing Saturn's original 0.53.0 installation after the
+1605 failure requires a separately authorized follow-up; this run exhausted
+the permitted fallback. No claim that Saturn's existing launch paths use
+0.62.0 has been made.
+
 ## Wacom Center login autostart disabled (Saturn) — 2026-09-26
 
 Owner request: Saturn doesn't use Wacom Center. Set `WCAutoStart` to `false` in
