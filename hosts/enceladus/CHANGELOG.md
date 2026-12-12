@@ -1,5 +1,60 @@
 # Host changelog
 
+## SolidCraft 0.62.0 migration completed for Saturn — 2026-12-12
+
+The owner authorized removing the old MSI in Saturn's own session. `query user`
+showed Saturn active in console session 1. `Get-Process` found neither
+`solidcraft.exe` nor `solidcraft-cli.exe` running, so no application had to be
+closed. `WScript.Shell.CreateShortcut` showed that Saturn's user Start Menu
+shortcut resolved to `C:\Users\halbritt\AppData\Local\Programs\SolidCraft\solidcraft.exe`.
+The common Start Menu shortcut resolved to `C:\Program Files\SolidCraft\solidcraft.exe`.
+The loaded Saturn registry hive had no 0.53.0 entry in the checked uninstall or
+Installer Products keys. The HKLM uninstall entry still showed 0.53.0.
+
+From elevated `ssh enceladus`, registered and started a task with no triggers
+using the logged-in Saturn account's limited interactive token:
+
+```powershell
+$action = New-ScheduledTaskAction -Execute 'msiexec.exe' -Argument '/x {331F1A1D-81D8-4AFA-B895-52AFC3849A83} /qn /norestart /L*v C:\Users\Saturn\Downloads\solidcraft-053-uninstall.log'
+$principal = New-ScheduledTaskPrincipal -UserId 'ENCELADUS\Saturn' -LogonType Interactive -RunLevel Limited
+Register-ScheduledTask -TaskName 'solidcraft-053-removal' -TaskPath '\' -Action $action -Principal $principal
+Start-ScheduledTask -TaskName 'solidcraft-053-removal' -TaskPath '\'
+```
+
+Task Scheduler reported `State=Running; LastTaskResult=267009` and then
+`State=Ready; LastTaskResult=0`. `msiexec.exe` exited `0`. The log at
+`C:\Users\Saturn\Downloads\solidcraft-053-uninstall.log` recorded
+`MSI (c) (F0:88) [10:27:20:665]: MainEngineThread is returning 0`. Unregistered
+the task after it completed and verified `RemovalTaskExists=False`.
+
+The MSI removed Saturn's old directory, both 0.53.0 binaries, and his user Start
+Menu shortcut. The old product code was absent from the checked Saturn and
+machine registry keys, including the HKLM uninstall entry that was present
+before the task. The machine-wide product `{07DA07B2-4DAD-4B4F-ACB1-7C6A4C0004F1}`
+still reported `DisplayVersion=0.62.0`. The common Start Menu shortcut remained
+at `C:\ProgramData\Microsoft\Windows\Start Menu\Programs\SolidCraft.lnk` and
+still targeted `C:\Program Files\SolidCraft\solidcraft.exe`.
+
+Both machine-wide executables returned exit code `0`. Used the same 3 × 4 × 5 mm
+box fixture as the first upgrade, with a fresh temporary STEP file. The export
+and reimport both exited `0`. Output from the verification:
+
+```text
+solidcraft-cli 0.62.0
+VERSION_EXIT_CODE=0
+solidcraft 0.62.0
+VERSION_EXIT_CODE=0
+RUN_EXIT_CODE=0
+EVAL_EXIT_CODE=0
+STEP_FILE_BYTES=9357
+STEP_READBACK: body_count=1; closed=true; volume_mm3=60; bounds_mm=[0.0,0.0,0.0]-[3.0,4.0,5.0]; open_bodies_skipped=0
+STEP_ASSERTION=PASS
+```
+
+The transcripts are `saturn-followup-*.txt` under
+`/home/halbritt/.hermes/cache/scratch/solidcraft-062/` on proximal. Saturn stayed
+signed in and can use the machine-wide installation via the common shortcut.
+
 ## SolidCraft 0.53.0 → 0.62.0 attempt; side-by-side installation — 2026-12-12
 
 Owner requested an in-place MSI upgrade, checksum verification and a STEP round
