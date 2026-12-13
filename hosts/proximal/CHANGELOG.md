@@ -1,5 +1,23 @@
 # Changelog — proximal (system)
 
+## 2026-12-13 — Installed llmfit for the local account
+
+At the owner's request, cloned [AlexsJones/llmfit](https://github.com/AlexsJones/llmfit)
+to `~/git/llmfit` and installed the release executable in `~/.local/bin/llmfit`.
+Built tag `v1.1.24` (`bfb9fc49940a4a86ae4a548e89a707dfaf1514fd`) from
+a Git archive under `~/.cache/llmfit/bfb9fc49` on SSD3. With Node 24.24.0
+and npm 11.17.0, ran `npm ci --prefix llmfit-web` then
+`npm run build --prefix llmfit-web` to embed the dashboard. Used Rust 1.99.1
+and `CARGO_TARGET_DIR="$HOME/.cache/llmfit/target" cargo build --locked --release -p llmfit`.
+Install the resulting `release/llmfit` from that target directory with mode 0755.
+
+Verified `llmfit system --json` detected CUDA and the 24 GiB RTX 3090,
+`llmfit recommend --json -n 3` returned three models, and the loopback
+dashboard served the exact HTML, CSS and JavaScript from the Vite build.
+
+Agent Board already uses port 8787. For the optional local dashboard run
+`llmfit serve --host 127.0.0.1 --port 18887`. No persistent service was added.
+
 ## 2026-12-12 — Public World Monitor dashboard
 
 At the owner's request, deployed [World Monitor](config/worldmonitor/) 2.11.11
