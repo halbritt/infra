@@ -1,5 +1,26 @@
 # Changelog — proximal (system)
 
+## 2026-12-12 — Public World Monitor dashboard
+
+At the owner's request, deployed [World Monitor](config/worldmonitor/) 2.11.11
+at [worldmonitor.harm.org](https://worldmonitor.harm.org/). Added the exact
+hostname to both cloudflared configs using existing wildcard DNS. Only the
+dashboard publishes a loopback port (8883). Its relay, Redis REST proxy and
+Redis stay inside Compose. No model endpoint or paid feed credentials were
+connected. The system service and public data refresh timer are enabled.
+
+The published relay exceeded overlay2's layer limit. Built it from the same
+revision as the published dashboard, grouping file copies. An initial browser
+check found cache timeouts while RSS downloads held the external request
+slots. Separated internal Redis requests from that queue and published the
+source archive with the local changes. The first tunnel probes returned 502
+during connector turnover. After reconnection, the public dashboard and API
+liveness returned 200, native administration returned 403, Plane instances
+and unauthenticated user checks returned 200 and 401 respectively, and the
+Artifact and 3D Viewer checks passed. A fresh Chromium session rendered the
+map, earthquake markers, markets and news across 18 categories. Individual
+feeds remain subject to credentials, source limits and timeouts.
+
 ## 2026-12-11 — Muse subscription added to usage.harm.org
 
 At the owner's request, the quota dashboard gained a Muse card. `agent-usage`

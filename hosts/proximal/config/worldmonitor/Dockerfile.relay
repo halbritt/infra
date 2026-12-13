@@ -1,0 +1,19 @@
+# Match the published app at 116ed115. Consolidate upstream's per-file
+# COPY layers for overlay2 and include seed scripts for the refresh job.
+FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS inventory
+WORKDIR /src
+COPY . .
+RUN node scripts/generate-inventory-facts.mjs
+
+FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54
+WORKDIR /app
+RUN apk add --no-cache curl
+COPY scripts/package*.json ./scripts/
+COPY scripts/vendor/deepmerge/ ./scripts/vendor/deepmerge/
+RUN npm ci --prefix scripts --install-links --omit=dev --omit=optional --ignore-scripts --no-audit
+COPY --from=inventory /src/scripts/ ./scripts/
+COPY shared/ ./shared/
+COPY data/ ./data/
+USER node
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 CMD wget -qO- http://127.0.0.1:3004/health >/dev/null || exit 1
+CMD ["node", "scripts/ais-relay.cjs"]

@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh World Monitor public datasets
+Requisite=worldmonitor.service
+After=worldmonitor.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/etc/worldmonitor
+ExecStart=/usr/bin/docker compose run --rm --no-deps -T seed
+TimeoutStartSec=30min

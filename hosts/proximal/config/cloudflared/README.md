@@ -43,6 +43,7 @@ no explicit DNS record of its own — onto Pages. Do not point it back at `harm.
 |---|---|
 | `cadpole.harm.org` | `http://127.0.0.1:7332` ([`../cadpole`](../cadpole/)) |
 | `mtc180.harm.org` | `http://127.0.0.1:8882` ([`../mtc180`](../mtc180/)) |
+| `worldmonitor.harm.org` | `http://127.0.0.1:8883` ([`../worldmonitor`](../worldmonitor/)) |
 | `3dviewer.harm.org` | `http://127.0.0.1:8881` ([`../3dviewer`](../3dviewer/)) |
 | `artifact.harm.org` | `http://127.0.0.1:8879` ([`../artifact`](../artifact/)) |
 | `tailscale.harm.org` | `http://localhost:3912` ([`../tailscale-index`](../tailscale-index/)) |
