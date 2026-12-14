@@ -16,6 +16,8 @@ from pathlib import Path
 
 import tasks
 
+SPECIALISTS = ("steward", "research", "shop", "ops")
+
 ROOT = Path(__file__).resolve().parent
 STATE = Path.home() / ".local/share/hermes-agents"
 HOST = (
@@ -86,6 +88,13 @@ def inventory():
 
 
 def resolve(name, spec):
+    if name in SPECIALISTS or spec["mission"] in SPECIALISTS:
+        check(
+            spec["mission"] == name
+            and spec["route"] == "local-only"
+            and not spec.get("instructions"),
+            "specialist identity mismatch",
+        )
     route = read(ROOT / "routes" / (spec["route"] + ".json"))
     if not route.get("enabled", True):
         raise ValueError("route disabled, no hosted access or budget")
@@ -95,6 +104,7 @@ def resolve(name, spec):
             "personal-brief": "private",
             "infra-observer": "operations",
             "local-assistant": "none",
+            **dict.fromkeys(SPECIALISTS, "none"),
         }[spec["mission"]],
         "mission and route have different data scopes",
     )
@@ -116,6 +126,8 @@ def resolve(name, spec):
         "image revision does not match release",
     )
     soul = (ROOT / "missions" / (spec["mission"] + ".md")).read_text()
+    if name in SPECIALISTS:
+        soul = (ROOT / "missions/specialist.md").read_text() + "\n" + soul
     if spec.get("instructions"):
         check(len(spec["instructions"]) <= 8000, "mission too long")
         soul += "\n" + spec["instructions"].strip() + "\n"
@@ -129,6 +141,12 @@ def resolve(name, spec):
         soul=f"Agent ID: {name}\n" + soul,
     )
     result["settings"] = settings(result)
+    if name in SPECIALISTS:
+        result["settings"].update(
+            timezone=HOST["timezone"],
+            cron={"max_parallel_jobs": 1, "require_restart_safe_scope": True},
+        )
+        result["settings"]["agent"].update(run_budget_seconds=600)
     return result
 
 
@@ -297,7 +315,7 @@ def apply(name, desired, previous):
         )
     (d / "route").mkdir(exist_ok=True)
     (d / "route").chmod(0o711)
-    write(d / "config.yaml", pretty(settings(desired)), 0o444)
+    write(d / "config.yaml", pretty(desired["settings"]), 0o444)
     write(d / "SOUL.md", desired["soul"], 0o444)
     write(d / "applied.json", pretty(desired))
     ctl("enable", "--now", unit(name))
@@ -324,6 +342,36 @@ def dispatch(args, name, spec):
                 )
             )
             or name + " unchanged"
+        )
+        return
+    if cmd == "note":
+        import specialists
+
+        check(name == "shop" and applied, "notes belong to shop")
+        specialists.shop_note(d, args.id, args.text)
+        print("Recorded", args.id)
+        return
+    if cmd == "check":
+        import datetime
+        from zoneinfo import ZoneInfo
+
+        import specialists
+
+        check(
+            name in SPECIALISTS and applied and live(name),
+            "expected an active specialist",
+        )
+        tasks.reconcile(d)
+        check(not tasks.busy(d), "mission busy or uncertain")
+        print(
+            specialists.check(
+                d,
+                applied,
+                HOST,
+                datetime.datetime.now(ZoneInfo(HOST["timezone"])),
+                True,
+            )
+            or "see records/observation.json"
         )
         return
     if cmd == "start":
@@ -378,7 +426,20 @@ def dispatch(args, name, spec):
                     "broker down",
                 )
                 if not tasks.busy(d):
-                    tasks.schedule(d, applied, HOST)
+                    if name in SPECIALISTS:
+                        import datetime
+                        from zoneinfo import ZoneInfo
+
+                        import specialists
+
+                        specialists.check(
+                            d,
+                            applied,
+                            HOST,
+                            datetime.datetime.now(ZoneInfo(HOST["timezone"])),
+                        )
+                    else:
+                        tasks.schedule(d, applied, HOST)
                 write(d / "last-tick", str(int(time.time())))
         elif cmd == "status":
             print(
@@ -399,7 +460,12 @@ def dispatch(args, name, spec):
                     "brief",
                     "backup watch"
                     if applied["spec"].get("watch_backup")
-                    else "on demand",
+                    else {
+                        "ops": "60s monitoring",
+                        "shop": "08:00/17:00 or 30m",
+                        "research": "09:00 weekdays",
+                        "steward": "15m + 08:00",
+                    }.get(name, "on demand"),
                 ),
             )
         else:
@@ -407,6 +473,10 @@ def dispatch(args, name, spec):
         return
     if cmd == "ask":
         check(live(name), "mission paused")
+        check(
+            not (args.request_id or "").startswith(("review-", "backup-", "brief-")),
+            "reserved routine ID",
+        )
         if tasks.busy(d):
             tasks.reconcile(d)
         text = sys.stdin.read(32001) if args.prompt == "-" else args.prompt
@@ -422,8 +492,11 @@ def main():
     os.umask(0o077)
     parser = argparse.ArgumentParser(prog="hermes-fleet")
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser("report", help="local specialist results and independent incidents")
     for cmd in (
         "create",
+        "check",
+        "note",
         "start",
         "plan",
         "status",
@@ -442,6 +515,9 @@ def main():
         p = sub.add_parser(cmd)
         if cmd != "_tick":
             p.add_argument("name", nargs="?" if cmd in ("plan", "status") else None)
+        if cmd == "note":
+            p.add_argument("--id", required=True)
+            p.add_argument("text")
         if cmd == "ask":
             p.add_argument("prompt", help="use - to read private input from stdin")
             p.add_argument("--request-id", default=None)
@@ -466,6 +542,30 @@ def main():
             p.add_argument("--next-task", action="store_true", required=True)
     args = parser.parse_args()
     check(socket.gethostname().split(".")[0] == HOST["host"], "wrong host")
+    if args.command == "report":
+        import datetime
+        from zoneinfo import ZoneInfo
+
+        import watch
+
+        status = read(STATE / "watch/status.json")
+        now = datetime.datetime.now(ZoneInfo(HOST["timezone"]))
+        print(
+            "Last independent check",
+            datetime.datetime.fromtimestamp(status["checked"], now.tzinfo),
+        )
+        if now.timestamp() - status["checked"] > 180:
+            print("WARNING: independent monitor stale")
+        summary = watch.summary(STATE, now, status)
+        for field, heading in (
+            ("reports", "Today's prepared reports"),
+            ("waiting", "Needs attention"),
+        ):
+            if summary[field]:
+                print(heading)
+                for line in summary[field]:
+                    print("  " + line)
+        return
     name = getattr(args, "name", None)
     check(name is None or NAME.fullmatch(name), "invalid agent ID")
     if args.command == "_run":

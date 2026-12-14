@@ -7,5 +7,10 @@
       "node": "proximal",
       "endpoint": "http://localhost:8081/v1"
     }
+  },
+  "specialists": {
+    "repo": "~/git/NanoVNA-DipStick-Rust",
+    "layout": "~/Dropbox/Agents/Tool Cabinet/Cabinet layout.pdf",
+    "build": "~/.cache/build/nanovna-dipstick/fv2-embassy"
   }
 }

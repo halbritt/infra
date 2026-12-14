@@ -1,5 +1,34 @@
 # Changelog — proximal (system)
 
+## 2026-12-14 — Enroll four Hermes specialists
+
+Implemented the local phase of the owner's Dropbox specialist setup v0.1
+(SHA-256 17773f6c1ee46628557cbde617748b8aec3833d1b2891b1f3c75b1627b87ea4d).
+See [specialist operations](../../services/hermes-agents/SPECIALISTS.md).
+The migration preview for Hermes 2cdb8c93 found only the default legacy
+profile. Kept its 11 schedules and the two existing isolated gateways in
+place. Added steward, research, shop and ops as independent instances on
+image 8bf6ff736fb1. All four use qwen4-35b-a3b on the proximal slot via
+gpu-fleet 7a199e57. No additional provider, messaging or write authority.
+
+The steward's initial draft inferred an artifact size from a prior build.
+Added direct artifact measurement and confirmed the superseding report
+distinguished the current cache file from older verification. The shop
+PDF's interleaved columns also produced incorrect drawer suggestions.
+Extracted the numbered key by column and included the verified conditional
+placements in the packet. Physical fit remains unknown. Research checked
+the two pinned Embassy packages against crates.io. The first GPU lease
+was unavailable. The monitor recorded the failure and the correlated
+read-only retry succeeded. Ops retained the diagnosis and recovery check.
+
+Verified all four source checks returned quiet on unchanged evidence, with
+no extra task. A synthetic missing output produced one incident and one
+restoration despite two observations. A disposable gateway crash recovered
+under systemd. Its original request retained one task across duplicate
+submission and eventually settled cancelled after a controlled stop. Removed
+the disposable home. Frank routing, authenticated role claims, external
+notifications and privileged recovery are still unbound.
+
 ## 2026-12-14 — Start two private Hermes missions
 
 Owner requested implementation of [ADR 0002](../../docs/adr/0002-persistent-hermes-agents.md).

@@ -8,13 +8,14 @@ Leave its home, launcher, Slack binding, cron jobs and updater untouched.
 
 | Source | Installed location |
 |---|---|
-| Service fleet.py, inference.py, tasks.py, missions, routes and releases | ~/.local/lib/hermes-agents/ |
+| Service fleet.py, inference.py, tasks.py, specialists.py, watch.py, missions, routes and releases | ~/.local/lib/hermes-agents/ |
 | agents.json and host.json | ~/.local/lib/hermes-agents/ |
 | install | Creates ~/.local/bin/hermes-fleet link and installs units under ~/.config/systemd/user/ |
 | hermes-mission@.service | Supervises a networkless Docker container by immutable image ID |
 | hermes-inference@.service | One host broker per mission, tied to that mission's lifecycle |
 | hermes-tasks.service and timer | Poll gateway receipts and evaluate due work each minute |
 | Service bridge.py | Baked into the image at /opt/bridge.py |
+| hermes-watch.service and timer | Independent host detector and private incident delivery |
 | setup-backup | Private age tools and public recipient in the installed library, recovery identity under /etc/hermes-agents/ mode 0600 |
 | verify-snapshot | Run from this directory against an encrypted snapshot |
 
@@ -50,8 +51,17 @@ cd hosts/proximal/config/hermes-agents
 hermes-fleet plan
 hermes-fleet start chief
 hermes-fleet start infra
-systemctl --user enable --now hermes-tasks.timer
+hermes-fleet start steward
+hermes-fleet check steward
+# Inspect the steward result before activating the remaining roles.
+hermes-fleet start ops
+hermes-fleet start shop
+hermes-fleet start research
+hermes-fleet check shop
+hermes-fleet check research
+systemctl --user enable --now hermes-watch.timer hermes-tasks.timer
 hermes-fleet status
+hermes-fleet report
 ```
 
 The build takes a Git archive and frozen uv lock. It uses a digest-pinned
@@ -101,3 +111,21 @@ effects. Use `resume` to launch the saved image. A cross-host move also needs
 the previous instance fenced, the image and key available at the destination,
 new placement and route review, and a verified restore before scheduling.
 No second host was activated in this pilot.
+
+
+## Specialist bindings
+
+The [specialist runbook](../../../../services/hermes-agents/SPECIALISTS.md)
+covers responsibilities, source checks, output contracts and incident handling.
+Use Poppler pdftotext for the cabinet layout. The host record binds the board
+repository, artifact cache and one selected Dropbox PDF. Research uses the
+public crates.io registry. No repository, Dropbox directory, private API
+identity or unrestricted network is mounted into a container.
+
+An update to these host scripts requires running ./install and verifying
+both timers. For changed mission definitions review plan, pause and start
+only the changed instance. To park specialists individually, use pause.
+The monitor treats disabled missions as intentionally parked. For removal,
+stop the independent timer before removing its unit, preserve receipts and
+encrypted snapshots and restore the previous inventory. Do not stop the
+shared tasks timer while chief or infra uses it.

@@ -1,0 +1,10 @@
+[Unit]
+Description=Independent minute checks for Hermes missions
+
+[Timer]
+OnBootSec=3min
+OnUnitActiveSec=60s
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

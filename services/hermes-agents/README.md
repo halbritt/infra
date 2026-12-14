@@ -6,6 +6,10 @@ Each mission uses one gateway, one private Docker volume, a distinct numeric UID
 and a host-side task ledger. The owner runs the CLI on the placement host,
 locally or over SSH. No inbound TCP port or shared gateway is required.
 
+The four [specialists](SPECIALISTS.md) add engineering status, dependency
+research, shop packets and independent operations checks. Start with
+`hermes-fleet report` for the private daily view.
+
 ## Use the pilot
 
 ```sh

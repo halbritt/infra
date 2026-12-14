@@ -1,4 +1,40 @@
 {
-  "chief": {"mission":"personal-brief","route":"local-private","release":"pilot","uid":61001,"brief":"08:00"},
-  "infra": {"mission":"infra-observer","route":"local-ops","release":"pilot","uid":61002,"watch_backup":true}
+  "chief": {
+    "mission": "personal-brief",
+    "route": "local-private",
+    "release": "pilot",
+    "uid": 61001,
+    "brief": "08:00"
+  },
+  "infra": {
+    "mission": "infra-observer",
+    "route": "local-ops",
+    "release": "pilot",
+    "uid": 61002,
+    "watch_backup": true
+  },
+  "steward": {
+    "mission": "steward",
+    "route": "local-only",
+    "release": "pilot",
+    "uid": 61003
+  },
+  "research": {
+    "mission": "research",
+    "route": "local-only",
+    "release": "pilot",
+    "uid": 61004
+  },
+  "shop": {
+    "mission": "shop",
+    "route": "local-only",
+    "release": "pilot",
+    "uid": 61005
+  },
+  "ops": {
+    "mission": "ops",
+    "route": "local-only",
+    "release": "pilot",
+    "uid": 61006
+  }
 }

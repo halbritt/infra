@@ -1,0 +1,10 @@
+[Unit]
+Description=Check expected Hermes mission outputs outside the gateways
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/.local/lib/hermes-agents/watch.py
+TimeoutStartSec=45
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX
