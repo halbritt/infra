@@ -5,6 +5,14 @@ date: 2026-12-14
 
 # Give each long-running Hermes agent a durable identity
 
+## Implementation status
+
+The [local pilot](../../services/hermes-agents/README.md) is running on
+[proximal](../../hosts/proximal/config/hermes-agents/README.md). The design
+below records the original proposal. The pilot uses a host timer for filtered
+inputs, an isolated loopback gateway per agent and local-only inference.
+The operator guide describes the implemented interface and limits.
+
 ## Recommendation
 
 Run **one isolated Hermes installation for each mission that needs independent

@@ -1,5 +1,31 @@
 # Changelog — proximal (system)
 
+## 2026-12-14 — Start two private Hermes missions
+
+Owner requested implementation of [ADR 0002](../../docs/adr/0002-persistent-hermes-agents.md).
+Installed [Hermes mission services](config/hermes-agents/README.md) for chief
+and infra with user lingering. The separate existing gateway retained PID
+2339696 during deployment. Chief reads only selected active Praxis fields
+and produces a private 08:00 Pacific brief. Infra watches restic failures.
+The first catch-up brief and live observer report completed. Nothing was sent.
+
+Pinned upstream 7bd5e4f2 with integration 2cdb8c93 and uv 0.13.4. Docker
+initially copied root-owned seed directories. Empty volumes now use
+volume-nocopy at creation and startup. The base SQLite 3.46.1 triggered a
+Hermes WAL warning. Rebuilt with upstream's verified 3.53.4. Promoted image
+59892b0820b3 to 8bf6ff736fb1 one agent at a time. Both run with 2 GiB limits,
+about 370 MiB each after the first turns. gpu-fleet 7a199e57 supplied the only
+routable model, qwen4-35b-a3b on proximal slot 0. Confirmed lease exit 0 without
+fallback. No OpenRouter, hosted keys, Slack or system-write grants were added.
+
+Live checks covered clean provisioning and retirement of a third synthetic
+mission, separate UIDs and volumes, loopback-only interfaces, read-only
+settings, unauthorized API refusal, wrong-model rejection, duplicate task IDs,
+session isolation with the same conversation ID, and session recall after
+restart and image replacement. Decrypted both agents' pre-upgrade snapshots
+to scratch and verified each state and task database with SQLite quick_check.
+A full disaster restore, second host and real model replacement remain untested.
+
 ## 2026-12-13 — Installed llmfit for the local account
 
 At the owner's request, cloned [AlexsJones/llmfit](https://github.com/AlexsJones/llmfit)

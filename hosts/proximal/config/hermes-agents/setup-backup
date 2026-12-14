@@ -1,0 +1,16 @@
+#!/bin/bash
+# Install only the snapshot tooling for this service. No package or daemon changes.
+set -euo pipefail
+dest=$HOME/.local/lib/hermes-agents
+install -d "$dest"
+work=$(mktemp -d "$HOME/.cache/hermes-age.XXXXXXXX")
+trap 'rm -rf "$work"' EXIT
+cd "$work"
+apt-get download age=1.2.1-1build1
+dpkg-deb -x age_*.deb .
+install -m 0755 usr/bin/age usr/bin/age-keygen "$dest/"
+sudo -n install -d -m 0700 /etc/hermes-agents
+if ! sudo -n test -e /etc/hermes-agents/identity; then
+    ./usr/bin/age-keygen 2>/dev/null | sudo -n sh -c 'umask 077; set -C; cat > /etc/hermes-agents/identity'
+fi
+sudo -n cat /etc/hermes-agents/identity | ./usr/bin/age-keygen -y > "$dest/recipient"

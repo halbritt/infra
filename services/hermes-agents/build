@@ -1,0 +1,35 @@
+#!/bin/bash
+# Build from a clean Git object. Never send a live checkout or home to Docker.
+set -euo pipefail
+src=$(realpath "${1:?path to the Hermes Git repository}")
+cd "$(dirname "$0")"
+release=${2:-pilot}
+pin="releases/$release.json"
+sha=$(jq -er .source "$pin")
+git -C "$src" merge-base --is-ancestor "$(jq -er .upstream "$pin")" "$sha"
+dir=$(mktemp -d "$HOME/.cache/hermes-image.XXXXXXXX")
+trap 'rm -rf "$dir"' EXIT
+mkdir "$dir/app"
+git -C "$src" archive "$sha" | tar -x -C "$dir/app" --exclude=apps --exclude=tests --exclude=.github --exclude=ui-tui --exclude=website --exclude=optional-skills
+cp Dockerfile bridge.py "$dir/"
+(
+ cd "$dir/app"
+ uv sync --python 3.14 --frozen --no-dev --no-install-project --link-mode copy
+ mv .venv/lib/python3.14/site-packages ../packages
+ rm -rf .venv
+)
+# Match upstream's fixed SQLite. Keep generated files on SSD3.
+(
+ cd "$dir"
+ curl --fail --silent --show-error --retry 2 -o sqlite.tar.gz https://sqlite.org/2026/sqlite-autoconf-3530400.tar.gz
+ echo "0e9483900e92cd5de8fd48d16bf9200145a61f7fd5be542a5ac81d8a9516eb9c  sqlite.tar.gz" | sha256sum -c -
+ tar -xzf sqlite.tar.gz sqlite-autoconf-3530400/sqlite3.c
+ cc -shared -fPIC -O2 -DSQLITE_ENABLE_FTS5 -DSQLITE_ENABLE_FTS4 -DSQLITE_ENABLE_RTREE \
+    -DSQLITE_ENABLE_MATH_FUNCTIONS -DSQLITE_THREADSAFE=1 -Wl,-soname,libsqlite3.so.0 \
+    -o libsqlite3.so.0 sqlite-autoconf-3530400/sqlite3.c -lm -ldl -pthread
+)
+docker build --network=none --build-arg "PYTHON=$(jq -er .python "$pin")" \
+  --label "org.opencontainers.image.revision=$sha" --tag "local/hermes-agents:$release" "$dir"
+image=$(docker image inspect "local/hermes-agents:$release" --format '{{.Id}}')
+docker image tag "$image" "local/hermes-agents:keep-${image:7:12}"
+echo "$image"

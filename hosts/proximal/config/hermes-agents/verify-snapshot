@@ -1,0 +1,20 @@
+#!/bin/bash
+# Restore only known databases into isolated temporary storage and check integrity.
+set -euo pipefail
+umask 077
+dir=${1:?path to a snapshot directory}
+test -f "$dir/complete"
+scratch=$(mktemp -d "$HOME/.cache/check-hermes.XXXXXXXX")
+trap 'rm -rf "$scratch"' EXIT
+for part in home operator; do
+    mkdir "$scratch/$part"
+    db=state.db
+    if [[ $part = operator ]]; then db=tasks.db; fi
+    sudo -n cat /etc/hermes-agents/identity |
+        "$HOME/.local/lib/hermes-agents/age" -d -i - "$dir/$part.tar.age" |
+        tar --no-same-owner -x -C "$scratch/$part" -f - --wildcards "./$db*"
+    file="$scratch/$part/$db"
+    test -f "$file" && test ! -L "$file"
+    test "$(sqlite3 -safe -readonly "$file" 'PRAGMA quick_check;')" = ok
+    echo "$part/$db restored and checked"
+done

@@ -1,0 +1,11 @@
+[Unit]
+Description=Leased local inference for Hermes mission %i
+PartOf=hermes-mission@%i.service
+
+[Service]
+ExecStart=/usr/bin/python3 -u %h/.local/lib/hermes-agents/inference.py %h/.local/share/hermes-agents/%i
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6

@@ -1,0 +1,11 @@
+{
+  "host": "proximal",
+  "register": "https://proximal.tail0ecc2e.ts.net:8848/register",
+  "timezone": "America/Los_Angeles",
+  "models": {
+    "qwen4-35b-a3b": {
+      "node": "proximal",
+      "endpoint": "http://localhost:8081/v1"
+    }
+  }
+}

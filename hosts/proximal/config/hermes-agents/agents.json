@@ -1,0 +1,4 @@
+{
+  "chief": {"mission":"personal-brief","route":"local-private","release":"pilot","uid":61001,"brief":"08:00"},
+  "infra": {"mission":"infra-observer","route":"local-ops","release":"pilot","uid":61002,"watch_backup":true}
+}

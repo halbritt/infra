@@ -1,0 +1,17 @@
+[Unit]
+Description=Isolated Hermes mission %i
+Wants=hermes-inference@%i.service
+After=hermes-inference@%i.service
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+[Service]
+ExecStart=%h/.local/bin/hermes-fleet _run %i
+ExecStop=/usr/bin/docker stop -t 60 hermes-mission-%i
+Restart=always
+RestartSec=10
+TimeoutStopSec=80
+UMask=0077
+
+[Install]
+WantedBy=default.target
