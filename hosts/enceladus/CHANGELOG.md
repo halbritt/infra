@@ -1,5 +1,56 @@
 # Host changelog
 
+## SolidCraft 0.62.0 → 0.64.0 — 2026-12-14
+
+Updated the machine-wide SolidCraft installation at `C:\Program Files\SolidCraft`
+to 0.64.0. Downloaded `solidcraft-windows-x64-0.64.0.msi` and `SHA256SUMS.txt`
+from [upstream v0.64.0](https://github.com/tangency-labs/solidcraft/releases/tag/v0.64.0)
+into `/home/halbritt/.hermes/cache/scratch/solidcraft-064/` on proximal. The
+published checksum and Windows `Get-FileHash -Algorithm SHA256` matched:
+
+```text
+7d1aa2b8b7031b30934b4753013ee72b7488b75de713a633e839215f55f1bf13
+```
+
+Copied the MSI to `C:\Users\halbritt\Downloads\solidcraft-windows-x64-0.64.0.msi`.
+No SolidCraft process was running; Saturn was logged in on the console session.
+Ran elevated through `ssh enceladus`:
+
+```powershell
+msiexec.exe /i "C:\Users\halbritt\Downloads\solidcraft-windows-x64-0.64.0.msi" /qn /norestart /L*v "C:\Users\halbritt\Downloads\solidcraft-064-upgrade.log"
+# Exit: 0
+```
+
+The 0.62.0 product entry was replaced by product `{81E74C96-CCC8-4F85-82D4-78DF3251A33A}`
+reporting `DisplayVersion=0.64.0`. The common Start Menu shortcut still targets
+`C:\Program Files\SolidCraft\solidcraft.exe`; Saturn's old per-user directory is
+absent. Both executables returned 0.64.0:
+
+```text
+CLI_VERSION=solidcraft-cli 0.64.0        CLI_EXIT=0
+GUI_VERSION=solidcraft 0.64.0            GUI_EXIT=0
+```
+
+Ran the 3 × 4 × 5 mm box STEP round trip in
+`C:\Users\halbritt\Downloads\solidcraft-064-verification\`:
+
+```text
+RUN_EXIT=0
+EVAL_EXIT=0
+BODY_COUNT=1
+CLOSED=True
+VOLUME=60.0
+OPEN_SKIPPED=0
+STEP_FILE_BYTES=9357
+```
+
+The first verification script wrote the JSON with PowerShell's BOM-prefixed
+`Set-Content -Encoding UTF8`; the CLI rejected the BOM (`expected value at line
+1 column 1`), so the script was rewritten with `UTF8Encoding($false)` and run
+again. Installer log remains at `C:\Users\halbritt\Downloads\solidcraft-064-upgrade.log`;
+source MSI and checksum are retained on proximal under
+`/home/halbritt/.hermes/cache/scratch/solidcraft-064/`.
+
 ## SolidCraft 0.62.0 migration completed for Saturn — 2026-12-12
 
 The owner authorized removing the old MSI in Saturn's own session. `query user`

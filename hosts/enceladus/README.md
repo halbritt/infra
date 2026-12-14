@@ -12,12 +12,11 @@ Passwordless administration from proximal: `ssh enceladus`
 (`ENCELADUS\halbritt`, elevated PowerShell). SSH did not answer on the LAN
 address during the 2026-09-26 scan, so SSH access depends on Tailscale.
 
-SolidCraft 0.62.0 is installed machine-wide at `C:\Program Files\SolidCraft`.
-On 2026-12-12, the MSI uninstall run as Saturn removed his per-user 0.53.0
-directory, product registration, and Start Menu shortcut. The common Start Menu
-shortcut points to the machine-wide `solidcraft.exe`. Both executables
-reported 0.62.0, and the 60 mm³ closed-box STEP round trip passed. See the
-changelog for commands, logs, and verification.
+SolidCraft 0.64.0 is installed machine-wide at `C:\Program Files\SolidCraft`
+(updated from 0.62.0 on 2026-12-14). The common Start Menu shortcut points to
+the machine-wide `solidcraft.exe`; Saturn's individual per-user install was
+removed on 2026-12-12. Both executables report 0.64.0 and the 60 mm³ closed-box
+STEP round trip passes. See the changelog for commands, logs, and verification.
 
 - [Machine metadata](machine.yaml)
 - [Operational notes](notes.md)
