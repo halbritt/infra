@@ -517,10 +517,9 @@ def monitor():
             delivered[key] = {'status': 'sent', 'at': time.time(), 'receipt': receipt}
             atomic_json(STATE / 'delivery.json', delivered)
             print('Delivered ' + key, flush=True)
-        if uncertain or publication_error:
+        if uncertain:
             print('Prior delivery uncertainty still requires reconciliation', file=sys.stderr)
-            return 1
-        return 0
+        return int(uncertain or publication_error is not None)
 
 
 if __name__ == '__main__':

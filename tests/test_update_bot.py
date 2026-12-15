@@ -1,5 +1,6 @@
 """Acceptance-sensitive report and independent failure classification checks."""
 import importlib.util
+import io
 import json
 from pathlib import Path
 import unittest
@@ -66,6 +67,36 @@ class MonitorTests(unittest.TestCase):
 
     def check(self, latest, completed, service, now=200000):
         return bot.monitor_messages(latest, completed, service, self.settings, now)
+
+    def test_publication_and_delivery_are_independent(self):
+        for pending in (False, True):
+            for uncertain in (False, True):
+                with self.subTest(pending=pending, uncertain=uncertain), tempfile.TemporaryDirectory() as temp:
+                    state = Path(temp)
+                    settings = dict(self.settings, stage='maintenance-v2', reminder_seconds=604800)
+                    (state / 'settings.json').write_text(json.dumps(settings))
+                    (state / 'last-completed.json').write_text(json.dumps({'finished': time.time()}))
+                    # A recent sent receipt suppresses any publication reminder.
+                    ledger = {'publication:none': {'at': time.time(), 'status': 'sent'}}
+                    if uncertain:
+                        ledger['run:prior'] = {'status': 'sending-uncertain'}
+                    delivery = state / 'delivery.json'
+                    delivery.write_text(json.dumps(ledger))
+                    failure = RuntimeError('validation failed') if pending else None
+                    service = SimpleNamespace(returncode=0, stdout='ActiveState=inactive\nResult=success')
+                    with patch.multiple(bot, CONFIG=state, STATE=state), \
+                         patch.dict(sys.modules, {'publish': publisher}), \
+                         patch.object(publisher, 'publish', side_effect=failure), \
+                         patch.object(bot, 'credential', return_value='fixture'), \
+                         patch.object(bot, 'command', return_value=service) as command, \
+                         patch.object(bot, 'atomic_json', side_effect=AssertionError), \
+                         patch.object(sys, 'stderr', new_callable=io.StringIO) as errors:
+                        self.assertEqual(bot.monitor(), int(pending or uncertain))
+                    command.assert_called_once()
+                    self.assertEqual(command.call_args.args[0][0], 'systemctl')
+                    self.assertEqual('Publication pending' in errors.getvalue(), pending)
+                    self.assertEqual('Prior delivery uncertainty' in errors.getvalue(), uncertain)
+                    self.assertEqual(json.loads(delivery.read_text()), ledger)
 
     def test_quiet_healthy_noop(self):
         self.assertEqual(self.check({'status': 'completed'}, {'finished': 199900},

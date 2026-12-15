@@ -101,6 +101,17 @@ remain in the run records. The complete message is capped at 4000 characters;
 there is no second near-duplicate “finding” message. Uneventful no-op runs remain
 quiet. Delivery uncertainty, deduplication and reminder intervals are unchanged.
 
+A nonzero monitor exit can indicate Git publication failure even when every
+notification has a sent receipt. Only a retained `sending-uncertain` entry
+warrants the prior delivery warning. Check the last scheduled attempt without
+starting another run or exposing the receipts.
+
+```sh
+systemctl list-timers update-bot-monitor.timer
+journalctl -u update-bot-monitor.service -n 12 --no-pager
+jq 'to_entries | group_by(.value.status) | map({state: .[0].value.status, count: length})' /var/lib/update-bot/delivery.json
+```
+
 For a reporting-only deployment with the runner and monitor idle, atomically
 install `update_bot.py` to `/usr/local/lib/update-bot/update_bot.py` (root:root,
 0755) and `role.md` to `/etc/update-bot/role.md` (root:root, 0644), holding the host

@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-15 — Separate update-bot publication and Slack status
+
+A failed changelog validation caused the monitor to print a warning about
+uncertain delivery despite 128 sent receipts and zero uncertain entries.
+Only warn about prior uncertainty when the ledger actually contains it.
+Either failure still yields a nonzero exit. The notification path, timers,
+validation and publisher are unchanged.
+
+Reproduced the failure with the monitor's read-only home and private temp
+directory. The historical layout test in tests/test_agent_ee_native_inputs.py
+tried to create an alias directory in ~/.cache (EROFS). The standalone infra
+validator passed. An isolated trial using a unique, uncreated destination
+under ~/.cache passed the suite with the same restrictions. Left the fixture
+unchanged in trunk because restoring publication would also release the
+backlog of 35 changed runs without publication receipts. The last published
+maintenance entry was November 8. See the [monitor checks](config/update-bot/README.md).
+
 ## 2026-12-15 — Reduce Hermes infra polling and repeated reviews
 
 After the owner flagged the one-minute cadence, moved routine host scans to
