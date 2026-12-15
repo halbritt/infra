@@ -90,6 +90,12 @@ def show(d, task, *, listing=False):
             raise ValueError("unknown task")
         print(task, row["state"], row["run"] or "no receipt")
         path = d / "results" / task
+        if d.name == "infra" and task.startswith("operate-"):
+            record = d / "records/runs" / (task + ".json")
+            if record.is_file():
+                print("Host receipt —", json.loads(record.read_text())["outcome"])
+            elif row["state"] == "completed":
+                print("Host verification pending")
         if path.is_file():
             # Output is untrusted model text. Avoid rendering terminal escapes.
             print(
@@ -189,6 +195,14 @@ def ask(
                 packet if packet is not None else specialists.evidence(d.name, host, d)
             )
             specialists.prepare(d, key, applied, context, packet is not None, now)
+        elif (
+            not fixture
+            and d.name == "infra"
+            and applied["spec"]["mission"] == "infra-operator"
+        ):
+            import operations
+
+            context = packet if packet is not None else operations.snapshot(d)
         else:
             context = {} if fixture else evidence(applied["spec"], host)
         body = {"session_id": session, "input": prompt}
@@ -270,6 +284,7 @@ def reconcile(d):
                     "unknown",
                     "invalid-result",
                 )
+                and d.name != "infra"
                 and (d / "records").exists()
             ):
                 import specialists

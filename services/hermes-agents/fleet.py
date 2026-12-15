@@ -95,6 +95,11 @@ def resolve(name, spec):
             and not spec.get("instructions"),
             "specialist identity mismatch",
         )
+    if spec["mission"] == "infra-operator":
+        check(
+            name == "infra" and not spec.get("instructions"),
+            "operator requires infra identity",
+        )
     route = read(ROOT / "routes" / (spec["route"] + ".json"))
     if not route.get("enabled", True):
         raise ValueError("route disabled, no hosted access or budget")
@@ -103,6 +108,7 @@ def resolve(name, spec):
         == {
             "personal-brief": "private",
             "infra-observer": "operations",
+            "infra-operator": "operations",
             "local-assistant": "none",
             **dict.fromkeys(SPECIALISTS, "none"),
         }[spec["mission"]],
@@ -272,7 +278,14 @@ def apply(name, desired, previous):
             ctl("enable", "--now", unit(name))
             return wait_ready(name)
         check(
-            previous["spec"]["mission"] == desired["spec"]["mission"]
+            (
+                previous["spec"]["mission"] == desired["spec"]["mission"]
+                or (
+                    name == "infra"
+                    and {previous["spec"]["mission"], desired["spec"]["mission"]}
+                    == {"infra-operator", "infra-observer"}
+                )
+            )
             and previous["spec"]["uid"] == desired["spec"]["uid"],
             "a change of identity requires a new home",
         )
@@ -351,6 +364,32 @@ def dispatch(args, name, spec):
         specialists.shop_note(d, args.id, args.text)
         print("Recorded", args.id)
         return
+    if (
+        cmd in ("check", "_tick")
+        and applied
+        and applied["spec"]["mission"] == "infra-operator"
+    ):
+        import datetime
+        from zoneinfo import ZoneInfo
+        import operations
+
+        if not live(name):
+            check(cmd == "_tick", "mission paused")
+            return
+        if tasks.busy(d):
+            tasks.reconcile(d)
+        verify_home(name, applied)
+        check(spec == applied["spec"], "apply operator revision first")
+        result = operations.check(
+            d,
+            applied,
+            datetime.datetime.now(ZoneInfo(HOST["timezone"])),
+            cmd == "check",
+        )
+        write(d / "last-tick", str(int(time.time())))
+        if cmd == "check":
+            print(result)
+        return
     if cmd == "check":
         import datetime
         from zoneinfo import ZoneInfo
@@ -404,6 +443,10 @@ def dispatch(args, name, spec):
         ctl("enable", "--now", unit(name))
         return wait_ready(name)
     if cmd in ("pause", "stop"):
+        if applied["spec"]["mission"] == "infra-operator":
+            import operations
+
+            operations.withdraw(d)
         if cmd == "pause":
             deadline = time.monotonic() + 240
             while tasks.busy(d):
@@ -458,7 +501,9 @@ def dispatch(args, name, spec):
                 "schedule:",
                 applied["spec"].get(
                     "brief",
-                    "backup watch"
+                    "60s host checks + daily review"
+                    if applied["spec"]["mission"] == "infra-operator"
+                    else "backup watch"
                     if applied["spec"].get("watch_backup")
                     else {
                         "ops": "60s monitoring",
@@ -474,7 +519,9 @@ def dispatch(args, name, spec):
     if cmd == "ask":
         check(live(name), "mission paused")
         check(
-            not (args.request_id or "").startswith(("review-", "backup-", "brief-")),
+            not (args.request_id or "").startswith(
+                ("review-", "backup-", "brief-", "operate-")
+            ),
             "reserved routine ID",
         )
         if tasks.busy(d):

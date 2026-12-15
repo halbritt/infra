@@ -1,5 +1,26 @@
 # Changelog — proximal (system)
 
+## 2026-12-15 — Promote Hermes infra to operator and repair logrotate
+
+The owner requested proactive investigation, reversible repair, verification
+and escalation. Changed only the infra mission. Preserved its UID, volume,
+task history and leased local model. Verified both pre-change snapshot
+databases and unchanged sibling gateway PIDs. See the
+[operator runbooks](config/hermes-agents/README.md#infra-operator).
+A disposable failed service recovered with HTTP 200 and rejected a stale
+repeat. The independent monitor checks the operator's saved results.
+
+The first live review held the repair over a percentage-based space warning.
+Added a space preflight. The host had 178 GiB free and about 6.2 GB of logs.
+Review `operate-0576f873fc5b478275709ba7b1e94a55` selected the repair.
+dpkg marked /etc/logrotate.d/cloud-init obsolete. Its bytes were identical
+to cloud-init-base and matched both package checksums. Preserved the obsolete
+file under /var/backups/hermes-logrotate-cloud-init.obsolete. The debug check
+passed, the ordinary logrotate service exited 0 at 07:44:50 Pacific and its
+timer remained active. Verified the retained copy independently. The next
+scheduled review saw the repair and no longer reported a logrotate failure.
+Root space and unrelated failed jobs remain visible for review.
+
 ## 2026-12-14 — Reconcile the steward's F V2 evidence
 
 The 13:11 report predated the 15:52 Rust 0.1.0 antenna run. Verified the

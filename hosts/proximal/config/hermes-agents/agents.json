@@ -7,11 +7,10 @@
     "brief": "08:00"
   },
   "infra": {
-    "mission": "infra-observer",
+    "mission": "infra-operator",
     "route": "local-ops",
     "release": "pilot",
-    "uid": 61002,
-    "watch_backup": true
+    "uid": 61002
   },
   "steward": {
     "mission": "steward",

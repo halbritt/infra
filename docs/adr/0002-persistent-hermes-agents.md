@@ -7,6 +7,10 @@ date: 2026-12-14
 
 ## Implementation status
 
+On 2026-12-15 the owner expanded `infra` to an [active operator](../../hosts/proximal/config/hermes-agents/README.md#infra-operator).
+This supersedes the initial observer limits for the documented host repairs.
+The initial rollout plan below is retained for provenance.
+
 The [local pilot](../../services/hermes-agents/README.md) is running on
 [proximal](../../hosts/proximal/config/hermes-agents/README.md). The design
 below records the original proposal. The pilot uses a host timer for filtered

@@ -1,7 +1,7 @@
 # Persistent Hermes agents
 
 The [design](../../docs/adr/0002-persistent-hermes-agents.md) has a working
-read-only pilot on [proximal](../../hosts/proximal/config/hermes-agents/README.md).
+deployment on [proximal](../../hosts/proximal/config/hermes-agents/README.md).
 Each mission uses one gateway, one private Docker volume, a distinct numeric UID
 and a host-side task ledger. The owner runs the CLI on the placement host,
 locally or over SSH. No inbound TCP port or shared gateway is required.
@@ -10,12 +10,14 @@ The four [specialists](SPECIALISTS.md) add engineering status, dependency
 research, shop packets and independent operations checks. Start with
 `hermes-fleet report` for the private daily view.
 
-## Use the pilot
+## Use the fleet
 
 ```sh
 hermes-fleet status
 hermes-fleet result chief
+hermes-fleet report
 hermes-fleet jobs infra
+hermes-fleet check infra
 hermes-fleet ask infra "How did the last backup go?" --session backups
 hermes-fleet result infra
 hermes-fleet ask infra "What should I check next?" --session backups
@@ -33,12 +35,34 @@ is untrusted and intended for review. CLI output is private to the operator.
   authenticated owner endpoint. Only label, next action and current focus
   cross into the gateway. It prepares one private brief at 08:00 Pacific,
   with same-day catch-up before noon. No calendar, mailbox or sending access.
-- **infra** reads backup unit state, free root storage and one-minute load.
-  A failed backup triggers one private assessment per distinct failure.
-  No raw logs, arbitrary shell, production changes or ticket writes.
+- **infra** operates proximal. Each minute the host checks services, backup
+  freshness, mounts, disk space, HTTP endpoints and monitoring alerts.
+  Changes and the first check each Pacific day trigger a review. The agent
+  can select a routine repair from the [host runbooks](../../hosts/proximal/config/hermes-agents/README.md#infra-operator).
+  The host verifies it and keeps a private record. Other findings appear
+  under Needs attention in the report. The separate **ops** role watches
+  the fleet itself.
 - **local-assistant** gets only operator input and its own history.
   `--fixture` bypasses live connectors for an ask. Use a fresh session to
   avoid loading earlier live inputs.
+
+## Follow an operations review
+
+`hermes-fleet check infra` checks now and can initiate a repair. The first
+call may return an `operate-…` ID. The host timer collects the decision and
+executes eligible work on the next available tick. Another check can settle it
+sooner. Use `hermes-fleet result infra ID` to inspect the decision and the
+separate host receipt. A completed model run alone does not establish recovery.
+Interactive questions, fixtures and result inspection never execute repairs.
+Use a fresh chat session after switching from the observer mission.
+
+The local record in `~/.local/share/hermes-agents/infra/records/` contains
+the latest observation, the checkpoint and per-review evidence in `runs/`.
+`history/` preserves individual actions, including the exact evidence offered,
+a timestamp and the verified outcome or escalation. `actions/` holds a restart
+guard per target. `hermes-fleet report` links the most recent action even
+after a subsequent review. The host changelog records configuration changes.
+These records travel with encrypted operator snapshots.
 
 ## Add a mission
 
@@ -77,7 +101,7 @@ change. Start a fresh session after such a change.
 
 Only local inference is implemented. The disabled `ops-hosted` record shows
 a zero budget. No hosted key, paid fallback, subscription handoff, remote
-worker, Slack bot or write tool is installed. Future subscription-backed
+worker or Slack bot is installed. Only the infra host runner performs repairs. Future subscription-backed
 models must use their subscriptions and stop on authentication or quota
 failure. Do not route a covered model through OpenRouter.
 

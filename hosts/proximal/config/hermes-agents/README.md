@@ -8,8 +8,8 @@ Leave its home, launcher, Slack binding, cron jobs and updater untouched.
 
 | Source | Installed location |
 |---|---|
-| Service fleet.py, inference.py, tasks.py, specialists.py, watch.py, missions, routes and releases | ~/.local/lib/hermes-agents/ |
-| agents.json and host.json | ~/.local/lib/hermes-agents/ |
+| Service fleet.py, inference.py, tasks.py, operations.py, specialists.py, watch.py, missions, routes and releases | ~/.local/lib/hermes-agents/ |
+| proximal_ops.py, agents.json and host.json | ~/.local/lib/hermes-agents/ |
 | install | Creates ~/.local/bin/hermes-fleet link and installs units under ~/.config/systemd/user/ |
 | hermes-mission@.service | Supervises a networkless Docker container by immutable image ID |
 | hermes-inference@.service | One host broker per mission, tied to that mission's lifecycle |
@@ -112,6 +112,61 @@ the previous instance fenced, the image and key available at the destination,
 new placement and route review, and a verified restore before scheduling.
 No second host was activated in this pilot.
 
+
+## Infra operator
+
+On 2026-12-15 the owner directed the infra mission to investigate and fix
+routine reversible faults. Keep its existing volume, UID, task history and
+local route. The transition between `infra-observer` and `infra-operator` is
+allowed only for this identity. Pause it before changing the assignment.
+Use `./install`, `hermes-fleet plan infra`, then `hermes-fleet start infra`.
+To suspend repairs run `hermes-fleet pause infra`. This withdraws any pending
+decision and leaves other missions running. The existing user scheduler runs
+the host code. The container receives neither system credentials nor a shell
+on proximal.
+
+[proximal_ops.py](proximal_ops.py) is the local policy. The host looks at
+failed persistent system and user services and timers, selected critical
+units, the last Restic result and its age, five filesystems, nine HTTP
+endpoints and firing vmalert labels. Journal input is reduced to known
+diagnostic terms from the failed invocation. No raw logs go to the model.
+
+* For the five web services and four exporters in ENDPOINTS, start a failed,
+  enabled unit only when its endpoint refuses connections. Verify active
+  state and HTTP 200. For a failed enabled watch, logrotate or backup timer,
+  start the timer and verify active state. Never force a backup. A persistent
+  timer may catch up a missed occurrence. Respect stopped or disabled units,
+  pending jobs, configuration drift and the first 90 seconds of recovery.
+* For a failed logrotate run, check both package records and exact rule
+  contents, duplicate diagnostic, available space and rollback destination.
+  Move only the untouched obsolete cloud-init rule to
+  `/var/backups/hermes-logrotate-cloud-init.obsolete`. Revalidate and restore
+  the old file if validation fails. Run the normal service once and check
+  the fresh exit timestamp, success and configuration. There is no forced
+  rotation. For manual rollback pause infra, preserve both copies and
+  move the saved file back only if the duplicate conflict has been resolved.
+* All other faults, including active but unhealthy endpoints, database
+  maintenance, storage cleanup and uncertain deliveries, stay visible in
+  `hermes-fleet report` for operator review. Never resend a delivery to test it.
+
+The model picks at most one offered key per review. The runner checks the
+same boot and failure timestamp and expires decisions after ten minutes.
+It persists intent before invoking the runbook. A prior attempt blocks the
+same failure, and new failures on that unit have a one-hour cooldown.
+An uncertain outcome blocks further attempts on the target. Check the
+actual unit, endpoint and action history before reconciling an uncertain
+record. Preserve history. When resolved, pause infra, archive the matching
+per-target guard outside `records/actions/` and resume. The host uses its
+existing noninteractive sudo for specific system commands only. No new
+sudoers rule, provider, messaging route or remote login is involved.
+
+Run focused tests from the repository root. The second command creates a
+unique temporary user service and waits for its 90-second recovery window.
+
+```sh
+mise run host:exec -- python3 -m unittest discover -s tests -p 'test_hermes*.py'
+mise run host:exec --timeout 3m -- python3 tests/hermes_operator_canary.py
+```
 
 ## Specialist bindings
 

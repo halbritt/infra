@@ -15,7 +15,13 @@ from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).resolve().parent
 STATE = Path.home() / ".local/share/hermes-agents"
-LAG = {"steward": 1200, "shop": 17 * 3600, "research": 81 * 3600, "ops": 300}
+LAG = {
+    "infra": 600,
+    "steward": 1200,
+    "shop": 17 * 3600,
+    "research": 81 * 3600,
+    "ops": 300,
+}
 
 
 def read(path):
@@ -81,7 +87,7 @@ def inspect_output(d, spec, now):
                 problems.append("unsettled execution")
     finally:
         con.close()
-    if d.name in LAG:
+    if d.name in LAG and (d.name != "infra" or spec.get("mission") == "infra-operator"):
         observation = read(d / "records/observation.json")
         gap = LAG[d.name]
         if (
@@ -209,6 +215,30 @@ def summary(state, now, status):
         for entry in status["incidents"].values()
         if not entry.get("suspended")
     ]
+    infra = state / "infra/records"
+    receipt = read(infra / "last-action.json")
+    if receipt:
+        dest = lines if receipt["outcome"].startswith("verified:") else waiting
+        dest.append(
+            "infra last action — "
+            + receipt["key"]
+            + " "
+            + receipt["outcome"]
+            + " — hermes-fleet result infra "
+            + receipt["id"]
+        )
+    observation = read(infra / "observation.json")
+    current = observation.get("issues")
+    if current is None:
+        current = read(infra / "checkpoint.json").get("evidence", {}).get("issues", {})
+    if current:
+        for source, issue in sorted(current.items()):
+            if isinstance(issue, dict):
+                details = [issue.get("result", "unknown"), *issue.get("signals", [])]
+                issue = ", ".join(details)
+            elif isinstance(issue, list):
+                issue = ", ".join(sorted(set(issue)))
+            waiting.append(f"infra — {source} — {issue}")
     return {"reports": lines, "waiting": waiting}
 
 
