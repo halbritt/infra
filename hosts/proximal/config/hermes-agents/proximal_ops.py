@@ -75,10 +75,10 @@ def system(scope, *args):
 
 
 def units(scope):
-    failed = system(
+    unsettled = system(
         scope,
         "list-units",
-        "--failed",
+        "--state=failed,activating",
         "--type=service,timer",
         "--plain",
         "--no-legend",
@@ -90,7 +90,7 @@ def units(scope):
     }
     names.update(
         line.split()[0]
-        for line in failed.splitlines()
+        for line in unsettled.splitlines()
         if line.strip()
         and re.fullmatch(
             r"[a-zA-Z0-9_@.][a-zA-Z0-9_@.-]*\.(?:service|timer)", line.split()[0]
@@ -302,6 +302,8 @@ def collect():
                 problems[key] = "missing unit"
         for key, p in inventory.items():
             state = p["ActiveState"]
+            if state == "activating":
+                facts.setdefault("starting", []).append(key)
             if key == BACKUP:
                 facts["restic"] = [state, p["Result"], p["ExecMainExitTimestamp"]]
                 age = time.monotonic() - int(p["ExecMainExitTimestampMonotonic"]) / 1e6

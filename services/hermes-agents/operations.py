@@ -11,6 +11,8 @@ from zoneinfo import ZoneInfo
 import proximal_ops as host
 import tasks
 
+SCAN_SECONDS = 5 * 60
+
 PROMPT = """Review the current host. Select one eligible routine repair now if offered.
 Your FIRST line must be exactly REPAIR followed by a space and one exact key from
 actions, or HOLD when no repair is eligible or safe. Never invent a key.
@@ -48,6 +50,17 @@ def digest(value):
 def snapshot(d):
     data = host.collect()
     records = d / "records"
+    # A timer retry removes a failed oneshot from systemd's failed list
+    # before its result is known. Retain the last failure through activation.
+    starting = data["measurements"].pop("starting", [])
+    if starting:
+        previous = (
+            read(records / "checkpoint.json").get("evidence", {}).get("issues", {})
+        )
+        for key in starting:
+            prior = previous.get(key)
+            if isinstance(prior, dict) and "result" in prior:
+                data["issues"][key] = dict(prior, retrying=True)
     last = read(records / "last-action.json")
     if last:
         data["last_action"] = dict(
@@ -169,6 +182,10 @@ def check(d, applied, now, force=False):
     pending = read(records / "pending.json")
     if pending:
         return finish(d, pending, stamp)
+    observation = read(records / "observation.json")
+    age = stamp - observation.get("checked", 0)
+    if not force and 0 <= age < SCAN_SECONDS:
+        return "scan deferred"
     try:
         data = snapshot(d)
     except Exception:
@@ -178,8 +195,12 @@ def check(d, applied, now, force=False):
     # A periodic job may keep failing identically every few minutes. Keep its
     # latest timestamp in the observation, without recurring inference costs.
     changes = {
-        key: {k: v for k, v in issue.items() if k != "at"}
-        if isinstance(issue, dict) and key != host.BACKUP
+        key: {
+            k: v
+            for k, v in issue.items()
+            if k != "retrying" and (k != "at" or key == host.BACKUP)
+        }
+        if isinstance(issue, dict)
         else issue
         for key, issue in data["issues"].items()
     }

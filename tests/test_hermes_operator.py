@@ -33,7 +33,9 @@ class Operator(unittest.TestCase):
         self.addCleanup(stack.close)
         self.d = Path(stack.enter_context(TemporaryDirectory())) / "infra"
         self.d.mkdir()
-        self.now = datetime.datetime.now(ZoneInfo("America/Los_Angeles"))
+        self.now = datetime.datetime(
+            2026, 12, 15, 11, tzinfo=ZoneInfo("America/Los_Angeles")
+        )
         self.agent = dict(
             id="infra",
             host="proximal",
@@ -63,8 +65,8 @@ class Operator(unittest.TestCase):
             patch.object(host, "repair", return_value="verified: active")
         )
 
-    def check(self):
-        return ops.check(self.d, self.agent, self.now)
+    def check(self, force=False):
+        return ops.check(self.d, self.agent, self.now, force=force)
 
     def finish(self, selection):
         self.api.return_value = dict(status="completed", output=selection)
@@ -88,7 +90,7 @@ class Operator(unittest.TestCase):
     def test_no_action_for_unoffered_names_or_shell_text(self):
         self.check()
         self.assertIn("Escalate", self.finish("REPAIR " + self.key + "; id"))
-        self.assertTrue(self.check().startswith("unchanged"))
+        self.assertTrue(self.check(force=True).startswith("unchanged"))
         self.repair.assert_not_called()
 
     def test_changed_failure_withheld(self):
@@ -126,7 +128,8 @@ class Operator(unittest.TestCase):
         self.api.return_value = dict(status="failed")
         tasks.reconcile(self.d)
         self.check()
-        self.assertIn("deferred", self.check())
+        self.now += datetime.timedelta(minutes=5)
+        self.assertIn("review deferred", self.check())
         self.repair.assert_not_called()
 
     def test_daily_review_and_repeat_failure_coalescing(self):
@@ -137,11 +140,55 @@ class Operator(unittest.TestCase):
         self.check()
         self.finish("HOLD")
         issue["at"] = "today"
+        self.now += datetime.timedelta(minutes=5)
         self.assertIn("unchanged", self.check())
         self.api.return_value = {"run_id": "next"}
         self.now += datetime.timedelta(days=1)
         self.assertTrue(self.check().startswith("operate-"))
         self.repair.assert_not_called()
+
+    def test_scan_interval_does_not_delay_pending_work_or_manual_check(self):
+        self.collect.side_effect = lambda: dict(issues={}, actions={}, measurements={})
+        task = self.check()
+        self.assertIn(task, self.finish("HOLD"))
+        self.now += datetime.timedelta(seconds=299)
+        self.assertEqual(self.check(), "scan deferred")
+        self.collect.assert_called_once()
+        self.now += datetime.timedelta(seconds=1)
+        self.assertIn("unchanged", self.check())
+        self.assertIn("unchanged", self.check(force=True))
+        self.assertEqual(self.collect.call_count, 3)
+        self.assertEqual(self.api.call_count, 2)
+
+    def test_retry_does_not_look_like_recovery(self):
+        key = "system:update-bot-monitor.service"
+        failed = {
+            key: dict(
+                at="yesterday", result="exit-code", signals=["delivery uncertainty"]
+            )
+        }
+        data = dict(issues=failed, actions={}, measurements={})
+        self.collect.side_effect = lambda: dict(
+            issues=data["issues"].copy(),
+            actions={},
+            measurements=data["measurements"].copy(),
+        )
+        self.check()
+        self.finish("HOLD")
+        data.update(issues={}, measurements={"starting": [key]})
+        self.now += datetime.timedelta(minutes=5)
+        self.assertIn("unchanged", self.check())
+        self.assertTrue(
+            ops.read(self.d / "records/observation.json")["issues"][key]["retrying"]
+        )
+        data.update(issues=failed, measurements={})
+        self.now += datetime.timedelta(minutes=5)
+        self.assertIn("unchanged", self.check())
+        self.assertEqual(self.api.call_count, 2)
+        data.update(issues={})
+        self.api.return_value = {"run_id": "recovered"}
+        self.now += datetime.timedelta(minutes=5)
+        self.assertTrue(self.check().startswith("operate-"))
 
     def test_wrong_mission_rejected(self):
         self.agent["id"] = "chief"

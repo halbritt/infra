@@ -1,5 +1,14 @@
 # Changelog — proximal (system)
 
+## 2026-12-15 — Reduce Hermes infra polling and repeated reviews
+
+After the owner flagged the one-minute cadence, moved routine host scans to
+five minutes. Pending decisions and other missions retain the shared timer.
+At 09:42, 09:57 and 11:05 Pacific, scans during update-bot monitor and AI
+Newsroom retries saw a failed job disappear and then return. This generated
+six model reviews without a repair. Track activating units and carry the last
+failure through retries. A completed recovery still triggers a review.
+
 ## 2026-12-15 — Promote Hermes infra to operator and repair logrotate
 
 The owner requested proactive investigation, reversible repair, verification

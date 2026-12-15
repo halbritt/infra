@@ -125,6 +125,11 @@ decision and leaves other missions running. The existing user scheduler runs
 the host code. The container receives neither system credentials nor a shell
 on proximal.
 
+The shared scheduler polls pending work each minute. Routine host scans run
+every five minutes. Explicit checks, chat and repair verification can request
+fresh evidence sooner. An activating job retains its last failure until
+a subsequent scan can check the outcome.
+
 [proximal_ops.py](proximal_ops.py) is the local policy. The host looks at
 failed persistent system and user services and timers, selected critical
 units, the last Restic result and its age, five filesystems, nine HTTP

@@ -235,6 +235,8 @@ def summary(state, now, status):
         for source, issue in sorted(current.items()):
             if isinstance(issue, dict):
                 details = [issue.get("result", "unknown"), *issue.get("signals", [])]
+                if issue.get("retrying"):
+                    details.append("retry in progress")
                 issue = ", ".join(details)
             elif isinstance(issue, list):
                 issue = ", ".join(sorted(set(issue)))

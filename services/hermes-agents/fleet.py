@@ -501,7 +501,7 @@ def dispatch(args, name, spec):
                 "schedule:",
                 applied["spec"].get(
                     "brief",
-                    "60s host checks + daily review"
+                    "5m host checks + daily review"
                     if applied["spec"]["mission"] == "infra-operator"
                     else "backup watch"
                     if applied["spec"].get("watch_backup")
