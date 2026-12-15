@@ -237,10 +237,34 @@ def shop_note(directory, key, text):
     save(path, record)
 
 
+def attach_board_run(packet, run):
+    # A reviewed observation is independent of the mutable build cache.
+    if not run or (run["revision"], run["package"]) != (
+        packet["revision"],
+        packet["package"],
+    ):
+        return
+    packet["board_run"] = run
+    packet["coverage"] = (
+        "Only the selected records were reviewed. Other evidence may exist."
+    )
+    artifact = packet["artifact"]
+    if "sha256" in artifact:
+        artifact["state"] = (
+            "matches the retained update file"
+            if artifact["sha256"] == run["update_sha256"]
+            else "different from the tested update file, unverified"
+        )
+    packet["status"] = (
+        "Boot and USB sweeps observed. Physical touch and RF accuracy remain open."
+    )
+
+
 def evidence(role, host, directory):
     if role == "steward":
         packet = project(host)
         packet["artifact"] = candidate(host, packet["package"])
+        attach_board_run(packet, host["specialists"].get("board_run"))
         packet["limits"] = (
             "Never transfer the earlier file size or sweep result to the current image. No hardware writes. Request records before suggesting new tests."
         )
@@ -326,13 +350,25 @@ def settle(d, row, state, runtime):
     )
     if state == "completed":
         file = d / "results" / row["id"]
-        if d.name == "shop" and packet["trigger_ref"] == "routine":
+        prefix = ""
+        run = packet["evidence"].get("board_run")
+        if run and packet["trigger_ref"] == "routine":
+            artifact = packet["evidence"]["artifact"]
+            prefix = (
+                f"F V2 Rev.D Rust {run['package']} at {run['revision']}\n"
+                f"Retained run {run['source']}\n{run['observed']}\n"
+                f"Update SHA-256 {run['update_sha256']}\n"
+                f"Local cache — {artifact['state']}\n"
+                f"{packet['evidence']['status']}\n\nDraft follow-up\n"
+            )
+        elif d.name == "shop" and packet["trigger_ref"] == "routine":
             conditions = packet["evidence"]["proposed_conditions"]
             prefix = (
                 "Proposed layout (fit unverified)\n"
                 + "\n".join(conditions.values())
                 + "\n\nDraft checks\n"
             )
+        if prefix:
             text = file.read_text()
             if not text.startswith(prefix):
                 tmp = file.with_suffix(".new")
@@ -344,7 +380,11 @@ def settle(d, row, state, runtime):
             work_outcome="draft_retained",
             message_handling="local_result_saved",
             next_owner=packet["evidence"].get("owner", d.name),
-            next_action=ACTIONS[d.name],
+            next_action=(
+                "Request existing physical touch/menu response and RF accuracy records against known standards. Keep acceptance open."
+                if run
+                else ACTIONS[d.name]
+            ),
         )
     save(path, packet)
     if packet["trigger_ref"] != "routine":
@@ -384,6 +424,13 @@ def check(d, applied, host, now, force=False):
         return
     try:
         data = evidence(role, host, d)
+        if data.get("board_run"):
+            # Keep the historical README for direct questions. A routine request
+            # must cover only the tested build, never the README's older release.
+            data.pop("board_notes", None)
+            data["limits"] = (
+                "Only this exact revision qualifies. Request existing records only."
+            )
         rev = revision(role, data)
     except Exception as error:
         receipt = {
@@ -433,7 +480,15 @@ def check(d, applied, host, now, force=False):
             observe(directory, dict(receipt, state="needs_review", task=failed["id"]))
             return
     prompt = PROMPTS[role]
-    if last:
+    if data.get("board_run"):
+        prompt = (
+            "The host already lists the retained board run and cache comparison. "
+            "Write exactly one question of at most 45 words asking the existing maintainer "
+            "for any existing physical touch/menu response and RF accuracy records against "
+            "known standards for this revision. No other text. Do not infer that missing "
+            "records never existed. No new tests or hardware actions."
+        )
+    elif last and not last.get("evidence", {}).get("board_run"):
         prompt += (
             "\nPrior checkpoint: "
             + last["id"]

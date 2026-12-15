@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-14 — Reconcile the steward's F V2 evidence
+
+The 13:11 report predated the 15:52 Rust 0.1.0 antenna run. Verified the
+local manifest and four files against Archon's retained copy under
+`dipstick.ClxScWFY/rust-9ac4aba9/antenna155-1797292332370940647`.
+The adjacent commit, binary and `attempt.Evql2i21/readback.sha256`
+identify the update file. USB metadata identifies the booted version.
+Each of three passes had 101 finite samples on the 150–160 MHz grid.
+Added the reviewed summary and digests to the host configuration.
+No hardware interaction or additional access was required.
+
+An intermediate draft requested records for the old README build too.
+Limited routine follow-up to the matched revision. Verified retained
+report `review-80405cc2116bcf44309a3b8e8f44cb06` and its checksum.
+Touch response and accuracy against standards remain open. A repeat
+check was quiet.
+
 ## 2026-12-14 — Enroll four Hermes specialists
 
 Implemented the local phase of the owner's Dropbox specialist setup v0.1

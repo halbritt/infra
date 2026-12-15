@@ -245,6 +245,47 @@ class SpecialistChecks(unittest.TestCase):
         self.api.return_value = {"status": status, "output": "Everything is accepted"}
         tasks.reconcile(self.d)
 
+    def test_retained_board_run_applies_only_to_tested_release(self):
+        run = dict(
+            revision="abc",
+            package="1.0",
+            update_sha256="tested",
+            source="retained",
+            observed="USB identification and three sweeps",
+        )
+        for field in ("revision", "package"):
+            packet = dict(revision="abc", package="1.0")
+            packet[field] = "new"
+            specialists.attach_board_run(packet, run)
+            self.assertNotIn("board_run", packet)
+
+        self.review()
+        self.finish()
+        self.api.return_value = {"run_id": "run2"}
+        packet = self.source.return_value
+        packet.update(revision="abc", package="1.0", artifact={"sha256": "tested"})
+        specialists.attach_board_run(packet, run)
+        packet["board_notes"] = "Legacy board release"
+        key = self.review()
+        prompt = self.api.call_args.kwargs["body"]["input"]
+        self.assertNotIn("Prior next action", prompt)
+        self.assertNotIn("Legacy board release", prompt)
+        self.finish()
+        record = specialists.read(self.d / "records/checkpoint.json")
+        self.assertEqual(record["id"], key)
+        self.assertIn("touch", record["next_action"])
+        self.assertNotIn("USB", record["next_action"])
+        result = (self.d / record["checkpoint_ref"]).read_text()
+        self.assertIn(run["observed"], result)
+        self.assertIn("matches the retained update file", result)
+        self.assertIn("RF accuracy remain open", result)
+        self.assertIsNone(self.review())
+
+        packet["artifact"] = {"sha256": "other"}
+        specialists.attach_board_run(packet, run)
+        self.assertIn("unverified", packet["artifact"]["state"])
+        self.assertEqual(packet["board_run"], run)
+
     def test_checkpoint_after_retention_only(self):
         key = self.review()
         path = self.d / "records/checkpoint.json"

@@ -52,6 +52,17 @@ The steward follows the repository as its source of evidence. It neither takes
 over the campaign nor assigns an existing worker. No project acceptance, code
 review, firmware write or hardware access follows from producing a report.
 The named cache file alone cannot establish a commit-to-binary relationship.
+
+The optional `specialists.board_run` in the host configuration is a reviewed
+snapshot. Before replacing it, check the archived commit, binary and update
+file readback, USB version, sweep metadata and all CSV points. Run
+`sha256sum -c SHA256SUMS` and `sha256sum SHA256SUMS` in the retained run
+under `~/nanovna/runs/` and compare with the archived copy. Record only the
+summary, identity and digests. The steward gets no archive access. A matching
+board commit and package select the snapshot. A changed cache file remains
+unverified. Use `hermes-fleet check steward` and `hermes-fleet result steward ID`
+to verify the saved report. The next unchanged check should record `quiet`.
+
 Research makes two fixed HTTPS metadata requests. It cannot browse arbitrary
 URLs or submit private evidence to a provider. An available release says
 nothing about board compatibility.

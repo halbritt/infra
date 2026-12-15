@@ -11,6 +11,14 @@
   "specialists": {
     "repo": "~/git/NanoVNA-DipStick-Rust",
     "layout": "~/Dropbox/Agents/Tool Cabinet/Cabinet layout.pdf",
-    "build": "~/.cache/build/nanovna-dipstick/fv2-embassy"
+    "build": "~/.cache/build/nanovna-dipstick/fv2-embassy",
+    "board_run": {
+      "revision": "9ac4aba967e8fb7095bf1f0f547031d47caef0e0",
+      "package": "0.1.0",
+      "update_sha256": "cb133119644a1d896a4453a9b9240c3dfb857da421cc1e6b8dc7d1c9aaf0b993",
+      "source": "20261214T2352Z-fv2-155MHz",
+      "manifest_sha256": "0d5496277c7c3b62a2184c58941b4d3779c9e051190c293d6d1313d91df835d3",
+      "observed": "Archon's commit, binary and update.bin readback agree. The readback covers the update file only. USB reported FV2-RevD-Rust-0.1.0 Embassy S21-raw after boot. Three antenna sweeps each returned 101 finite points from 150 to 160 MHz with slot 1 interpolation applied to S11 and raw S21."
+    }
   }
 }
