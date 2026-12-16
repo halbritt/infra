@@ -48,6 +48,34 @@ See `compare.html` in the Windows capture directory for the local interactive
 snapshot. The red band marks focus loss. No background-input or focus
 override was installed.
 
+**Restart and outcome.** The owner reported 540° physical rotation and
+that driving now seemed fine. Pit House's working recovery file changed
+both angle fields from 270 to 220 at 19:35:05 and indicated pending
+recovery. Those fields do not establish live lock-to-lock travel. The game
+kept its 900° setting throughout. No Pit House writes were made by the agent.
+
+Steam uploaded the 361-byte controller file at 19:39:45 after process
+10000 exited cleanly. A normal Steam launch at 19:40:32 started process
+42440 after synchronization. The controller file still matched the
+19:24:30 profile after this process exited cleanly at 19:47:29.
+The post-restart multiplayer race produced 19,431 player packets from
+19:41:52.836 to 19:47:03.715. All 19,330 packets through 19:47:02.102
+had FFB enabled. Both pedals spanned their full ranges. All 16 sustained
+throttle cuts with the pedal down coincided with gear changes.
+At 19:47:02.095 a non-steering keyboard event preceded 97 packets of
+disabled FFB and neutral steering while essentially stationary. FFB
+resumed just before the car lost player-control and drivable flags.
+This is consistent with entering a menu. No key identity was recorded.
+No sustained steering mismatch while driving was reproduced. The binding
+change is a plausible explanation for recovery, without a controlled
+comparison to the old profile.
+
+After the race the original telemetry config was restored byte for byte.
+Both observers exited 0. Verified no capture tasks, diagnostic processes
+or port 23123 listeners remained. The final local `drives.html` includes
+the post-restart race and opens on it. Original and working binding backups
+are retained separately.
+
 ## 2026-12-09 — GPU-unlock EFI halted during a Windows Update restart
 
 The LAN gateway last saw peecee at 01:45:01 PST on 5 GHz Wi-Fi

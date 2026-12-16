@@ -6,6 +6,12 @@ in Wreckfest 2. It does not acquire the wheel, generate input or send effects.
 
 ## Capture from 2026-12-15
 
+**Closed at 19:48 PST.** The tasks below were temporary and have been
+removed. Telemetry is back to its original disabled state. Open
+`C:\Users\halbr\wf2-diag-20261215\drives.html` for the offline trace.
+Segment 10 shows focus loss. The last segment follows a full Steam relaunch.
+See the [host changelog](../../CHANGELOG.md) for results and limitations.
+
 Steam app 1203190 build 27407152 (game revision 384756) ships revision 7 of
 `telemetry\TelemetryDataFormatPino.h`. The matching MSVC 14.44.35207 build of
 `race.cpp` is in `C:\Users\halbr\wf2-diag-20261215`. Keep saves, logs and
@@ -71,13 +77,26 @@ comparing axes. Compare steering direction and response over time, accounting
 for lock, deadzone, assist settings and delay. ffEnabled and force describe
 the game's output. Physical torque still needs driver confirmation.
 
-## Cleanup
+## Binding recovery
+
+With the game closed, first preserve the current `controllers.riub` outside
+the Steam Cloud tree. Copy just one of these backups into the active
+`Documents\My Games\Wreckfest 2\<profile>\savegame\controllers.riub`
+if restoration is needed. Verify the hash before launch and after Cloud sync.
+Do not restore unrelated progress or calibration files.
+
+| Backup relative to the capture directory | SHA-256 |
+| --- | --- |
+| `launch3.riub` (working, verified across restart) | `dfa0030078ba3dac521812f25523e16e6f11f369d637e2511a3e0c3c5efd74c4` |
+| `original\controllers.riub` (pre-capture) | `aa6fe18b5ce8e311f385a2e264c9a842a6821055a8d69fa6c62e5820337bf6f3` |
+
+## Capture cleanup procedure
 
 From the capture directory run `.\restore.ps1` to restore the original
 telemetry config. It checks backup and target hashes and refuses unrelated
-edits. A one-time interactive task `WF2-R5-20261215-Restore` is scheduled for
-21:20:54 PST on Dec 15 with StartWhenAvailable. Check its result and the file
-hash if the PC went offline. Finish a capture early from native PowerShell with
+edits. A one-time interactive task `WF2-R5-20261215-Restore` was scheduled for
+21:20:54 PST on Dec 15 with StartWhenAvailable and retired after the manual
+restore. Finish a capture early from native PowerShell with
 
 ```powershell
 Set-Location "$HOME\wf2-diag-20261215"
