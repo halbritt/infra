@@ -31,6 +31,14 @@ reports by vendor and product ID. It also stopped at the return to the menu.
 It uses the same compiler setup with user32.lib and writes a fresh mouse.csv,
 so use a new working directory for a repeat.
 
+The limited interactive task with suffix `-Focus` runs `focus.ps1` for up
+to 80 minutes or until `stop-race` appears. It writes a process ID and name
+on return to the game, or on the first observed transition away from it.
+It omits window titles. The first observation is the foreground process at
+observer startup if the game is running. It cannot identify earlier windows.
+The first capture started mid-transition at 19:35:07. The original focus
+flags in windows.csv and events.log cover the full interval.
+
 The original `controllers.riub`, `settings.sets`, local graphics `settings.conf`
 and telemetry `config.json` are in `original\`, verified by SHA-256. Only
 `Documents\My Games\Wreckfest 2\<profile>\savegame\telemetry\config.json`
@@ -79,8 +87,8 @@ Start-Sleep -Seconds 2
 Get-FileHash .\original\config.json, "$HOME\Documents\My Games\Wreckfest 2\*\savegame\telemetry\config.json"
 ```
 
-After confirming exit and restore, unregister the four named tasks
-(`WF2-R5-20261215` and suffixes `-Race`, `-Mouse`, `-Restore`). Keep
+After confirming exit and restore, unregister any remaining tasks
+(`WF2-R5-20261215` and suffixes `-Race`, `-Mouse`, `-Focus`, `-Restore`). Keep
 `original\` and capture files until acceptance. Restart the game if it had
 already loaded the telemetry setting. No Steam, Pit House, driver or global
 Windows setting needs restoring.

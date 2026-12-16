@@ -31,6 +31,23 @@ starting 133 ms before the gear changed with the pedal still pressed.
 Earlier sessions had no game telemetry to compare. These observations do
 not establish what caused the original loss.
 
+At 19:34:36.358 the game lost foreground focus while essentially stationary.
+At 19:34:36.370 game steering fell from +0.533 to zero with the R5 input
+still at +0.444 (game rotation 900°, vehicle travel 750°). All 2,012
+unfocused player packets had zero steering while raw wheel reports kept
+arriving. At 19:35:08.559 the game regained focus and resumed steering.
+Pit House was foreground at 19:35:07 and its preset recovery file had
+changed at 19:35:05. The initial focus recipient and user intent are unknown.
+The game kept reporting FFB enabled even while unfocused. The flag alone
+cannot prove that the physical wheel delivered force.
+
+In the trace through 19:36:34, 30,682 focused driving packets had a median
+absolute steering error of 0.00162 on the normalized scale. The seven focused
+samples with error over 0.10 were all within 76 ms of regaining focus.
+See `compare.html` in the Windows capture directory for the local interactive
+snapshot. The red band marks focus loss. No background-input or focus
+override was installed.
+
 ## 2026-12-09 — GPU-unlock EFI halted during a Windows Update restart
 
 The LAN gateway last saw peecee at 01:45:01 PST on 5 GHz Wi-Fi
