@@ -1,5 +1,18 @@
 # Changelog — proximal (system)
 
+## 2026-12-15 — Broaden llmfit results for the local account
+
+The saved Perfect filter hid models rated Good or Marginal on the RTX 3090.
+At the owner's request, used `f` in llmfit 1.1.24 to select Runnable and
+`q` to save it in `~/.config/llmfit/filters.json`. Kept newest first.
+The filter includes Good and Marginal and excludes Too Tight.
+
+The embedded catalog ended on December 1. Ran
+`llmfit update --trending 500 --downloads 100` to supplement it with
+Hugging Face metadata in `~/.local/share/llmfit/hf_models_cache.json`.
+Use `llmfit update --status` to check the cache and `llmfit list --json`
+to inspect the combined catalog. The refresh is manual.
+
 ## 2026-12-15 — Separate update-bot publication and Slack status
 
 A failed changelog validation caused the monitor to print a warning about
