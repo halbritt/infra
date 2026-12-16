@@ -1,5 +1,36 @@
 # Changelog — peecee
 
+## 2026-12-15 — Trace Wreckfest 2 steering loss
+
+The owner reported that controller switching during races disrupted steering
+on a MOZA R5. Steam build 27407152 ran twice between 18:35 and 19:05 PST.
+The R5 arrived at 18:32:40 and remained present. The old COM6 instance had
+gone away at 14:00. Windows USB selective suspend was enabled, but neither
+the PnP timeline nor the MOZA service error log showed a matching disconnect.
+The paired Bluetooth Xbox controller appeared in PnP. All four XInput slots
+returned 1167 (disconnected) and DirectInput enumerated only the R5, with
+force feedback and the same product GUID as the game save. No Steam Input
+override for 1203190 or competing layout was found in the local Steam files.
+
+Backed up settings and enabled game telemetry on loopback only. The
+[capture instructions and rollback](config/wreckfest2/README.md) cover the
+diagnostics. The controller save changed at 19:24:30 during the next
+interactive game session. The observer made no binding writes. Decoding the
+LZ4 payload and comparing the seven action records against the shipped
+`data/property/romu_input/config.json` showed the same steering axis 0,
+throttle 2, brake 5, gear buttons 13 and 12, and handbrake 18. The steering
+halves changed from calibrated endpoints (0 to 1 and 1 to 0) to uncalibrated
+halves with inversion on the negative half. No other decoded bytes changed.
+
+From 19:25:27 to 19:29:03 the first three starts yielded 12,663 player
+driving packets after the countdown. FFB stayed enabled in all of them,
+including periods with mouse activity. The car lost drivable and player
+control flags at 19:29:02.900 as FFB turned off. There was no corresponding
+HID removal. The first two upshifts in the next event both had throttle cuts
+starting 133 ms before the gear changed with the pedal still pressed.
+Earlier sessions had no game telemetry to compare. These observations do
+not establish what caused the original loss.
+
 ## 2026-12-09 — GPU-unlock EFI halted during a Windows Update restart
 
 The LAN gateway last saw peecee at 01:45:01 PST on 5 GHz Wi-Fi
