@@ -13,6 +13,7 @@ Deployed 2026-11-09. Values only, no credentials.
 | database | `missive` in the `19/main` cluster, owner `halbritt` (peer auth); extensions `vector`, `pg_trgm` |
 | attachments | `~/.local/share/missive/attachments/` (content-addressed, 0700 dirs / 0600 files), in the home restic backup |
 | embeddings | `Qwen3-Embedding-0.6B`, 1024-d, on [peecee](../../../peecee/config/wsl/embedding/README.md) (`http://192.168.1.118:18086/v1`, plain HTTP on the LAN); keyword-only search with a warning when it is down |
+| reranking | `Qwen3-Reranker-0.6B` on [peecee](../../../peecee/config/wsl/reranker/README.md) (`http://192.168.1.118:18087/v1`, plain HTTP on the LAN), called directly by each default search; first-pass order with a warning when it fails or takes over 5 s |
 | LLM | `qwen4-35b-a3b` (GSQ-RCO IQ3_S) via `gpu-fleet-run` exact-model lease (proximal slot 0, `localhost:8081`) |
 | transcription | faster-whisper `small.en` int8 on CPU (model cached in `~/.cache/huggingface`) |
 | agent endpoint | MCP `127.0.0.1:8770/mcp`; tailnet `https://proximal.tail0ecc2e.ts.net:8770/mcp` (`tailscale serve --https=8770`) |

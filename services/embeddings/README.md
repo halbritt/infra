@@ -41,7 +41,8 @@ the survey. It had exited at recheck. Exclude it from service discovery.
 runs on peecee WSL, GPU Fleet slot 3. Send the query and candidate texts
 to `POST http://192.168.1.118:18087/v1/rerank`. It returns ranked document
 indices and scores. Existing embedding clients require an explicit second
-request to use this feature.
+request to use this feature. [Missive](../../hosts/proximal/config/missive/README.md)
+uses it for default searches since 2026-12-17, without a lease.
 
 ## Refresh from proximal
 
