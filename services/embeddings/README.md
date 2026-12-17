@@ -1,7 +1,7 @@
 # Local embedding inventory
 
 Checked 2026-12-17 from proximal. The scope covers the registered GPU hosts,
-their Ollama model stores, the peecee WSL service and the proximal processes
+their Ollama model stores, the peecee WSL services and the proximal processes
 listed below.
 
 | Model | Dimensions | Where it runs | Consumer or purpose |
@@ -23,6 +23,14 @@ Ollama on Windows peecee and enceladus reported only chat/vision models.
 A CPU Qwen prototype briefly listened on proximal loopback port 18125 during
 the survey. It had exited at recheck. Exclude it from service discovery.
 
+## Optional reranking
+
+[Qwen3-Reranker-0.6B Q8_0](../../hosts/peecee/config/wsl/reranker/README.md)
+runs on peecee WSL, GPU Fleet slot 3. Send the query and candidate texts
+to `POST http://192.168.1.118:18087/v1/rerank`. It returns ranked document
+indices and scores. Existing embedding clients require an explicit second
+request to use this feature.
+
 ## Refresh from proximal
 
 Inspect installed models and resident runners separately. For Cairn, inspect
@@ -34,7 +42,7 @@ for host in 127.0.0.1 peecee enceladus; do
     curl -fsS --max-time 5 "http://$host:11434/api/tags" | jq -r '.models[].name'
     curl -fsS --max-time 5 "http://$host:11434/api/ps" | jq '.models[] | {name,size_vram,expires_at}'
 done
-curl -fsS --max-time 5 http://192.168.1.118:18086/v1/models | jq '.data[] | {id,meta}'
+curl -fsS --max-time 5 http://192.168.1.118:1808{6,7}/v1/models | jq '.data[] | {id,meta}'
 model_dir=$(jq -r .model_dir ~/.local/share/cairn/semantic-rust/active-embed.json)
 jq '{_name_or_path,hidden_size}' "$model_dir/config.json"
 ```

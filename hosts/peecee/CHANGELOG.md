@@ -1,4 +1,13 @@
 # Changelog — peecee
+
+## 2026-12-17 — Add LAN reranking alongside embeddings (GPUFLE-18)
+
+The owner requested [Qwen3-Reranker-0.6B](config/wsl/reranker/README.md)
+on the same GPU. Enabled an independent WSL systemd service and scoped both
+firewalls to LAN TCP 18087. Verified 29/29 layers on CUDA0, service restart,
+direct access from proximal and exact-model routing on peecee slot 3.
+The existing embedder stayed up on slot 2. No client or index changes.
+
 ## 2026-12-17 — Serve Qwen3 embeddings over the LAN (GPUFLE-17)
 
 Installed [llama.cpp under WSL](config/wsl/embedding/README.md) for the

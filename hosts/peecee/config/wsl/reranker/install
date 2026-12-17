@@ -1,0 +1,33 @@
+#!/bin/bash
+# Run as the WSL user. Use the already verified b13418 build on this host.
+set -euo pipefail
+test "$(hostname -s)" = peecee-wsl
+src=$(cd -- "$(dirname -- "$0")" && pwd)
+cache=${1:-"$HOME/.cache/qwen3-reranker"}
+runtime=/opt/qwen3-embedding/b13418
+dest=/opt/qwen3-reranker/b13418
+model=qwen3-reranker-0.6b-q8_0.gguf
+mkdir -p "$cache"
+cd "$cache"
+if [[ ! -d $dest ]]; then
+    "$runtime/llama-server" --version 2>&1 | grep -F 'build 13418, commit b06819177'
+    if [[ ! -f $model ]]; then
+        curl -fLSs --retry 2 -o "$model.tmp" \
+            "https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/resolve/a02f48bb4f057028298c21fa033da2b30d7742d5/$model"
+        mv "$model.tmp" "$model"
+    fi
+    sha256sum -c "$src/SHA256SUMS"
+    sudo install -d -m0755 /opt/qwen3-reranker
+    stage=$(sudo mktemp -d /opt/qwen3-reranker/stage.XXXXXXXX)
+    trap 'sudo rm -rf -- "$stage"' EXIT
+    sudo cp -a --reflink=auto "$runtime"/lib*.so* "$runtime"/{llama-server,check-gpu} "$stage/"
+    sudo install -m0644 "$model" "$stage/"
+    sudo chmod 0755 "$stage"
+    sudo mv -T "$stage" "$dest"
+    trap - EXIT
+fi
+(cd "$dest" && sha256sum -c "$src/SHA256SUMS")
+sudo install -m0644 "$src/qwen3-reranker.service" /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable qwen3-reranker.service
+sudo systemctl restart qwen3-reranker.service
