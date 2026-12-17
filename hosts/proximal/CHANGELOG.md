@@ -1,5 +1,26 @@
 # Changelog — proximal (system)
 
+## 2026-12-17 — Restore Gemini and Muse on usage.harm.org
+
+The public and loopback dashboards both showed Gemini unavailable and
+Muse stale. Antigravity 1.5.32 returned four windows via `agy usage --json`
+while the old interactive probe failed. Muse Code 1.4.28 returned a null
+allowance with `server_sent_no_usage`. Treating that reply as a failure
+kept an expired window on screen and delayed checks for up to an hour.
+
+Deployed `agent-usage` commit `36911fd` from `~/git/agent-usage`. Both
+collectors use their CLI's `usage --json` command without a model turn.
+An explicit empty Muse reply clears both windows and explains the gap
+until the provider reports an allowance. Both collectors poll every five
+minutes after success. Stopped the user service `agent-usage.service`,
+cleared only the two matching failure deadlines under the collector lock
+and started it again.
+
+Verified `/api/usage` and `/api/machine/quotas/v1` on loopback port 8796
+and at [usage.harm.org](https://usage.harm.org/). Chromium showed six
+live accounts, four Gemini readings and the empty Muse state. The dashboard
+suite passed 61 tests, including recovery when Muse supplies figures again.
+
 ## 2026-12-15 — Broaden llmfit results for the local account
 
 The saved Perfect filter hid models rated Good or Marginal on the RTX 3090.
