@@ -1,0 +1,8 @@
+#!/bin/sh
+# Leave room for Windows workloads. Never substitute CPU inference.
+set -eu
+free=$(/usr/lib/wsl/lib/nvidia-smi -i 0 --query-gpu=memory.free --format=csv,noheader,nounits)
+if [ "$free" -lt 4096 ]; then
+    echo "Waiting for 4096 MiB of free VRAM (currently $free MiB)" >&2
+    exit 75
+fi

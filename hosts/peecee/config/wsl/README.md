@@ -16,6 +16,11 @@ Key-only auth (proximal's `id_ed25519`), password auth off, root login off.
 `halbr`, PowerShell) — the two do not share a filesystem view except via
 `/mnt/c` from the WSL side.
 
+## Embeddings
+
+[Qwen3-Embedding-0.6B](embedding/README.md) runs as a CUDA system service
+at `http://192.168.1.118:18086/v1` on the LAN.
+
 ## What is in here
 
 | File | Lands at | Purpose |

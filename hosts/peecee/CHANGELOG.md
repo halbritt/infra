@@ -1,4 +1,11 @@
 # Changelog — peecee
+## 2026-12-17 — Serve Qwen3 embeddings over the LAN (GPUFLE-17)
+
+Installed [llama.cpp under WSL](config/wsl/embedding/README.md) for the
+owner's persistent GPU embedding service. Restricted TCP 18086 to the LAN
+in both Windows and Hyper-V. Verified full CUDA offload, systemd restart,
+GPU Fleet graduation and a 4096-token embedding from proximal. Recorded
+[existing embedding consumers](../../services/embeddings/README.md).
 
 ## 2026-12-15 — Trace Wreckfest 2 steering loss
 

@@ -1,0 +1,30 @@
+[Unit]
+Description=Qwen3-Embedding-0.6B on peecee WSL CUDA
+After=network.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+DynamicUser=yes
+WorkingDirectory=/opt/qwen3-embedding/b13418
+Environment=LD_LIBRARY_PATH=/opt/qwen3-embedding/b13418:/usr/lib/wsl/lib
+Environment=CUDA_CACHE_DISABLE=1
+Environment=HOME=/tmp
+ExecStartPre=/opt/qwen3-embedding/b13418/check-gpu
+ExecStart=/opt/qwen3-embedding/b13418/llama-server \
+    --model /opt/qwen3-embedding/b13418/qwen3-embedding-0.6b-q8_0.gguf \
+    --alias Qwen3-Embedding-0.6B --embedding --pooling last --embd-normalize 2 \
+    --device CUDA0 --gpu-layers all --fit off --flash-attn on \
+    --ctx-size 4352 --batch-size 4096 --ubatch-size 4096 --parallel 1 \
+    --threads 4 --host 192.168.1.118 --port 18086 --no-ui --no-slots --cors-origins localhost
+Restart=always
+RestartSec=30
+TimeoutStopSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

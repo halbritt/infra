@@ -1,0 +1,3 @@
+06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439  qwen3-embedding-0.6b-q8_0.gguf
+120c20e6fe29f2c4424f99da59fd76d33161ac9dcffa6e6b9465a8c67fde47ef  llama-b13418-bin-ubuntu-cuda-12.8-x64.tar.gz
+e4c53a51132b2b184cf422610b546908ccb29b2c562e331960195839c01be3ee  cudart-llama-b13418-bin-ubuntu-cuda-12.8-x64.tar.gz

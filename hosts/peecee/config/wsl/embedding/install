@@ -1,0 +1,39 @@
+#!/bin/bash
+# Run as the normal WSL user from the copied release definition.
+set -euo pipefail
+test "$(hostname -s)" = peecee-wsl
+src=$(cd -- "$(dirname -- "$0")" && pwd)
+cache=${1:-"$HOME/.cache/qwen3-embedding"}
+mkdir -p "$cache"
+cd "$cache"
+base=https://github.com/ggml-org/llama.cpp/releases/download/b13418
+model=qwen3-embedding-0.6b-q8_0.gguf
+if [[ ! -f $model ]]; then
+    curl -fLSs --retry 2 -o "$model.tmp" https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf
+    mv "$model.tmp" "$model"
+fi
+for archive in {,cudart-}llama-b13418-bin-ubuntu-cuda-12.8-x64.tar.gz; do
+    if [[ ! -f $archive ]]; then
+        curl -fLSs --retry 2 -o "$archive.tmp" "$base/$archive"
+        mv "$archive.tmp" "$archive"
+    fi
+done
+sha256sum -c "$src/SHA256SUMS"
+dest=/opt/qwen3-embedding/b13418
+if [[ ! -s $dest/$model || ! -x $dest/llama-server ]]; then
+    stage=$(mktemp -d "$cache/build.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+    for archive in {,cudart-}llama-b13418-bin-ubuntu-cuda-12.8-x64.tar.gz; do
+        tar -xzf "$archive" -C "$stage" --strip-components=1 --no-same-owner
+    done
+    sudo install -d -m0755 "$dest"
+    sudo cp -a -- "$stage"/lib*.so* "$stage/llama-server" "$dest/"
+    sudo chown -R root:root "$dest"
+    sudo chmod -R a+rX,go-w "$dest"
+    sudo install -m0644 "$model" "$dest/"
+fi
+sudo install -m0755 "$src/check-gpu" "$dest/"
+sudo install -m0644 "$src/qwen3-embedding.service" /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable qwen3-embedding.service
+sudo systemctl restart qwen3-embedding.service
