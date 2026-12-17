@@ -1,0 +1,15 @@
+[Unit]
+Description=Check that Cairn's live search has not got worse (CAIRN-1138)
+Documentation=file://%h/git/infra/hosts/proximal/config/cairn-retrieval-watch/README.md
+After=cairn-api.service
+
+[Service]
+Type=oneshot
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+EnvironmentFile=-%h/.config/cairn-retrieval-watch/env
+ExecStart=%h/.local/bin/cairn-retrieval-watch.sh
+TimeoutStartSec=8h
+KillMode=control-group
+Nice=19
+IOSchedulingClass=idle
+UMask=0077

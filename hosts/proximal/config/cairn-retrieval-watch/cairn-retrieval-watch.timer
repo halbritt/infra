@@ -1,0 +1,12 @@
+[Unit]
+Description=Weekly check of Cairn's live search quality (CAIRN-1138)
+Documentation=file://%h/git/infra/hosts/proximal/config/cairn-retrieval-watch/README.md
+
+[Timer]
+OnCalendar=Sun *-*-* 03:30:00 America/Los_Angeles
+RandomizedDelaySec=30min
+Persistent=true
+Unit=cairn-retrieval-watch.service
+
+[Install]
+WantedBy=timers.target

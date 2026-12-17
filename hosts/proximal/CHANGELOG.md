@@ -82,6 +82,15 @@ The 546 MiB allocation disappeared. The RTX 3090 reported 3196 MiB free
 afterward. Qwen4 stayed healthy on port 8081. The remaining 520 MiB
 Ollama runner serves [Nomic](../../services/embeddings/README.md).
 No service changes or interruption of other workers.
+## 2026-12-17 — Prepare a weekly Cairn retrieval check (not installed)
+
+Added [cairn-retrieval-watch](config/cairn-retrieval-watch/README.md), a user
+service, timer and script that would run `cairn-retrieval-eval assess` weekly
+against a recorded reference of the live Cairn search and report only when
+it got worse (CAIRN-1138). It is not installed; the owner decides. The script
+was run twice by hand on a private copy of the evaluation data: the first run
+recorded the reference, the second found no meaningful difference. A fake
+binary exercised the `worse` path (exit 2, notify hook called).
 
 ## 2026-12-17 — Restore Missive embeddings and move them to Qwen3 on peecee
 
