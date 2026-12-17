@@ -15,6 +15,7 @@ EVAL=${CAIRN_EVAL_BIN:-$DATA/bin/cairn-retrieval-eval}
 DSN=${CAIRN_WATCH_DSN:-"host=/var/run/postgresql port=5432 dbname=cairn user=$(id -un) sslmode=disable"}
 COLLECTION=${CAIRN_WATCH_COLLECTION:-$HOME/git/cairn}
 FRESH=${CAIRN_WATCH_FRESH:-10}
+MAX_CALLS=${CAIRN_WATCH_MAX_CALLS:-12}
 NOTIFY=${CAIRN_WATCH_NOTIFY:-$HOME/.config/cairn-retrieval-watch/notify}
 
 mkdir -p "$WATCH"
@@ -36,7 +37,7 @@ fi
 "$EVAL" snapshot --data "$WATCH" --dsn "$DSN" --collection "$COLLECTION"
 "$EVAL" embed --data "$WATCH" --label live --worker-config "$config"
 out=$("$EVAL" assess --data "$WATCH" --setup live --worker-config "$config" \
-	--reference "$WATCH/reference.json" --fresh "$FRESH")
+	--reference "$WATCH/reference.json" --fresh "$FRESH" --max-calls "$MAX_CALLS")
 printf '%s\n' "$out"
 report=$(printf '%s\n' "$out" | sed -n 's/^Report: //p' | tail -n 1)
 verdict=$(jq -r .verdict "${report%.md}.json")

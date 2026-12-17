@@ -21,7 +21,8 @@ repository (`internal/retrievaleval`, `docs/developer/retrieval-evaluation.md`).
    configuration that `cairn-api.service` runs with (read from its
    `ExecStart`), re-embedding 20 stored notes to confirm the worker matches
    the stored index (`embed --worker-config`).
-4. Runs `assess --setup live --reference watch/reference.json --fresh 10`:
+4. Runs `assess --setup live --reference watch/reference.json --fresh 10
+   --max-calls 12`:
    - The first run judges the unlabelled notes in the live top 10s and
      records the reference rankings. Later runs compare the live rankings
      with the reference, paired over the same questions with the current
@@ -47,7 +48,9 @@ question text.
 Cost: a snapshot (a few minutes of light database reads), about 2 minutes
 of ranking on CPU, and one or a few judge calls per week for notes new in
 the top 10s, plus two writing calls and about one grading call for the
-fresh questions. `assess` waits while the load average is above twice the
+fresh questions. No run makes more than 12 model calls (writing and
+judging together); a run that reaches the limit keeps what it judged and
+the next run continues. `assess` waits while the load average is above twice the
 number of CPUs; the unit runs at `Nice=19` and idle I/O priority.
 
 ## Files
@@ -70,7 +73,8 @@ go build -ldflags "-X github.com/halbritt/cairn/internal/retrievaleval.Revision=
 ```
 
 `env` may set `CAIRN_WATCH_DSN`, `CAIRN_WATCH_COLLECTION` (default
-`~/git/cairn`), `CAIRN_WATCH_FRESH` (default 10), `CAIRN_WATCH_DIR`,
+`~/git/cairn`), `CAIRN_WATCH_FRESH` (default 10), `CAIRN_WATCH_MAX_CALLS`
+(default 12), `CAIRN_WATCH_DIR`,
 `CAIRN_EVAL_DIR` or `CAIRN_EVAL_BIN`. `notify`, if present and executable,
 gets the path of the report when the live setup got worse; no notification
 path is chosen here. Without it, a `worse` run shows as a failed unit in
