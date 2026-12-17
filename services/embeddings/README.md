@@ -6,16 +6,18 @@ listed below.
 
 | Model | Dimensions | Where it runs | Consumer or purpose |
 | --- | ---: | --- | --- |
-| Qwen3-Embedding-0.6B Q8_0 | 1024 | [peecee WSL](../../hosts/peecee/config/wsl/embedding/README.md), RTX 3090 Ti, llama.cpp, `POST http://192.168.1.118:18086/v1/embeddings` | Persistent LAN service. GPU Fleet slot 2 on peecee. No applications migrated. |
-| nomic-embed-text:latest | 768 | [proximal Ollama](../../hosts/proximal/config/ollama/README.md), GPU resident, `POST http://127.0.0.1:11434/api/embed` | [Missive](../../hosts/proximal/config/missive/README.md), Engram's documented embedder and Hippo's configured default |
+| Qwen3-Embedding-0.6B Q8_0 | 1024 | [peecee WSL](../../hosts/peecee/config/wsl/embedding/README.md), RTX 3090 Ti, llama.cpp, `POST http://192.168.1.118:18086/v1/embeddings` | Persistent LAN service. GPU Fleet slot 2 on peecee. Used by [Missive](../../hosts/proximal/config/missive/README.md) since 2026-12-17. |
+| nomic-embed-text:latest | 768 | [proximal Ollama](../../hosts/proximal/config/ollama/README.md), GPU resident, `POST http://127.0.0.1:11434/api/embed` | Engram's documented embedder and Hippo's configured default |
 | BAAI/bge-small-en-v1.5 | 384 | proximal, Cairn's local ONNX helper `cairn-semantic-embed` | Private to Cairn. Identified from the running helper and its active model configuration. |
 
 The proximal Nomic digest began with `0a109f422b47`. Ollama reported
-791,006,208 bytes of GPU residency and an indefinite keepalive. The Missive
-worker was active. Engram and Hippo entries describe configuration, without
+791,006,208 bytes of GPU residency and an indefinite keepalive. Engram and Hippo entries describe configuration, without
 assuming continuous traffic. Preserve the embedding model and prefix convention
-for each existing index. Missive uses `search_document:` and `search_query:`.
-A switch to Qwen requires a new vector index and re-embedding the corpus.
+for each existing index.
+
+Missive moved to Qwen on 2026-12-17 with new 1024-d tables and a full re-embed.
+It calls the endpoint directly for queries and small updates, and used a GPU Fleet
+lease for the bulk run. Its 768-d Nomic vectors remain in the database, unused.
 
 Ollama on Windows peecee and enceladus reported only chat/vision models.
 A CPU Qwen prototype briefly listened on proximal loopback port 18125 during

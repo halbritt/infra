@@ -1,5 +1,19 @@
 # Changelog — proximal (system)
 
+## 2026-12-17 — Restore Missive embeddings and move them to Qwen3 on peecee
+
+Missive embeddings failed from 2026-12-14 11:10. A one-off request had loaded
+Ollama `qwen3:14b`, which `OLLAMA_KEEP_ALIVE=-1` kept resident at about 3.1 GiB,
+so the Nomic runner could not start on the full GPU. Ran `ollama stop qwen3:14b`.
+The backlog cleared. The caller was not identified.
+
+Missive commit `0acafcf` then moved embeddings to `Qwen3-Embedding-0.6B` on peecee.
+Migration 003 added the 1024-d tables. 52,038 messages (44,011 long enough to embed)
+and 4,689 segments were processed. On 400 known-item queries each, hit@10 rose from 0.532
+to 0.645 for summary to message, and from 0.570 to 0.968 for topics to conversation.
+Search falls back to keywords when peecee is unreachable. Installed the updated
+`missive-worker.service`, which no longer orders after `ollama.service`.
+
 ## 2026-12-17 — Restore Gemini and Muse on usage.harm.org
 
 The public and loopback dashboards both showed Gemini unavailable and
