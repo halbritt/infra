@@ -3,10 +3,12 @@
 ## 2026-12-17 — Rerank Missive searches with Qwen3 on peecee
 
 Missive commit `bffcb41` reranks the first 80 messages or 40 conversations of
-each default search with `Qwen3-Reranker-0.6B` on peecee. A prototype on 400
-generated queries raised hit@1 from 0.42 to 0.72 for messages and from 0.65 to
-0.73 for conversations. Searches took 0.9 to 1.8 s while another job was using
-the reranker. They keep the first-pass order with a warning when it is down.
+each default search with `Qwen3-Reranker-0.6B` on peecee. On 400
+generated queries for summarized conversations, hit@1 rose from 0.44 to 0.71 for
+messages and from 0.65 to 0.76 for conversations. On 300 queries for conversations
+too short to have a summary (about 31%), it did not change clearly (messages 0.23
+to 0.24, conversations 0.26 to 0.29). Median search time is 0.9 s for messages and
+0.7 s for conversations, and 0.9 to 1.8 s while another job uses the reranker. They keep the first-pass order with a warning when it is down.
 Restarted `missive-mcp`.
 ## 2026-12-17 — Release an orphaned Kayak GPU allocation
 
