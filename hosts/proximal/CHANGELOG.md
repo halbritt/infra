@@ -1,4 +1,15 @@
 # Changelog — proximal (system)
+## 2026-12-17 — Release an orphaned Kayak GPU allocation
+
+At the owner's request, terminated only PID 49712 from the November 30
+Kayak finalists run. Its parent had exited, the worktree was gone, and
+the process held both ends of the pipe it was waiting on. Confirmed the
+process identity again before signaling through a PID file descriptor.
+
+The 546 MiB allocation disappeared. The RTX 3090 reported 3196 MiB free
+afterward. Qwen4 stayed healthy on port 8081. The remaining 520 MiB
+Ollama runner serves [Nomic](../../services/embeddings/README.md).
+No service changes or interruption of other workers.
 
 ## 2026-12-17 — Restore Missive embeddings and move them to Qwen3 on peecee
 

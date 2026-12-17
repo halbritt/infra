@@ -7,13 +7,25 @@ listed below.
 | Model | Dimensions | Where it runs | Consumer or purpose |
 | --- | ---: | --- | --- |
 | Qwen3-Embedding-0.6B Q8_0 | 1024 | [peecee WSL](../../hosts/peecee/config/wsl/embedding/README.md), RTX 3090 Ti, llama.cpp, `POST http://192.168.1.118:18086/v1/embeddings` | Persistent LAN service. GPU Fleet slot 2 on peecee. Used by [Missive](../../hosts/proximal/config/missive/README.md) since 2026-12-17. |
-| nomic-embed-text:latest | 768 | [proximal Ollama](../../hosts/proximal/config/ollama/README.md), GPU resident, `POST http://127.0.0.1:11434/api/embed` | Engram's documented embedder and Hippo's configured default |
+| nomic-embed-text:latest | 768 | [proximal Ollama](../../hosts/proximal/config/ollama/README.md), GPU resident, `POST http://127.0.0.1:11434/api/embed` | AI Newsroom digest and feedback, Engram and Hippo indexes |
 | BAAI/bge-small-en-v1.5 | 384 | proximal, Cairn's local ONNX helper `cairn-semantic-embed` | Private to Cairn. Identified from the running helper and its active model configuration. |
 
 The proximal Nomic digest began with `0a109f422b47`. Ollama reported
-791,006,208 bytes of GPU residency and an indefinite keepalive. Engram and Hippo entries describe configuration, without
-assuming continuous traffic. Preserve the embedding model and prefix convention
-for each existing index.
+791,006,208 bytes of GPU residency and an indefinite keepalive. The driver
+attributed 520 MiB to the runner on December 17. These measurements use
+different accounting.
+
+- AI Newsroom uses local Nomic through `/v1/embeddings`. Its digest logged
+  five failed embedding requests from 08:03 to 08:05 Pacific, matching the
+  five HTTP 500s in Ollama. Its topic feedback and clustering use embeddings.
+- PostgreSQL showed 256,441 active Nomic segment rows in Hippo and 11,268 in
+  Engram. The last Nomic cache writes were July 12 and July 28 respectively.
+  Existing 768-dimensional indexes still need compatible query vectors.
+  These counts do not measure current query traffic.
+- Pincite's index builder and Earshot's optional Ollama classifier training
+  path reference Nomic. No continuous use was established for either.
+- Ollama logs show the last successful `/api/embed` call at 10:33:59 Pacific
+  as of 13:08. The loopback log does not identify the originating application.
 
 Missive moved to Qwen on 2026-12-17 with new 1024-d tables and a full re-embed.
 It calls the endpoint directly for queries and small updates, and used a GPU Fleet
