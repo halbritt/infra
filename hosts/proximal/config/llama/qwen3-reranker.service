@@ -9,7 +9,7 @@ User=halbritt
 WorkingDirectory=/home/halbritt/models/qwen3-reranker
 # Let the primary MoE finish loading before sizing the remaining headroom.
 ExecStartPre=/usr/bin/curl --noproxy '*' -fsS --max-time 5 http://127.0.0.1:8081/health
-ExecStartPre=/bin/sh -ec 'free=$(/usr/bin/nvidia-smi -i 0 --query-gpu=memory.free --format=csv,noheader,nounits); test "$free" -ge 2560'
+ExecStartPre=/bin/sh -ec 'free=$(/usr/bin/nvidia-smi -i 0 --query-gpu=memory.free --format=csv,noheader,nounits); test "$free" -ge 2560 || { test "$free" -ge 2048 && /usr/bin/curl --noproxy "*" -fsS --max-time 5 http://192.168.1.92:18086/health; }'
 ExecStart=/home/halbritt/.local/state/llama-cpp-update/current/bin/llama-server \
     --model /home/halbritt/models/qwen3-reranker/qwen3-reranker-0.6b-q8_0.gguf \
     --alias Qwen3-Reranker-0.6B --reranking --pooling rank \

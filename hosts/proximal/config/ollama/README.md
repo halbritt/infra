@@ -5,8 +5,7 @@ subsystem of the [`proximal`](../README.md) whole-system repo. Captured 2026-06-
 
 Ollama is the **secondary** local inference endpoint on this box. The primary is mainline
 `llama.cpp` (`llama-server.service`, OpenAI-compatible at `:8081`, serving Qwen4-35B-A3B — see
-[`../llama/`](../llama/)). Both time-share the single **RTX 3090 (24 GiB)**, so Ollama is used
-for the few models below, not as a general always-loaded server.
+[`../llama/`](../llama/)). Ollama runs on CPU so the three llama.cpp services can share the RTX 3090.
 
 ## At a glance
 
@@ -29,11 +28,12 @@ Stock unit + a tuning **drop-in** (`/etc/systemd/system/ollama.service.d/overrid
 | `OLLAMA_FLASH_ATTENTION` | `1` | flash attention on |
 | `OLLAMA_KEEP_ALIVE` | `-1` | keep a loaded model resident (no unload timeout) once requested |
 
-> Note `KEEP_ALIVE=-1` + a 24 GiB card time-shared with the llama.cpp server: a loaded Ollama
-> model stays resident until explicitly stopped or the service restarts. Before starting the
-> strict-GPU Qwen3.8 workload, use `ollama ps` and `ollama stop <model>` to unload every Ollama
-> GPU resident. llama-server now uses `--fit off`, so contention becomes a visible load failure
-> instead of a silent CPU-placement fallback.
+The additional `cpu-only.conf` sets `CUDA_VISIBLE_DEVICES=-1` for Ollama.
+With zero offloaded layers the 0.9.5 runner still used 256 MiB of VRAM.
+Hiding CUDA released that allocation while preserving the original model
+tags and weights. Nomic can stay resident in host RAM for Engram and Hippo.
+This applies to Ollama chat models too. Restart Ollama after installing
+the drop-in and verify `ollama ps` shows CPU when Nomic is loaded.
 
 Production callers must therefore request only models whose indefinite
 residency is intentional. `memory-price-tracker-ingest.service` uses peecee
@@ -57,6 +57,7 @@ canonical drop-in lives in the memory-price-tracker repository under
 | repo file | install path |
 |---|---|
 | `ollama.service` | `/etc/systemd/system/ollama.service` (stock upstream unit) |
+| `cpu-only.conf` | `/etc/systemd/system/ollama.service.d/cpu-only.conf` |
 | `override.conf` | `/etc/systemd/system/ollama.service.d/override.conf` (the tuning) |
 
 ## Manage

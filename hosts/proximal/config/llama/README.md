@@ -19,6 +19,39 @@ Missive leases the exact model. OpenCode defaults to `llamacpp/qwen4-35b-a3b`.
 For planned stops, acquire the fleet slot and silence the `job=llama` alert.
 The daily llama.cpp updater publishes a bundle for the next managed restart.
 
+## Qwen3 embeddings on the LAN
+
+`qwen3-embedding.service` serves `Qwen3-Embedding-0.6B` at
+`POST http://192.168.1.92:18086/v1/embeddings`. It mirrors the
+[peecee Q8_0 model](../../../peecee/config/wsl/embedding/README.md).
+Send at most 4096 tokens per input. One 4352-token slot uses last-token
+pooling and returns normalized 1024-dimensional vectors. The unit binds
+to the LAN IP and permits local and 192.168.1.0/24 traffic only.
+
+Run [install-embedding](install-embedding) as halbritt on proximal.
+It checks the pinned model digest in `~/models/qwen3-embedding`, installs
+both Qwen3 units in `/etc/systemd/system/` and installs the
+[CPU-only Ollama drop-in](../ollama/README.md). If the running Ollama
+process still sees CUDA, restart Ollama when idle and rerun the installer.
+Only the embedding unit is restarted by the installer. At boot it waits
+for healthy Qwen4 and reranking endpoints and at least 2048 MiB free,
+retrying after 30 seconds if needed.
+
+[GPU Fleet migration 023](https://github.com/halbritt/gpu-fleet/blob/6a867052fbca67e55b08ab0889616c26e62aa6ca/migrations/023_proximal_qwen3_embedding.sql)
+adds proximal slot 2. Select `interactive` for proximal or `batch` for peecee.
+
+```sh
+~/git/gpu-fleet/bin/gpu-fleet-run --model Qwen3-Embedding-0.6B \
+  --latency-class interactive --max-context 4096 --job embedding-check --timeout 30 -- \
+  curl --noproxy '*' -fsS --json '{"model":"Qwen3-Embedding-0.6B","input":"hello"}' \
+  '@@GPU_FLEET_ENDPOINT_URL@@/embeddings' | jq -e '.data[0].embedding | length == 1024'
+```
+
+For rollback, move direct clients to peecee, retire proximal slot 2 with a
+new migration, allow leases to drain and disable the embedding unit with
+`sudo systemctl disable --now qwen3-embedding`. Only then consider removing
+the Ollama CPU restriction. Keep the legacy Nomic indexes in their own space.
+
 ## Qwen3 reranker on the LAN
 
 `qwen3-reranker.service` runs a separate Q8_0 instance on the same 3090.
@@ -32,8 +65,9 @@ Run [install-reranker](install-reranker) as halbritt on proximal. It verifies
 the pinned ggml-org weights, installs the unit in `/etc/systemd/system/`,
 enables it and restarts only the reranker. The server uses the same managed
 llama.cpp build path as the MoE (tested with b13409). A startup check
-requires healthy Qwen4 on port 8081 and at least 2560 MiB free, with a
-30-second restart delay. A cold start thus gives Qwen4 priority. Check
+requires healthy Qwen4 on port 8081 and at least 2560 MiB free on cold
+start. When the embedding replica is already healthy, a reranker restart
+requires 2048 MiB free. Failed checks retry after 30 seconds. A cold start thus gives Qwen4 priority. Check
 `journalctl -u qwen3-reranker` if the service is waiting.
 
 [GPU Fleet migration 022](https://github.com/halbritt/gpu-fleet/blob/53fe822096516e1957dd5250f80ae236c9f0d0d3/migrations/022_proximal_qwen3_reranker.sql)

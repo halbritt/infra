@@ -1,5 +1,21 @@
 # Changelog — proximal (system)
 
+## 2026-12-17 — Add a CUDA embedding replica alongside Qwen4 and reranking
+
+The owner requested a second [Qwen3 embedding server](config/llama/README.md#qwen3-embeddings-on-the-lan)
+(GPUFLE-20). Only 1571 MiB were free. Moving Nomic to zero GPU layers
+still cost 256 MiB, so Ollama now runs with CUDA hidden. The original
+Nomic model returned 768 dimensions on CPU, with 2096 MiB free on CUDA.
+Engram and Hippo indexes remain intact. Engram needs a separate full
+re-embedding run before switching models.
+
+Verified the service after restart from peecee over the LAN. The embedder
+used 1598 MiB at startup and 1618 MiB after inference. Concurrent leases on
+proximal slots 0, 1 and 2 completed a 3152-token chat prompt, a 50-document
+ranking, a 4096-token embedding and a 64-input batch. Minimum sampled free
+VRAM was 473 MiB. Qwen4 and the reranker retained their PIDs. Four inputs
+compared between peecee and proximal had cosine similarity above 0.9995.
+
 ## 2026-12-17 — AI Newsroom uses the LAN rerankers
 
 The owner requested reranking in AI Newsroom. Commit

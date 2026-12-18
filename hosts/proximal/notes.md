@@ -26,9 +26,9 @@ guidance remains in [`PLANE_AGENT_GUIDE.md`](PLANE_AGENT_GUIDE.md).
 - The SMS gateway and plant-to-Praxis bridge also execute their Python entry
   points directly from this checkout. Their installed units must track path
   changes.
-- The local GPU is shared by the primary llama.cpp service, Ollama embeddings,
-  and whisper.cpp. A configuration that is valid for one service can still be an
-  invalid whole-host allocation.
+- Qwen4, Qwen3 reranking and Qwen3 embedding share the GPU. Ollama runs on
+  CPU. Only 473 MiB remained free during concurrent inference on December 17.
+  Recheck capacity before scheduling other GPU workloads such as Whisper.
 - Retired subsystems remain in the host record when their rollback path and
   incident history are still useful. Retirement is not permission to erase
   provenance.

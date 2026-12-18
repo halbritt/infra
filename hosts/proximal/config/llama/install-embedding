@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+test "$(hostname -s)" = proximal
+src=$(cd -- "$(dirname -- "$0")" && pwd)
+model=qwen3-embedding-0.6b-q8_0.gguf
+digest=06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439
+mkdir -p "$HOME/models/qwen3-embedding"
+cd "$HOME/models/qwen3-embedding"
+if [[ ! -f $model ]]; then
+    tmp=$(mktemp .download.XXXXXXXX)
+    trap 'rm -f -- "$tmp"' EXIT
+    curl -fsSL --retry 2 -o "$tmp" \
+        "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf"
+    echo "$digest  $tmp" | sha256sum -c -
+    mv "$tmp" "$model"
+fi
+echo "$digest  $model" | sha256sum -c -
+sudo install -m0644 "$src/../ollama/cpu-only.conf" /etc/systemd/system/ollama.service.d/
+sudo install -m0644 "$src/qwen3-reranker.service" /etc/systemd/system/
+sudo install -m0644 "$src/qwen3-embedding.service" /etc/systemd/system/
+sudo systemctl daemon-reload
+if ! sudo grep -zqx "CUDA_VISIBLE_DEVICES=-1" "/proc/$(systemctl show -p MainPID --value ollama)/environ"; then
+    echo "Restart Ollama when idle to apply CPU-only mode, then rerun this installer" >&2
+    exit 1
+fi
+sudo systemctl enable qwen3-embedding.service
+sudo systemctl restart qwen3-embedding.service
