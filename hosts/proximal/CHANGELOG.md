@@ -19,7 +19,9 @@ This checks topic separation and failover. No edition was generated or sent.
 
 Missive commit `04e1ac6` summarizes single-message conversations as well.
 1,465 segments (31%) had no summary because enrichment required two messages.
-The enrichment timer is working through them.
+The enrichment timer finished them the same evening with no errors. On 300
+generated queries for those segments, reranked hit@1 was 0.32 for messages and
+0.35 for conversations (0.24 and 0.29 before the summaries, with other queries).
 
 Missive commit `3e88a68` uses the proximal reranker first and peecee as
 failover. The owner then made peecee the primary, with proximal as failover
