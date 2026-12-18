@@ -1,5 +1,15 @@
 # Changelog — proximal (system)
 
+## 2026-12-17 — Missive: reranker failover and summaries for single messages
+
+Missive commit `04e1ac6` summarizes single-message conversations as well.
+1,465 segments (31%) had no summary because enrichment required two messages.
+The enrichment timer is working through them.
+
+Missive commit `3e88a68` uses the proximal reranker first and peecee as
+failover. With the first address refused, a search still came back reranked in
+1.0 s. With it unreachable, it took 2.0 s. Restarted `missive-mcp`.
+
 ## 2026-12-17 — Add a second LAN reranker and switch Newsroom embeddings
 
 The owner requested a second Qwen3-Reranker-0.6B on proximal (GPUFLE-19).
