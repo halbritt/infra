@@ -6,8 +6,8 @@ listed below.
 
 | Model | Dimensions | Where it runs | Consumer or purpose |
 | --- | ---: | --- | --- |
-| Qwen3-Embedding-0.6B Q8_0 | 1024 | [peecee WSL](../../hosts/peecee/config/wsl/embedding/README.md), RTX 3090 Ti, llama.cpp, `POST http://192.168.1.118:18086/v1/embeddings` | Persistent LAN service. GPU Fleet slot 2 on peecee. Used by [Missive](../../hosts/proximal/config/missive/README.md) since 2026-12-17. |
-| nomic-embed-text:latest | 768 | [proximal Ollama](../../hosts/proximal/config/ollama/README.md), GPU resident, `POST http://127.0.0.1:11434/api/embed` | AI Newsroom digest and feedback, Engram and Hippo indexes |
+| Qwen3-Embedding-0.6B Q8_0 | 1024 | [peecee WSL](../../hosts/peecee/config/wsl/embedding/README.md), RTX 3090 Ti, llama.cpp, `POST http://192.168.1.118:18086/v1/embeddings` | Persistent LAN service. GPU Fleet slot 2 on peecee. Used by AI Newsroom and [Missive](../../hosts/proximal/config/missive/README.md) since 2026-12-17. |
+| nomic-embed-text:latest | 768 | [proximal Ollama](../../hosts/proximal/config/ollama/README.md), GPU resident, `POST http://127.0.0.1:11434/api/embed` | Engram and Hippo indexes |
 | BAAI/bge-small-en-v1.5 | 384 | proximal, Cairn's local ONNX helper `cairn-semantic-embed` | Private to Cairn. Identified from the running helper and its active model configuration. |
 
 The proximal Nomic digest began with `0a109f422b47`. Ollama reported
@@ -15,9 +15,11 @@ The proximal Nomic digest began with `0a109f422b47`. Ollama reported
 attributed 520 MiB to the runner on December 17. These measurements use
 different accounting.
 
-- AI Newsroom uses local Nomic through `/v1/embeddings`. Its digest logged
+- AI Newsroom previously used local Nomic through `/v1/embeddings`. Its digest logged
   five failed embedding requests from 08:03 to 08:05 Pacific, matching the
-  five HTTP 500s in Ollama. Its topic feedback and clustering use embeddings.
+  five HTTP 500s in Ollama. [AI Newsroom](https://github.com/halbritt/ai-newsroom/commit/fbb2e60ddcb37e76196462d009cf4a9605c6e119)
+  now uses peecee Qwen3 embeddings for topic feedback, novelty and clustering.
+  The backfill used 572 titles with archived context and 184 titles alone.
 - PostgreSQL showed 256,441 active Nomic segment rows in Hippo and 11,268 in
   Engram. The last Nomic cache writes were July 12 and July 28 respectively.
   Existing 768-dimensional indexes still need compatible query vectors.
@@ -44,6 +46,11 @@ indices and scores. Existing embedding clients require an explicit second
 request to use this feature. [Missive](../../hosts/proximal/config/missive/README.md)
 uses it for default searches since 2026-12-17, without a lease.
 
+[Proximal](../../hosts/proximal/config/llama/README.md#qwen3-reranker-on-the-lan)
+also serves Qwen3-Reranker-0.6B at `POST http://192.168.1.92:18087/v1/rerank`
+on slot 1. For explicit GPU Fleet routing use latency class `interactive`
+for proximal and `batch` for peecee.
+
 ## Refresh from proximal
 
 Inspect installed models and resident runners separately. For Cairn, inspect
@@ -56,6 +63,7 @@ for host in 127.0.0.1 peecee enceladus; do
     curl -fsS --max-time 5 "http://$host:11434/api/ps" | jq '.models[] | {name,size_vram,expires_at}'
 done
 curl -fsS --max-time 5 http://192.168.1.118:1808{6,7}/v1/models | jq '.data[] | {id,meta}'
+curl -fsS --max-time 5 http://192.168.1.92:18087/v1/models | jq ' .data[] | {id,meta}'
 model_dir=$(jq -r .model_dir ~/.local/share/cairn/semantic-rust/active-embed.json)
 jq '{_name_or_path,hidden_size}' "$model_dir/config.json"
 ```

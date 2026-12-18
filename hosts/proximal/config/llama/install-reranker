@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+test "$(hostname -s)" = proximal
+src=$(cd -- "$(dirname -- "$0")" && pwd)
+model=qwen3-reranker-0.6b-q8_0.gguf
+digest=22c9979ce4fbcdc5acdc310c6641c32797eff1aa980b8f7a2db8a8ea23429a48
+mkdir -p "$HOME/models/qwen3-reranker"
+cd "$HOME/models/qwen3-reranker"
+if [[ ! -f $model ]]; then
+    tmp=$(mktemp .download.XXXXXXXX)
+    trap 'rm -f -- "$tmp"' EXIT
+    curl -fsSL --retry 2 -o "$tmp" \
+        "https://huggingface.co/ggml-org/Qwen3-Reranker-0.6B-Q8_0-GGUF/resolve/a02f48bb4f057028298c21fa033da2b30d7742d5/$model"
+    echo "$digest  $tmp" | sha256sum -c -
+    mv "$tmp" "$model"
+fi
+echo "$digest  $model" | sha256sum -c -
+sudo install -m0644 "$src/qwen3-reranker.service" /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable qwen3-reranker.service
+sudo systemctl restart qwen3-reranker.service

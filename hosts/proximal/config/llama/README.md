@@ -19,6 +19,38 @@ Missive leases the exact model. OpenCode defaults to `llamacpp/qwen4-35b-a3b`.
 For planned stops, acquire the fleet slot and silence the `job=llama` alert.
 The daily llama.cpp updater publishes a bundle for the next managed restart.
 
+## Qwen3 reranker on the LAN
+
+`qwen3-reranker.service` runs a separate Q8_0 instance on the same 3090.
+Clients post a query and documents to `http://192.168.1.92:18087/v1/rerank`.
+The [peecee request format](../../../peecee/config/wsl/reranker/README.md)
+also applies here. The listener binds to the LAN IP and systemd allows
+loopback and 192.168.1.0/24. HTTP is keyless. This is a second endpoint.
+Existing peecee clients keep their configured address.
+
+Run [install-reranker](install-reranker) as halbritt on proximal. It verifies
+the pinned ggml-org weights, installs the unit in `/etc/systemd/system/`,
+enables it and restarts only the reranker. The server uses the same managed
+llama.cpp build path as the MoE (tested with b13409). A startup check
+requires healthy Qwen4 on port 8081 and at least 2560 MiB free, with a
+30-second restart delay. A cold start thus gives Qwen4 priority. Check
+`journalctl -u qwen3-reranker` if the service is waiting.
+
+[GPU Fleet migration 022](https://github.com/halbritt/gpu-fleet/blob/53fe822096516e1957dd5250f80ae236c9f0d0d3/migrations/022_proximal_qwen3_reranker.sql)
+registers proximal slot 1 as interactive. Use `--latency-class batch` for
+peecee instead. Keep each query and passage within 4096 combined tokens.
+
+```sh
+~/git/gpu-fleet/bin/gpu-fleet-run --model Qwen3-Reranker-0.6B \
+  --latency-class interactive --max-context 4096 --job local-rank-check --timeout 30 -- \
+  curl --noproxy '*' -fsS --json '{"query":"What is the capital of France?","documents":["Bees make honey.","Paris is the capital of France."],"top_n":1}' \
+  '@@GPU_FLEET_ENDPOINT_URL@@/rerank' | jq -e '.results[0].index == 1'
+```
+
+For retirement, disable the fleet row via a new migration, let outstanding
+leases finish and run `sudo systemctl disable --now qwen3-reranker.service`.
+Leave the shared llama.cpp build and primary server intact.
+
 ## Stock unit vs. the override (history)
 
 - **`llama-27b.service`** (stock): Qwen3.6-27B dense (`Qwen3.6-27B-IQ4_XS.gguf`, ~15.7 GiB) at

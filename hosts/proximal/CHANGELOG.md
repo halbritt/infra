@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-17 — Add a second LAN reranker and switch Newsroom embeddings
+
+The owner requested a second Qwen3-Reranker-0.6B on proximal (GPUFLE-19).
+Installed [the CUDA service](config/llama/README.md#qwen3-reranker-on-the-lan)
+and verified LAN health from peecee after restart. NVIDIA measured 1598 MiB
+at startup and 1620 MiB after inference. Separate leases on slots 0 and 1
+ran Qwen4 chat alongside a 50-document ranking and a 4168-token pair.
+The lowest sampled free memory was 1571 MiB. Qwen4 kept its original PID.
+
+The owner also requested Qwen3 embeddings for AI Newsroom. Commit
+[fbb2e60](https://github.com/halbritt/ai-newsroom/commit/fbb2e60ddcb37e76196462d009cf4a9605c6e119)
+uses peecee port 18086. Backed up the SQLite feedback database to
+`~/.local/share/ai-newsroom/feedback.pre-qwen-20261217-3762.db`. Rebuilt
+756 vectors and compared the 756 original stories, 91 reactions and 678
+Nomic vectors against that backup. All matched. Verified topic feedback,
+novelty and clustering without publishing a digest.
+
 ## 2026-12-17 — Rerank Missive searches with Qwen3 on peecee
 
 Missive commit `bffcb41` reranks the first 80 messages or 40 conversations of
