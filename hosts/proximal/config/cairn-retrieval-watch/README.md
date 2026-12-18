@@ -1,57 +1,41 @@
-# Cairn retrieval watch (prepared, not installed)
+# Weekly Cairn retrieval check
 
-Status: **not installed.** The owner decides whether to install it
-(CAIRN-1138). Nothing here is enabled on proximal.
+CAIRN-1138 monitors search quality on proximal. The timer runs on Sundays
+at 03:30 Pacific with up to 30 minutes of jitter. A missed run is caught up
+when the user manager starts. Run the same service on demand for a new check.
 
-A weekly user timer that checks whether Cairn's live search has got worse
-for the labelled questions of the retrieval evaluation (CAIRN-1124), and
-reports only then. It uses `cairn-retrieval-eval assess` from the Cairn
-repository (`internal/retrievaleval`, `docs/developer/retrieval-evaluation.md`).
+## Operation
 
-## What one run does
+The watch keeps a private directory under
+`~/.local/share/cairn-embeddings-eval/watch/`. It copies `questions.jsonl`,
+`qrels.jsonl` and `judges.json` once from the parent. Each run locks its
+directory before seeding, preserving the labels it added in prior runs.
 
-1. Seeds `~/.local/share/cairn-embeddings-eval/watch/` (mode 0700) once with
-   `questions.jsonl`, `qrels.jsonl` and `judges.json` from the evaluation
-   directory. Labels added by the watch stay in the watch directory.
-2. Takes a new snapshot of the shareable, repository-scope notes and the
-   stored worker vectors, read-only, in small batches with pauses
-   (`snapshot`). Every note is checked to be shareable and not task- or
-   run-scoped before it is written.
-3. Builds the setup `live` from the stored vectors and the worker
-   configuration that `cairn-api.service` runs with (read from its
-   `ExecStart`), re-embedding 20 stored notes to confirm the worker matches
-   the stored index (`embed --worker-config`).
-4. Runs `assess --setup live --reference watch/reference.json --fresh 10
-   --max-calls 12`:
-   - The first run judges the unlabelled notes in the live top 10s and
-     records the reference rankings. Later runs compare the live rankings
-     with the reference, paired over the same questions with the current
-     labels, after judging any new unlabelled notes in either top 10.
-   - It writes up to 10 fresh known-item questions from the most recent
-     notes no question targets (writer: the first judge from another vendor
-     than the first judge, Muse with the current `judges.json`); their
-     results are graded by a judge from another vendor (Fable) and reported
-     apart from the verdict.
-5. Exit 0 when there is nothing to report (including the first run and
-   `no verdict`, `better`, `no meaningful difference`, `not enough
-   evidence`). Exit 2 when the verdict is `worse`: it logs the report path
-   and runs the notify hook if one is installed. Exit 1 on any failure
-   (for example a judge out of quota stops the judging; the next run
-   continues).
+1. `cairn-retrieval-eval assess --live-settings` reads the same owner-only
+   `embeddings.json` as the API. It takes one read-only snapshot of the
+   current eligible repository notes and the matching stored passages.
+   An unavailable, rebuilding or incomplete index stops the check.
+2. The evaluator embeds each question, including fresh ones. It verifies
+   the generation's reference vectors and input formats and uses the
+   configured rerank depth and head plus best passage form. A backup has
+   to serve a whole phase on its own. The run never mixes scores or
+   silently substitutes the Rust fallback for the active setup.
+3. The first successful run records the reference after judging each new
+   pair in the first ten results. Subsequent runs compare nDCG@10 against
+   it. Up to ten fresh questions are written and scored separately. Only
+   the signed-in subscription CLIs from the private judge file may be used.
+   The total budget is 12 writing and judging calls per run. Unfinished
+   labels resume on the next run. Ranking and judging yield under host load.
+4. A regression exits 2. The notify hook saves a restricted summary in
+   `~/.local/state/cairn-retrieval-watch/last-regression.json`, logs a
+   warning and uses a local desktop notification if a display is available.
+   No email, chat or remote alert is sent. A failed hook leaves the unit
+   failed. Other errors and incomplete assessments exit nonzero. The first
+   reference and completed comparisons without regression exit zero.
 
-It never changes the live search setup, the database or Cairn's services.
-Hosted judges run through their subscription CLIs with a reduced
-environment (no API keys); there is no paid API fallback. Only shareable
-notes reach a hosted model. Reports and the ledger hold no note or
-question text.
-
-Cost: a snapshot (a few minutes of light database reads), about 2 minutes
-of ranking on CPU, and one or a few judge calls per week for notes new in
-the top 10s, plus two writing calls and about one grading call for the
-fresh questions. No run makes more than 12 model calls (writing and
-judging together); a run that reaches the limit keeps what it judged and
-the next run continues. `assess` waits while the load average is above twice the
-number of CPUs; the unit runs at `Nice=19` and idle I/O priority.
+The watch measures the ranking on this snapshot. It cannot establish
+interactive latency, API availability or client adoption. It does not
+change live data, endpoints or model servers.
 
 ## Files
 
@@ -61,7 +45,7 @@ number of CPUs; the unit runs at `Nice=19` and idle I/O priority.
 | `cairn-retrieval-watch.service` | `~/.config/systemd/user/cairn-retrieval-watch.service` |
 | `cairn-retrieval-watch.timer` | `~/.config/systemd/user/cairn-retrieval-watch.timer` |
 | (optional, private) `env` | `~/.config/cairn-retrieval-watch/env` |
-| (optional, private) `notify` | `~/.config/cairn-retrieval-watch/notify` |
+| `notify` | `~/.config/cairn-retrieval-watch/notify` |
 
 The binary is `~/.local/share/cairn-embeddings-eval/bin/cairn-retrieval-eval`,
 built from a reviewed Cairn commit with the commit stamped in:
@@ -73,31 +57,39 @@ go build -ldflags "-X github.com/halbritt/cairn/internal/retrievaleval.Revision=
 ```
 
 `env` may set `CAIRN_WATCH_DSN`, `CAIRN_WATCH_COLLECTION` (default
-`~/git/cairn`), `CAIRN_WATCH_FRESH` (default 10), `CAIRN_WATCH_MAX_CALLS`
-(default 12), `CAIRN_WATCH_DIR`,
-`CAIRN_EVAL_DIR` or `CAIRN_EVAL_BIN`. `notify`, if present and executable,
-gets the path of the report when the live setup got worse; no notification
-path is chosen here. Without it, a `worse` run shows as a failed unit in
-`systemctl --user --failed` and in the journal.
+`~/git/cairn`), `CAIRN_WATCH_FRESH` (10), `CAIRN_WATCH_MAX_CALLS` (1 to 12),
+`CAIRN_WATCH_DIR`, `CAIRN_EVAL_DIR`, `CAIRN_EVAL_BIN`, `CAIRN_WATCH_SETTINGS`
+or `CAIRN_WATCH_NOTIFY`. Never include a secret on the command line.
+Review the private judge commands before activation. Ensure the CLI build
+supports `assess --live-settings` and that the server index is ready.
 
-## Install (only after the owner agrees)
+## Install and verify
+
+Back up existing paths before replacing them. From this directory run
 
 ```sh
+install -d -m 700 ~/.config/cairn-retrieval-watch
+install -m 700 notify ~/.config/cairn-retrieval-watch/notify
 install -m 755 cairn-retrieval-watch.sh ~/.local/bin/cairn-retrieval-watch.sh
 install -m 644 cairn-retrieval-watch.service cairn-retrieval-watch.timer ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user start cairn-retrieval-watch.service   # first run: records the reference
+systemctl --user start cairn-retrieval-watch.service
+systemctl --user show cairn-retrieval-watch.service -p Result -p ExecMainStatus
 systemctl --user enable --now cairn-retrieval-watch.timer
+systemctl --user list-timers cairn-retrieval-watch.timer
 ```
 
-Remove: `systemctl --user disable --now cairn-retrieval-watch.timer`, then
-delete the three installed files. The watch directory holds private data;
-delete it with the evaluation directory when it is no longer needed.
+Check `watch/reference.json` and `watch/assess/*/report.json` against the
+active generation. The first comparison uses the reference from the first
+successful run. Archive the reference before intentionally replacing it.
 
-## Operating
+## Rollback
 
-- Run once on demand: `systemctl --user start cairn-retrieval-watch.service`.
-- Accept a change (for example after switching the embedding model) by
-  deleting `watch/reference.json`; the next run records a new reference.
-- Reports: `watch/assess/live_hybrid--vs--reference_reference/report.md`
-  and one line per run in `watch/assess/ledger.jsonl`.
+```sh
+systemctl --user disable --now cairn-retrieval-watch.timer
+systemctl --user stop cairn-retrieval-watch.service
+```
+
+Restore the previous installed files, remove files added by this change
+and run `systemctl --user daemon-reload`. Retain the private evaluation data
+until the owner authorizes its removal.

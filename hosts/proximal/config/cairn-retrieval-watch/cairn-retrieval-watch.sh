@@ -1,11 +1,5 @@
 #!/bin/sh
-# Weekly check that Cairn's live search has not got worse (CAIRN-1138).
-# Takes a read-only snapshot of the shareable notes into a private watch
-# directory, builds the live setup from the stored vectors and the live
-# worker, writes fresh questions from recent notes, and compares the live
-# rankings with the recorded reference. Exit 0: nothing to report (the first
-# run records the reference). Exit 2: the live setup got worse; the notify
-# hook, if present, gets the report. Any other failure exits 1.
+# CAIRN-1138. Compare the current server index with the saved reference.
 set -eu
 umask 077
 
@@ -14,37 +8,48 @@ WATCH=${CAIRN_WATCH_DIR:-$DATA/watch}
 EVAL=${CAIRN_EVAL_BIN:-$DATA/bin/cairn-retrieval-eval}
 DSN=${CAIRN_WATCH_DSN:-"host=/var/run/postgresql port=5432 dbname=cairn user=$(id -un) sslmode=disable"}
 COLLECTION=${CAIRN_WATCH_COLLECTION:-$HOME/git/cairn}
+SETTINGS=${CAIRN_WATCH_SETTINGS:-$HOME/.local/share/cairn/embeddings.json}
 FRESH=${CAIRN_WATCH_FRESH:-10}
 MAX_CALLS=${CAIRN_WATCH_MAX_CALLS:-12}
 NOTIFY=${CAIRN_WATCH_NOTIFY:-$HOME/.config/cairn-retrieval-watch/notify}
 
+case "$MAX_CALLS" in
+	[1-9]|1[0-2]) ;;
+	*) echo 'CAIRN_WATCH_MAX_CALLS must be 1 to 12' >&2; exit 1 ;;
+esac
+[ -x "$NOTIFY" ] || { echo "missing executable notification hook" >&2; exit 1; }
+[ -r "$SETTINGS" ] || { echo "missing embedding server configuration" >&2; exit 1; }
 mkdir -p "$WATCH"
 chmod 700 "$WATCH"
-# The question set, its labels and the judge commands come from the
-# evaluation directory once; labels added here stay here.
+exec 9>"$WATCH/run.lock"
+flock -n 9 || { echo "the retrieval watch is already running" >&2; exit 1; }
 for f in questions.jsonl qrels.jsonl judges.json; do
-	[ -e "$WATCH/$f" ] || cp -p "$DATA/$f" "$WATCH/$f"
+	if [ ! -e "$WATCH/$f" ]; then
+		install -m 600 "$DATA/$f" "$WATCH/$f.new"
+		mv "$WATCH/$f.new" "$WATCH/$f"
+	fi
 done
 
-# The worker configuration the live API runs with.
-config=$(systemctl --user show cairn-api.service -p ExecStart --value |
-	tr ' ;' '\n\n' | sed -n -e 's/^--semantic-rust-config=//p' -e '/^--semantic-rust-config$/{n;p;}' | head -n 1)
-if [ -z "$config" ] || [ ! -r "$config" ]; then
-	echo "cannot find the live worker configuration in cairn-api.service" >&2
-	exit 1
-fi
-
-"$EVAL" snapshot --data "$WATCH" --dsn "$DSN" --collection "$COLLECTION"
-"$EVAL" embed --data "$WATCH" --label live --worker-config "$config"
-out=$("$EVAL" assess --data "$WATCH" --setup live --worker-config "$config" \
+# The evaluator reads CAIRN_DATABASE_URL for its read-only snapshot. Never
+# pass the DSN on the command line or to the notification process.
+out=$(CAIRN_DATABASE_URL="$DSN" "$EVAL" assess --data "$WATCH" \
+	--live-settings "$SETTINGS" --collection "$COLLECTION" \
 	--reference "$WATCH/reference.json" --fresh "$FRESH" --max-calls "$MAX_CALLS")
-printf '%s\n' "$out"
 report=$(printf '%s\n' "$out" | sed -n 's/^Report: //p' | tail -n 1)
-verdict=$(jq -r .verdict "${report%.md}.json")
-if [ "$verdict" = worse ]; then
-	echo "Cairn's live search got worse than the reference: $report" >&2
-	if [ -x "$NOTIFY" ]; then
+case "$report" in
+	"$WATCH"/assess/*/report.md) ;;
+	*) echo "missing assessment report" >&2; exit 1 ;;
+esac
+summary=${report%.md}.json
+verdict=$(jq -er '.verdict' "$summary")
+printf 'Cairn retrieval verdict %s. Report %s\n' "$verdict" "$report"
+case "$verdict" in
+	worse)
 		"$NOTIFY" "$report" || echo "the notify hook failed" >&2
-	fi
-	exit 2
-fi
+		exit 2 ;;
+	'no verdict')
+		jq -e '.reason | startswith("reference recorded:")' "$summary" >/dev/null ||
+			{ echo "assessment incomplete, check the private report" >&2; exit 1; } ;;
+	better|'no meaningful difference'|'not enough evidence') ;;
+	*) echo "unknown assessment verdict" >&2; exit 1 ;;
+esac

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Keep a durable local warning even on a headless host. No text leaves the host.
+set -eu
+umask 077
+report=${1:?expected the path of the assessment report}
+state=${XDG_STATE_HOME:-$HOME/.local/state}/cairn-retrieval-watch
+mkdir -p "$state"
+jq -e 'select(.verdict=="worse") | {created_at,verdict,comparison,tool}' \
+	"${report%.md}.json" > "$state/last-regression.json.new"
+mv "$state/last-regression.json.new" "$state/last-regression.json"
+logger -p user.warning -t cairn-retrieval-watch "Cairn search regressed. See $state/last-regression.json"
+if [ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] && command -v notify-send >/dev/null; then
+	notify-send -u critical 'Cairn search regressed' 'See the weekly retrieval assessment on proximal.'
+fi

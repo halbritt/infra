@@ -1,4 +1,12 @@
 # Changelog — proximal (system)
+## 2026-12-18 — Watch the configured Cairn server index
+
+CAIRN-1145 moved live retrieval to the external servers. The original
+timer would have measured the Rust fallback. [The weekly check](config/cairn-retrieval-watch/README.md)
+now uses a read-only snapshot of the active server vectors, the configured
+question embedder and the same rerank depth as the API. It keeps local
+regression alerts even on a headless workstation. Verification before
+activation uses disposable fixtures and stub notification commands.
 
 ## 2026-12-17 — Add a CUDA embedding replica alongside Qwen4 and reranking
 
