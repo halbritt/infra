@@ -43,6 +43,7 @@ esac
 summary=${report%.md}.json
 verdict=$(jq -er '.verdict' "$summary")
 printf 'Cairn retrieval verdict %s. Report %s\n' "$verdict" "$report"
+jq -r '.setup_comparison // empty' "$summary"
 case "$verdict" in
 	worse)
 		"$NOTIFY" "$report" || echo "the notify hook failed" >&2

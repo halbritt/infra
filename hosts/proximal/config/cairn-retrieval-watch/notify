@@ -5,7 +5,7 @@ umask 077
 report=${1:?expected the path of the assessment report}
 state=${XDG_STATE_HOME:-$HOME/.local/state}/cairn-retrieval-watch
 mkdir -p "$state"
-jq -e 'select(.verdict=="worse") | {created_at,verdict,comparison,tool}' \
+jq -e 'select(.verdict=="worse") | {created_at,verdict,comparison,tool,setup_comparison,candidate_setup,reference_setup}' \
 	"${report%.md}.json" > "$state/last-regression.json.new"
 mv "$state/last-regression.json.new" "$state/last-regression.json"
 logger -p user.warning -t cairn-retrieval-watch "Cairn search regressed. See $state/last-regression.json"

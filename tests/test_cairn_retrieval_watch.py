@@ -31,7 +31,7 @@ test "$CAIRN_DATABASE_URL" = fake-database
 test "$*" = "assess --data $CAIRN_WATCH_DIR --live-settings $CAIRN_WATCH_SETTINGS --collection fixture --reference $CAIRN_WATCH_DIR/reference.json --fresh 10 --max-calls 12"
 dir="$CAIRN_WATCH_DIR/assess/run"
 mkdir -p "$dir"
-printf '{"verdict":"%s","reason":"%s","untrusted":"never-copy"}' "$VERDICT" "$REASON" > "$dir/report.json"
+printf '{"verdict":"%s","reason":"%s","untrusted":"never-copy","setup_comparison":"Different setups."}' "$VERDICT" "$REASON" > "$dir/report.json"
 echo "Report: $dir/report.md"
 """)
         for tool in ("logger", "notify-send"):
@@ -48,6 +48,8 @@ echo "Report: $dir/report.md"
                                 capture_output=True, timeout=10)
         self.assertEqual(result.returncode, code, result.stderr)
         self.assertNotIn("fake-database", result.stderr + result.stdout)
+        if code in (0, 2):
+            self.assertIn("Different setups.", result.stdout)
 
     def test_reference_and_nonregression_are_quiet(self):
         self.watch("no verdict", 0, "reference recorded: first run")
@@ -62,6 +64,7 @@ echo "Report: $dir/report.md"
         self.watch("worse", 2)
         report = self.root / "state/cairn-retrieval-watch/last-regression.json"
         self.assertEqual(json.loads(report.read_text())["verdict"], "worse")
+        self.assertEqual(json.loads(report.read_text())["setup_comparison"], "Different setups.")
         self.assertEqual(report.stat().st_mode & 0o777, 0o600)
         alerts = (self.root / "alerts").read_text()
         self.assertEqual(len(alerts.splitlines()), 2)
