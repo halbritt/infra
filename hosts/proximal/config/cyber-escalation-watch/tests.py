@@ -28,7 +28,7 @@ def domain(name, z, value: float | None = 10.0):
             "baseline_mean": 5.0, "buckets": 13, "z": z}
 
 
-def run(results, tripwires=None, errors=None, seed=None, hours_ago=0):
+def run(results, tripwires=None, errors=None, seed=None, hours_ago=0, argv=None):
     """Execute main() against a throwaway state dir; return captured stdout."""
     tmp = tempfile.mkdtemp(prefix="cew-test-")
     watch.STATE_DIR = tmp
@@ -42,9 +42,15 @@ def run(results, tripwires=None, errors=None, seed=None, hours_ago=0):
         watch.kv_set(conn, key, value)
     conn.close()
 
+    old_argv = sys.argv
+    if argv is not None:
+        sys.argv = argv
     buf = io.StringIO()
-    with redirect_stdout(buf):
-        watch.main()
+    try:
+        with redirect_stdout(buf):
+            watch.main()
+    finally:
+        sys.argv = old_argv
     return buf.getvalue()
 
 
@@ -105,6 +111,16 @@ check("describe marks cold", "cold" in text, text)
 dates = [(datetime.now(timezone.utc) - timedelta(days=i)).date().isoformat() for i in range(3)]
 buckets = watch.daily_buckets(dates, datetime.now(timezone.utc), days=30)
 check("bucket coverage guard", len(buckets) <= 3, f"got {len(buckets)} buckets from 3 days of data")
+
+# 10. weekly status post goes out even on a calm week, and avoids Slack-hostile glyphs
+out = run([domain("exploitation", 0.4), domain("extortion", None, value=None)],
+          tripwires=["mass exploitation: 4 KEV additions in 7d with EPSS>=0.7 (CVE-2099-0001 0.94)"],
+          argv=["watch.py", "--weekly"])
+check("weekly digest posts on a calm week",
+      "weekly status" in out.lower() and "GREEN" in out and "exploitation" in out, repr(out[:400]))
+digest = out.split("weekly status", 1)[-1] if "weekly status" in out else ""
+check("weekly digest avoids escaped glyphs", ">=" not in digest and "|" not in digest, repr(out[:400]))
+check("weekly digest carries the tripwire", "mass exploitation" in out, repr(out[:400]))
 
 print()
 if FAILS:

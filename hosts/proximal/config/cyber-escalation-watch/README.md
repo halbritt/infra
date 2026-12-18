@@ -105,6 +105,7 @@ cold domains labelled; zero-fill guard holds.
 ```bash
 python3 watch.py --status     # current scores, no alerting, no level change
 python3 watch.py              # one collection cycle (silent unless level changes)
+python3 watch.py --weekly     # cycle + weekly status digest (level, domains, changes, coverage)
 python3 backtest.py --verbose # replay the gate windows
 python3 tests.py              # behavioural fixtures
 ```
@@ -115,8 +116,16 @@ python3 tests.py              # behavioural fixtures
   (a thin launcher; the implementation lives here). `deliver=local` because the script
   posts its own alerts to `slack:#ai-blather` via `hermes send` — the adapter delivery
   path is known to report success while dropping messages.
-- Revert: remove the cron job, `rm -r ~/.local/share/cyber-escalation-watch`, and delete
-  `~/.hermes/scripts/cyber-escalation-watch.py`. Nothing else is touched.
+- Weekly status: `no_agent` job `177ca0d968f8` ("cyber-escalation-watch-weekly",
+  Mondays 09:00 America/Los_Angeles) running `~/.hermes/scripts/cyber-escalation-watch-weekly.py`,
+  which sets `--weekly`. It does a normal collection cycle and then always posts a
+  one-screen status digest to `slack:#ai-blather`: current level and how the week opened,
+  level changes in the last 7 days, each domain's reading/z (cold domains labelled), active
+  tripwires, week counts, and coverage (cycles recorded of 84, last collection, feed errors).
+  Same `deliver=local` self-post arrangement as the alert job.
+- Revert: remove both cron jobs, `rm -r ~/.local/share/cyber-escalation-watch`, and delete
+  `~/.hermes/scripts/cyber-escalation-watch.py` and `cyber-escalation-watch-weekly.py`.
+  Nothing else is touched.
 
 ## Known limits
 

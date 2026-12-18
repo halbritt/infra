@@ -341,7 +341,7 @@ def collect(conn) -> tuple[list[dict], list[str], list[str]]:
             hot = [(c, epss.get(c, 0.0)) for c in recent if epss.get(c, 0.0) >= 0.7]
             if len(hot) >= 3:
                 tripwires.append(
-                    "mass exploitation: %d KEV additions in 7d with EPSS>=0.7 (%s)" % (
+                    "mass exploitation: %d KEV additions in 7d with EPSS≥0.7 (%s)" % (
                         len(hot), ", ".join(f"{c} {s:.2f}" for c, s in hot[:6])))
             top = sorted(((epss.get(c, 0.0), c) for c in recent), reverse=True)[:3]
             res["top_epss"] = top
@@ -443,6 +443,48 @@ def describe(results: list[dict], tripwires: list[str], errors: list[str]) -> st
     return "\n".join(lines)
 
 
+def weekly_digest(conn, results: list[dict], tripwires: list[str], errors: list[str],
+                  now: datetime, level: int) -> str:
+    """One-screen weekly status post: level, per-domain readings, week's changes."""
+    start = now - timedelta(days=7)
+    rows = conn.execute("SELECT ts, level FROM levels WHERE ts >= ? ORDER BY ts",
+                        (start.isoformat(),)).fetchall()
+    changes, prev = [], None
+    for ts, lv in rows:
+        if prev is not None and lv != prev:
+            changes.append(f"{LEVEL_NAME[prev]} → {LEVEL_NAME[lv]} ({ts[:10]})")
+        prev = lv
+    opening = LEVEL_NAME[rows[0][1]] if rows else LEVEL_NAME[level]
+
+    out = [f"{LEVEL_ICON[level]} **Cyber-escalation index — weekly status** "
+           f"({start.date()} → {now.date()})",
+           f"**Level:** {LEVEL_NAME[level]} — " +
+           (f"opened the week {opening}" if opening != LEVEL_NAME[level] else "no change this week")]
+    if changes:
+        out.append("**Changes:** " + "; ".join(changes))
+    for r in results:
+        if r["z"] is None:
+            out.append(f"• **{r['domain']}** — cold ({r['buckets']}/{MIN_BUCKETS} buckets)")
+            continue
+        base = "" if r.get("baseline_mean") is None else f", baseline {r['baseline_mean']:.1f}"
+        flag = " · breach" if r["z"] >= Z_YELLOW else ""
+        out.append(f"• **{r['domain']}** — {r['value']} {r['metric']}, z={r['z']:+.1f}{base}{flag}")
+    if tripwires:
+        out.append("**Tripwires:** " + "; ".join(tripwires))
+    hits = conn.execute("SELECT COUNT(*) FROM advisories WHERE hit=1 AND ts >= ?",
+                        (start.isoformat(),)).fetchone()[0]
+    out.append(f"**This week:** {len(changes)} level change{'' if len(changes) == 1 else 's'}; "
+               f"{hits} conflict/attribution advisory match{'' if hits == 1 else 'es'}")
+    cover = f"**Coverage:** {len(rows)}/84 collection cycles"
+    last_ok = kv_get(conn, "last_ok_ts")
+    if last_ok:
+        cover += f"; last collection {last_ok[:16].replace('T', ' ')}Z"
+    cover += ("; feed errors: " + "; ".join(errors[:2])) if errors else "; no feed errors"
+    out.append(cover)
+    # the Slack adapter escapes < and >; use the typographic glyph instead of >=
+    return "\n".join(out).replace(">=", "≥")
+
+
 def send(text: str) -> bool:
     if DRY:
         print(text)
@@ -518,6 +560,8 @@ def main() -> int:
 
     if alert:
         send(alert)
+    if "--weekly" in sys.argv:
+        send(weekly_digest(conn, results, tripwires, errors, now, level))
     return 0
 
 
