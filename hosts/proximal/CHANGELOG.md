@@ -1,5 +1,20 @@
 # Changelog — proximal (system)
 
+## 2026-12-17 — AI Newsroom uses the LAN rerankers
+
+The owner requested reranking in AI Newsroom. Commit
+[879cf8e](https://github.com/halbritt/ai-newsroom/commit/879cf8eb38c2adf18512e8fa767e15e14522ad7a)
+uses [Qwen3 on peecee with proximal as fallback](../../services/embeddings/README.md#optional-reranking).
+The existing timer loads the code on its next run. The feedback database
+and the GPU services required no changes.
+
+Replayed 72 shuffled published stories through the Edge ML brief with
+gathering and curation stubbed. Ranking the first 64 took 0.98 s on peecee
+and 1.59 s on proximal with a simulated primary refusal. On both runs the
+first nine were previous Edge ML picks, and all 72 reached the editor stub.
+Simulating both endpoints refusing connections preserved the input order.
+This checks topic separation and failover. No edition was generated or sent.
+
 ## 2026-12-17 — Missive: reranker failover and summaries for single messages
 
 Missive commit `04e1ac6` summarizes single-message conversations as well.

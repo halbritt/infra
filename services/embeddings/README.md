@@ -52,6 +52,14 @@ also serves Qwen3-Reranker-0.6B at `POST http://192.168.1.92:18087/v1/rerank`
 on slot 1. For explicit GPU Fleet routing use latency class `interactive`
 for proximal and `batch` for peecee.
 
+[AI Newsroom](https://github.com/halbritt/ai-newsroom/commit/879cf8eb38c2adf18512e8fa767e15e14522ad7a)
+also calls peecee first and proximal on failure. The digest uses direct
+LAN requests to order up to 64 candidates per member brief and to refine
+which nearby stories inform topic feedback and novelty. The editor still
+receives all eligible candidates. If neither server returns a valid ranking,
+Newsroom keeps the original order and embedding results. To disable both
+rerankers, set `NEWSROOM_RERANK_URL=` in the Newsroom service environment.
+
 ## Refresh from proximal
 
 Inspect installed models and resident runners separately. For Cairn, inspect
