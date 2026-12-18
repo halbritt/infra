@@ -1,4 +1,18 @@
 # Changelog — proximal (system)
+
+## 2026-12-18 — Keep server diagnostics off the Codex terminal
+
+Two screenshots showed long app-server errors overwriting the input prompt.
+[CAIRN-1155](https://github.com/halbritt/cairn/commit/8ca85858f477e6b8cfbed3f4d66f77f0c13d67fe)
+isolates the server terminal streams. [Launcher selection and rollback](config/cairn/README.md#codex-terminal-launcher)
+cover the user wrapper and presence watcher. Only new Codex launches and
+resumes pick up the change. No plugin, hook, agent binding or API changes.
+
+Reproduced both old launcher builds injecting server stderr on a disposable
+PTY. The fixed build kept the prompt clean. Codex 0.177.3 accepted the
+WebSocket upgrade with the server streams detached. A bad configuration
+returned a nonzero status and a private diagnostic file with mode 0600.
+
 ## 2026-12-18 — Watch the configured Cairn server index
 
 CAIRN-1145 moved live retrieval to the external servers. The original

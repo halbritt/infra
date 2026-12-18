@@ -37,8 +37,34 @@ re-registration is part of this relocation.
 
 - The installed CLI, API, `cairn-lifecycle`, and `cairn-stage-lifecycle` run Cairn `6eb3c05b` on schema 114 (since 2026-12-11). The prior `4f2f2a8b` binaries are retained beside them with the suffix `.before-schema114-20261211`; they are rollback artifacts only and must not be started against schema 114. Two wake slots were added on 2026-12-10: `cairn-wake-worker-08` (Agy `gemini-4-neon-high`) and `cairn-wake-worker-09` (Muse `muse-wonder-full-1.0` via `muse exec --yolo`), each with its own event profile under `~/.local/share/cairn/event-profiles/` and binding under `~/.local/share/cairn/wake/`. The API was restarted once so it would load the new profiles. Later the same day `cairn-wake-worker-10` (Muse `claude-opus-5-5`) joined the pool for the `minimax-plans` campaign, with the same profile and drop-in pattern and one more API restart. Stop a slot with `systemctl --user disable --now cairn-wake-worker-NN.service`. The host changelog records the [Capacity reader configuration and rollback](../../CHANGELOG.md#2026-12-02--live-quota-and-token-usage-on-capacity) and the [Shift schema cutover and landing producer](../../CHANGELOG.md#2026-12-02--shift-history-for-ledger-changes-and-trunk-landings).
 - `cairn-api.service` uses drop-in `zz-c301-api-rust.conf` to run `~/.local/bin/cairn serve --semantic-rust-config ~/.local/share/cairn/semantic-rust/configs/d6b1b845e456d4e9…/semantic-rust-embed.json ...` with Rust `cairn-semantic-embed` query/document workers from `semantic-rust/payloads/834eda5e…`. The config is a byte-identical, content-addressed copy (since 2026-11-24, w24) of the former `go-rollout-d809e8f3/semantic-rust-embed.json`, so the API no longer depends on any rollout directory.
-- `cairn-presence.service` uses `zz-c301-go-presence.conf` to run `~/.local/bin/cairn-lifecycle coordination watch --config-dir ~/.local/share/cairn/go-rollout-31d88da6/watcher-bindings` with its existing Codex wrapper arguments. That directory contains the sole Agy binding, `agy-one`.
+- `cairn-presence.service` uses `zz-c301-go-presence.conf` to run `~/.local/bin/cairn-lifecycle coordination watch`. As of 2026-12-18 the watcher uses `~/.local/share/cairn/go-rollout-f13e1825/watcher-bindings`. Its Codex launcher pin must agree with the wrapper repair service.
 - Rollout and recovery for CAIRN-906 are recorded in the [host changelog](../../CHANGELOG.md#2026-11-30--retire-finished-agy-helpers-cairn-906). The API starts first because the watcher uses the guarded `agent-leave` request.
+
+### Codex terminal launcher
+
+[CAIRN-1155](https://github.com/halbritt/cairn/commit/8ca85858f477e6b8cfbed3f4d66f77f0c13d67fe)
+keeps the private app-server off the terminal. New launches through
+`~/.local/bin/codex` use the same launcher across Codex homes. Existing
+processes keep their original file descriptors until exit. On server
+failure, treat the private diagnostic file as sensitive. It can contain
+the last 16 KiB of server stderr, including command arguments.
+
+Place the verified build at
+`~/.local/share/cairn/executables/SHA256/cairn-codex-launch` with mode
+0500. From this directory, run the first command below to activate the
+installed build. The second command rolls back to the prior image.
+
+```sh
+./select-codex-launcher 640dc83f8ecb25f4354753aebf1b5725743915a2ef9cf4980561a2f8205f28f4
+# Rollback only
+./select-codex-launcher e0faf0b7b385c7b4dbe012a3284b9e5b44cd1652c648deaf5cb9082301896195
+```
+
+[The selector](select-codex-launcher) verifies the image and changes just
+`--codex-launcher` in the presence drop-in. It also switches
+`~/.local/bin/cairn-codex-launch` and runs the existing wrapper repair
+service. It restarts the presence watcher and leaves the API, bindings
+and hook settings in place.
 
 Earlier hook rollout from 2026-11-23 (source `ae498426`; see the host changelog for that date).
 - Claude (`~/.claude`, `~/.claude-harm`), Codex (`~/.codex`, `~/.codex-harm`), Agy (`~/.gemini/config`) and OpenCode (`~/.config/opencode/cairn-lifecycle.json`, `cairn-coordination.json`) hook rows delegate to staged Go launchers of the Go-only generations under `~/.local/share/cairn/go-rollout-ae498426/cohorts/`: `/3` (with `compact_inbox_version: 1`) for claude-one `6f2a5cfd`, claude-two `f131b449` and codex-shared `da06c663` (codex-one, codex-two); `/2` for agy-one and opencode-one, which cannot take compact inbox. The `/2` and `ae498426` /1 generations stay as rollbacks. Hermes stays on the `f7bec707` cohorts. Sessions started before a rollout keep their older launchers, so the `f7bec707`, `d809e8f3` and `3f574e89` rollout directories must stay.

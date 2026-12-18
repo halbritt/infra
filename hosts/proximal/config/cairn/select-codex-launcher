@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Re-pin both wrapper repair paths without replacing the current watcher bindings.
+set -euo pipefail
+[[ $(hostname -s) == proximal ]]
+digest=${1:?usage: select-codex-launcher SHA256}
+[[ $digest =~ ^[a-f0-9]{64}$ ]]
+root="$HOME/.local/share/cairn/executables"
+link="$HOME/.local/bin/cairn-codex-launch"
+wrapper="$HOME/.local/bin/codex"
+unit="$HOME/.config/systemd/user/cairn-presence.service.d/zz-c301-go-presence.conf"
+target="$root/$digest/cairn-codex-launch"
+[[ -x $target && -L $link && -f $unit && ! -L $unit ]]
+echo "$digest  $target" | sha256sum --check -
+previous=$(readlink -e "$link")
+printf 'Previous launcher %s\n' "$previous"
+# A retry can encounter either side of an interrupted switch.
+pin=$(awk '$1 ~ /^ExecStart=/ {for(i=1;i<NF;i++) if ($i=="--codex-launcher") print $(i+1)}' "$unit")
+[[ $pin == "$previous" || $pin == "$target" ]] || { echo 'Unexpected watcher pin' >&2; exit 1; }
+tmp=$(mktemp "$unit.XXXXXXXX")
+trap 'if [[ -e $tmp ]]; then unlink "$tmp"; fi' EXIT
+sed "s|--codex-launcher $pin\$|--codex-launcher $target|" "$unit" > "$tmp"
+grep -Fq -- "--codex-launcher $target" "$tmp"
+chmod --reference="$unit" "$tmp"
+mv -T "$tmp" "$unit"
+systemctl --user daemon-reload
+ln -sfnT "$target" "$link"
+systemctl --user restart cairn-presence.service
+systemctl --user start cairn-codex-wrapper.service
+systemctl --user is-active cairn-presence.service cairn-codex-wrapper.path
+grep -Fq "exec $target --codex " "$wrapper"
