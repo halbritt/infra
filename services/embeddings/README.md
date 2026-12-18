@@ -44,8 +44,8 @@ runs on peecee WSL, GPU Fleet slot 3. Send the query and candidate texts
 to `POST http://192.168.1.118:18087/v1/rerank`. It returns ranked document
 indices and scores. Existing embedding clients require an explicit second
 request to use this feature. [Missive](../../hosts/proximal/config/missive/README.md)
-uses it for default searches since 2026-12-17, without a lease: proximal
-first, then peecee as failover.
+uses it for default searches since 2026-12-17, without a lease: peecee
+first, then proximal as failover.
 
 [Proximal](../../hosts/proximal/config/llama/README.md#qwen3-reranker-on-the-lan)
 also serves Qwen3-Reranker-0.6B at `POST http://192.168.1.92:18087/v1/rerank`
