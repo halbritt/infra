@@ -15,6 +15,14 @@ and p95 from 1,224 to 160 ms. The source ranked first in 875 calls, up from
 client and tunnel. Sync, worker and MCP are active, all ten MCP tools remain
 read-only, and tunnel readiness and control-plane polling passed.
 
+Deployed Missive `139cb10` after adding short reply previews and correcting
+literal searches that filled the result limit with repeated lines from a few
+conversations. Replaying the same 1,200 searches against this build gave a
+68 ms median and 146 ms p95, with 875 first-place hits and 1,058 top-ten hits.
+All 45 literal searches at limits of 1, 10 and 50 matched an exhaustive lookup
+in order. Only the MCP service needed a restart for these changes. The hosted
+connector answered status and both searches afterward.
+
 ## 2026-12-18 — Subscribe the infra agent to Prometheus alerts
 
 The Hermes `infra` mission now reads active Prometheus alerts from
