@@ -12,8 +12,8 @@ Deployed 2026-11-09. Values only, no credentials.
 | source | archon `imessage-vm-bb-readonly` gateway, `https://archon.tail0ecc2e.ts.net:8766` ([archon imessage-vm](../../../archon/config/imessage-vm/README.md)) |
 | database | `missive` in the `19/main` cluster, owner `halbritt` (peer auth); extensions `vector`, `pg_trgm` |
 | attachments | `~/.local/share/missive/attachments/` (content-addressed, 0700 dirs / 0600 files), in the home restic backup |
-| embeddings | `Qwen3-Embedding-0.6B`, 1024-d, on [peecee](../../../peecee/config/wsl/embedding/README.md) (`http://192.168.1.118:18086/v1`, plain HTTP on the LAN); keyword-only search with a warning when it is down |
-| reranking | `Qwen3-Reranker-0.6B`, called directly by each default search: [peecee](../../../peecee/config/wsl/reranker/README.md) first (`http://192.168.1.118:18087/v1`), then [proximal](../llama/README.md#qwen3-reranker-on-the-lan) (`http://192.168.1.92:18087/v1`) when peecee fails or takes over 5 s; plain HTTP on the LAN; first-pass order with a warning when neither answers |
+| embeddings | `Qwen3-Embedding-0.6B`, 1024-d, on [peecee](../../../peecee/config/wsl/embedding/README.md) (`http://192.168.1.118:18086/v1`, plain HTTP on the LAN). Search can also use the [proximal replica](../llama/README.md#qwen3-embeddings-on-the-lan) at `http://192.168.1.92:18086/v1`. Hybrid search warns and falls back to keywords when both fail. The worker uses only peecee |
+| reranking | `Qwen3-Reranker-0.6B`, for closely ranked hybrid matches. Use [peecee](../../../peecee/config/wsl/reranker/README.md) first (`http://192.168.1.118:18087/v1`), then [proximal](../llama/README.md#qwen3-reranker-on-the-lan) (`http://192.168.1.92:18087/v1`) on failure (0.4 s connect and 1.5 s read timeouts). Keep first-pass order with a warning if neither answers |
 | LLM | `qwen4-35b-a3b` (GSQ-RCO IQ3_S) via `gpu-fleet-run` exact-model lease (proximal slot 0, `localhost:8081`) |
 | transcription | faster-whisper `small.en` int8 on CPU (model cached in `~/.cache/huggingface`) |
 | agent endpoint | MCP `127.0.0.1:8770/mcp`; tailnet `https://proximal.tail0ecc2e.ts.net:8770/mcp` (`tailscale serve --https=8770`) |
@@ -25,7 +25,7 @@ Deployed 2026-11-09. Values only, no credentials.
 |---|---|
 | `missive-sync.service` | ingestion loop: new messages every 15 s by ROWID cursor; recent window plus edits and unsends every 5 min; chats every 10 min; contacts every 6 h; full reconcile daily |
 | `missive-worker.service` | identities, segments, embeddings, attachment downloads, voice-note transcripts (Nice 10, CPUWeight 50, MemoryMax 4G) |
-| `missive-mcp.service` | read-only MCP server (10 tools) |
+| `missive-mcp.service` | read-only MCP server (10 tools) with pooled read-only database connections |
 | `missive-enrich.timer` → `missive-enrich.service` | up to 5 min of LLM enrichment under a lease, then 10 min idle; exit 75 (slot busy) counts as success |
 
 Install or refresh: `cd ~/git/missive && uv sync && sudo deploy/systemd/install.sh`.

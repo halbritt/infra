@@ -7,7 +7,7 @@ listed below.
 | Model | Dimensions | Where it runs | Consumer or purpose |
 | --- | ---: | --- | --- |
 | Qwen3-Embedding-0.6B Q8_0 | 1024 | [peecee WSL](../../hosts/peecee/config/wsl/embedding/README.md), RTX 3090 Ti, llama.cpp, `POST http://192.168.1.118:18086/v1/embeddings` | Persistent LAN service. GPU Fleet slot 2 on peecee. Used by AI Newsroom and [Missive](../../hosts/proximal/config/missive/README.md) since 2026-12-17. |
-| Qwen3-Embedding-0.6B Q8_0 | 1024 | [proximal llama.cpp](../../hosts/proximal/config/llama/README.md#qwen3-embeddings-on-the-lan), RTX 3090, `POST http://192.168.1.92:18086/v1/embeddings` | Interactive LAN replica on proximal GPU Fleet slot 2. Existing callers still use peecee. |
+| Qwen3-Embedding-0.6B Q8_0 | 1024 | [proximal llama.cpp](../../hosts/proximal/config/llama/README.md#qwen3-embeddings-on-the-lan), RTX 3090, `POST http://192.168.1.92:18086/v1/embeddings` | Interactive LAN replica on proximal GPU Fleet slot 2. Missive query failover. Its worker stays on peecee. |
 | nomic-embed-text:latest | 768 | [proximal Ollama](../../hosts/proximal/config/ollama/README.md), CPU only, `POST http://127.0.0.1:11434/api/embed` | Engram and Hippo indexes |
 | BAAI/bge-small-en-v1.5 | 384 | proximal, Cairn's local ONNX helper `cairn-semantic-embed` | Private to Cairn. Identified from the running helper and its active model configuration. |
 
@@ -45,8 +45,8 @@ runs on peecee WSL, GPU Fleet slot 3. Send the query and candidate texts
 to `POST http://192.168.1.118:18087/v1/rerank`. It returns ranked document
 indices and scores. Existing embedding clients require an explicit second
 request to use this feature. [Missive](../../hosts/proximal/config/missive/README.md)
-uses it for default searches since 2026-12-17, without a lease: peecee
-first, then proximal as failover.
+has used it since 2026-12-17. Close hybrid results go to peecee first and
+proximal on failure, without a per-query lease. Literal lookups bypass both models.
 
 Both Qwen3 embedding servers and both rerankers are shared, long-running slots
 (owner, 2026-12-17). Standing consumers such as Missive call them directly.

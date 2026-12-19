@@ -1,5 +1,20 @@
 # Changelog — proximal (system)
 
+## 2026-12-19 — Faster Missive message and conversation search
+
+Deployed [Missive](config/missive/README.md) through `a329fe8` from `da7e482`.
+Migration `004_segment_search.sql` added indexed transcript, topic and literal
+lookups. The 55,403 messages, 55,465 message versions and 4,707 conversation
+segments were intact afterward. The query service now uses a read-only
+PostgreSQL pool and can fail over to the local embedding replica. Ingestion
+and enrichment keep their existing models and schedules.
+
+On 1,200 paired loopback MCP searches, median latency fell from 935 to 71 ms
+and p95 from 1,224 to 160 ms. The source ranked first in 875 calls, up from
+786. Queries were generated locally. These measurements exclude the hosted
+client and tunnel. Sync, worker and MCP are active, all ten MCP tools remain
+read-only, and tunnel readiness and control-plane polling passed.
+
 ## 2026-12-18 — Subscribe the infra agent to Prometheus alerts
 
 The Hermes `infra` mission now reads active Prometheus alerts from
