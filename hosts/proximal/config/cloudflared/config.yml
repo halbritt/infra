@@ -26,6 +26,8 @@ ingress:
     service: http://127.0.0.1:7332
   - hostname: mtc180.harm.org
     service: http://127.0.0.1:8882
+  - hostname: guillotine.harm.org
+    service: http://127.0.0.1:8884
   - hostname: worldmonitor.harm.org
     service: http://127.0.0.1:8883
   - hostname: swarm.harm.org

@@ -43,6 +43,7 @@ no explicit DNS record of its own — onto Pages. Do not point it back at `harm.
 |---|---|
 | `cadpole.harm.org` | `http://127.0.0.1:7332` ([`../cadpole`](../cadpole/)) |
 | `mtc180.harm.org` | `http://127.0.0.1:8882` ([`../mtc180`](../mtc180/)) |
+| `guillotine.harm.org` | `http://127.0.0.1:8884` ([`../guillotine`](../guillotine/)) |
 | `worldmonitor.harm.org` | `http://127.0.0.1:8883` ([`../worldmonitor`](../worldmonitor/)) |
 | `3dviewer.harm.org` | `http://127.0.0.1:8881` ([`../3dviewer`](../3dviewer/)) |
 | `artifact.harm.org` | `http://127.0.0.1:8879` ([`../artifact`](../artifact/)) |
@@ -178,3 +179,9 @@ Verified 2026-11-11: added `cadpole.harm.org` to both ingress files using existi
 wildcard DNS. Origin and public UI/assets return 200; browser-token session reads
 return 200, anonymous API reads 401 and cross-origin reads 403. Plane, Artifact
 and 3D viewer health remain 200. Both installed configs match canonical ingress.
+
+Verified 2026-12-19: added `guillotine.harm.org` to both ingress files using
+existing wildcard DNS, origin `127.0.0.1:8884` (Node service, `../guillotine`).
+Public health, index, client assets and room creation return 200; mtc180,
+Plane instances and Artifact still return 200 after restart. Both installed
+configs validate and match canonical ingress.
