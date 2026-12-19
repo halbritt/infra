@@ -52,3 +52,11 @@ References: [Windows MSI installation](https://tailscale.com/docs/install/window
   Tailscale address returned the expected Windows identity.
 
 Persistence is configured; a reboot has not yet been performed for verification.
+
+## December 18, 2026
+
+Updated the enrolled node through WinGet to 1.106.6 after testing the LAN SSH
+fallback. Confirmed the automatic service and unattended policy. The installer
+recreated the common startup shortcut with `--autostart`. The
+[on-demand policy](../startup/README.md) saves it outside Startup so the tray
+UI can be launched when needed. The current host name is `truck-pc`.

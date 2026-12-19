@@ -1,0 +1,42 @@
+{
+  "ResultCode": 2,
+  "RebootRequired": true,
+  "Updates": [
+    {
+      "Title": "2026-11 .NET 8.0.34 Security Update for x64 Client (KB5135243)",
+      "ResultCode": 2,
+      "HResult": 0
+    },
+    {
+      "Title": "2026-12 .NET 10.0.16 Security Update for x64 Client (KB5137383)",
+      "ResultCode": 2,
+      "HResult": 0
+    },
+    {
+      "Title": "Windows Malicious Software Removal Tool x64 - v5.148 (KB890830)",
+      "ResultCode": 2,
+      "HResult": 0
+    },
+    {
+      "Title": "2026-12 Cumulative Update for .NET Framework 3.5, 4.8 and 4.8.1 for Windows 10 Version 22H2 for x64 (KB5139773)",
+      "ResultCode": 2,
+      "HResult": 0
+    },
+    {
+      "Title": "2026-12 Windows Recovery Environment Update (KB5137348)",
+      "ResultCode": 2,
+      "HResult": 0
+    },
+    {
+      "Title": "Security Intelligence Update for Microsoft Defender Antivirus - KB2267602 (Version 1.467.69.0) - Current Channel (Broad)",
+      "ResultCode": 2,
+      "HResult": 0
+    },
+    {
+      "Title": "2026-12 Cumulative Update for Windows 10 Version 22H2 for x64-based Systems (KB5143583)",
+      "ResultCode": 2,
+      "HResult": 0
+    }
+  ],
+  "Stage": "Complete"
+}

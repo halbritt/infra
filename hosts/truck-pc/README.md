@@ -1,14 +1,13 @@
 # truck-pc
 
-Requested identity: `truck-pc`, account `halbritt` (Heath Albritton).
-Live rename is pending because the laptop is offline; the access details below
-are the last verified values. See the [identity recipe](config/identity/README.md).
+Dell Latitude 7280 running Windows 10 Pro for Windows applications, including
+FORScan and Fleetmap. Keep optional helpers off at login. Preserve hardware
+drivers, security updates, Cold Turkey, and unattended remote access.
 
-Windows 10 Pro machine, initially observed at `192.168.1.116` on 2026-09-15.
-The administrator SSH account is `User`.
-
-Tailscale: `100.121.157.17` / `userpas-gbb8opo.tail0ecc2e.ts.net`.
-Passwordless administration from proximal: `ssh User@100.121.157.17`.
+From proximal use `ssh truck-pc` over Tailscale (`100.121.157.17`,
+`truck-pc.tail0ecc2e.ts.net`). The LAN fallback on December 18 was
+`ssh halbritt@192.168.1.116`. The [account rename](config/identity/README.md)
+preserved the Windows profile directory `C:\Users\User`.
 
 - [Machine metadata](machine.yaml)
 - [Operational notes](notes.md)
@@ -17,3 +16,4 @@ Passwordless administration from proximal: `ssh User@100.121.157.17`.
 - [SSH key and service record](config/ssh/README.md)
 - [Startup audit and rollback](config/startup/README.md)
 - [Updates](config/updates/README.md)
+- [Fleetmap](config/fleetmap/README.md)

@@ -1,9 +1,11 @@
 # Windows updates
 
-Current state after maintenance: Windows build **19045.7725**, all 11 selected
-application upgrades complete, both restarts completed. The remaining recovery
-update is not verified because WinRE is disabled and its partition is too small;
-see the final verification and recovery findings below.
+## September 15, 2026
+
+The September maintenance ended on build **19045.7725** after two restarts
+and 11 application upgrades. WinRE was disabled and its partition was too
+small. The [December maintenance](#december-18-2026-maintenance) addressed
+those findings.
 
 The owner requested software updates on 2026-09-15, including FORScan explicitly.
 The initial Windows version was 22H2, build 19045.6396. Defender was enabled with
@@ -20,7 +22,7 @@ The script accepts EULAs for offered updates under the owner's update instructio
 It does not select driver or firmware updates. Recheck offered updates after a
 later authorized reboot; this first scan can be limited by pending prerequisites.
 
-## FORScan
+## FORScan in September
 
 The official [download page](https://forscan.org/download.html) lists Windows
 2.3.71, released 2026-05-08. Initial installed registration already reports
@@ -174,3 +176,100 @@ a disk-layout change; the cause and timing were not established. A separate
 repair should preserve the existing recovery image, correct the registration,
 and provide sufficient recovery space before retrying this update. No partition,
 boot configuration, or recovery registration was changed in this maintenance pass.
+
+## December 18, 2026 maintenance
+
+The owner authorized software updates, restarts after saving work and WinRE
+repair while retaining the old partition. At intake the OS was still on
+19045.7725, Defender intelligence was dated September 21 and the machine was
+on AC. The September evidence above describes the previous maintenance window.
+
+### Recovery repair
+
+`reagentc /info` showed Disabled. ReAgent.xml still named offset 253496918016.
+The actual recovery volume at 999644241920 had 22,634,496 bytes free.
+[Microsoft KB5137348](https://support.microsoft.com/en-us/servicing/os/windows/winre/2026/12/kb5137348-windows-10-21h2-22h2-standalone-exe)
+requires 250 MB free and a resulting image of at least 10.0.19041.7940.
+
+1. Saved `bcdedit /export`, the original ReAgent.xml and partition metadata
+   under `C:\ProgramData\Infra\Recovery-20261218` with access restricted to
+   Administrators and SYSTEM. Temporarily mounted the old volume under that
+   directory with mountvol, copied winre.wim and boot.sdi to `original` with
+   robocopy, compared source and backup SHA-256 and removed the mount point.
+   DISM confirmed x64 Windows RE 10.0.19041.6094.
+2. Ran [the one-time repair](repair-winre-20261218.ps1) from
+   `C:\ProgramData\Infra`. It refuses a changed layout. A new 2 GiB NTFS
+   volume at offset 997496717312 occupies the end of the unallocated gap.
+   The OS and old recovery partition retained their offsets and sizes.
+   The script verifies the new image and uses [REAgentC](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/reagentc-command-line-options)
+   and the [Microsoft GPT recovery attributes](https://support.microsoft.com/en-us/topic/kb5028997-instructions-to-manually-resize-your-partition-to-install-the-winre-update-400faa27-9343-461c-ada9-24c8229763bf).
+3. DiskPart reported the new partition hidden and required, with GPT attributes
+   0x8000000000000001. REAgentC reported Enabled on the new partition, with
+   1,608,486,912 bytes free before servicing. Identify the volume by offset
+   after reboot because partition numbers can change.
+4. For recovery from an unsuccessful registration, check the live layout,
+   preserve both images and use REAgentC to point to a verified copy. Do not
+   restore the stale offset or rerun the partition creation step.
+
+### Applications
+
+Installed [FORScan 2.3.73](https://forscan.org/download.html) from the vendor
+over 2.3.71. The installer had valid Authenticode status and SHA-256
+`793ef10084b7a63d43a2bae8af9e2214b2ea16f151a877c672f4558dffe93e71`.
+Inno Setup returned 0 and registration reported 2.3.73.release. Closed only
+the installer-launched session 0 instance. No vehicle connection was made.
+[Fleetmap](../fleetmap/README.md) was installed separately.
+
+WinGet source refresh failed in the SSH logon. The elevated interactive
+`halbritt` task refreshed it and found 14 upgrades. Windows Update covers the
+two .NET runtimes. Run [application-updates.ps1](application-updates.ps1)
+as `C:\ProgramData\Infra\application-updates-20261218.ps1 -Batch 20261218`
+after Windows Update in that same interactive context. Results go to
+`application-update-20261218.json`. Confirm LAN SSH first since Tailscale
+updates last. Check the final inventory and startup policy again after updates.
+
+### December installation results
+
+[Windows Update](windows-update-result-20261218.json) returned result 2 and
+HRESULT 0 for all seven items. The Microsoft removal tool finished with code 0
+and no infection found. After KB5137348, DISM read 10.0.19041.7940 from the
+active 694,731,000-byte recovery image. The volume had 1,432,883,200 bytes free.
+
+The initial interactive task ended while waiting for Windows Update, before
+starting a package. Relaunched the application script once servicing ended.
+The [WinGet batch](application-update-20261218.json) returned exit 1. Eight
+installer exits were zero and the following checks resolved four exceptions.
+
+| Package | Result |
+|---|---|
+| Chrome | 159.0.8154.113 |
+| Edge | WinGet rejected the installer type. Installed the [Microsoft stable x64 MSI](https://edgeupdates.microsoft.com/api/products?view=enterprise) in place, exit 0, registration 159.0.4402.72. SHA-256 `72e4456828bf437f9976329fe8fd05d3c9b34f0f528f471dc12c4118827902d5`. |
+| VC++ v14 | Both architectures 14.52.37029.0 |
+| Windows App Runtime 1.8 and 2 | WinGet reported no newer version for either. During the Store refresh x86 and x64 were already healthy at 8000.994.2142.0 and 2.7.2.0 respectively. |
+| Garmin Express | 7.29.1 was machine-wide. WinGet rejected the new per-user scope. Installed [Garmin's signed executable](https://download.garmin.com/omt/express/GarminExpress.exe) with `--silent` under the standard user token. SHA-256 `09ddcd77fb02195b98c5a24a9d73f14048614c6833e7958427c960a35e538846`. Verified 8.0.2 and shortcuts under the owner's profile. |
+| iMazing | 3.7.1.0, mobile device installer reported successful integrity check |
+| calibre | 9.21.0 |
+| Creative Cloud | 6.11.1.1.9, reapplied login cleanup |
+| Claude | 19.28495.1.0, startup task state 0 and Cowork manual |
+| Tailscale | 1.106.6, unattended mode preserved. Reapplied tray policy to the new shortcut. |
+
+Exported the three Garmin and ANT driver packages with PnPUtil before removing
+the superseded 7.29.1 bundle using its registered quiet uninstaller. The
+uninstaller also removed those drivers. Restored them from the local signed
+exports under `Recovery-20261218\garmin-drivers` using `pnputil /add-driver`.
+The driver store showed Garmin 2.3.1.0, Dynastream 1.2.40.201 and Silicon Labs
+3.1.0.0 again. Garmin 8 is installed for `halbritt` only.
+
+The final interactive `winget upgrade --source winget` query exited 0 with no
+matching packages. This covers packages tracked by that source. No firmware
+updates or device programming were performed.
+
+### December reboot and rescan
+
+Rebooted once with the owner's approval. The new boot at 23:23:42 local
+time reported 19045.7943 and KB5143583. The 2 GiB WinRE volume was now
+partition 4 and the original volume was 5. REAgentC pointed to partition 4.
+DISM still read build 7940. Did not boot into recovery. The first rescan
+offered only newer Defender intelligence. MpCmdRun updated to 1.467.70.0,
+then an online Windows Update scan for applicable non-hidden software
+returned result 2 and zero updates. Both reboot flags were clear.

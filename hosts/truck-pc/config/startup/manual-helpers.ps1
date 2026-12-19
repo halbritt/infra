@@ -3,8 +3,9 @@ $ProgressPreference = 'SilentlyContinue'
 $backup = 'C:\ProgramData\Infra\startup-before-20260915.json'
 New-Item -ItemType Directory -Path (Split-Path $backup) -Force | Out-Null
 $serviceNames = @('SupportAssistAgent', 'DellTechHub', 'DellClientManagementService', 'SamsungMagicianSVC', 'CMigrationService', 'EpsonScanSvc')
-$services = @(Get-Service -Name $serviceNames)
-$tasks = @(Get-ScheduledTask -TaskName 'Dell SupportAssistAgent AutoUpdate', 'SamsungMagician')
+# Vendor uninstallers can remove their services and tasks.
+$services = @(Get-Service | Where-Object Name -in $serviceNames)
+$tasks = @(Get-ScheduledTask | Where-Object TaskName -in @('Dell SupportAssistAgent AutoUpdate', 'SamsungMagician'))
 $runEntries = @()
 $runPaths = @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Run')
 $runPaths += @(Get-ChildItem Registry::HKEY_USERS | Where-Object {$_.PSChildName -match '^S-1-5-21-.*-\d+$'} | ForEach-Object { 'Registry::' + $_.Name + '\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' })

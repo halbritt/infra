@@ -1,5 +1,27 @@
 # Host changelog
 
+## Windows application laptop maintenance — 2026-12-18
+
+The owner requested software updates, Fleetmap, minimal idle software and
+bloatware removal. They approved a restart and a separate WinRE repair.
+
+- Applied seven [Windows updates](config/updates/windows-update-result-20261218.json)
+  and restarted once to 19045.7943. Applied one further Defender definition,
+  then verified zero pending software updates and no reboot flags.
+- Registered and updated [Windows RE](config/updates/README.md#recovery-repair)
+  on 2 GiB of previously unallocated space. Verified the image with DISM at
+  10.0.19041.7940 after reboot. Kept the original partition and image.
+- Installed [Fleetmap 0.1.0](config/fleetmap/README.md) and tested interactive
+  launch, local HTTP service and clean shutdown. Updated FORScan to 2.3.73.
+  See the [application update results](config/updates/README.md#december-installation-results)
+  for version and driver checks.
+- Removed Dell SupportAssist and its recovery plug-in, Samsung Magician,
+  PC Health Check, standalone Copilot and 22 bundled Store app names.
+  Verified zero targeted registrations or provisioned copies after reboot.
+- Applied the [on-demand policy](config/startup/README.md#on-demand-desktop-policy-december-18-2026).
+  Removed temporary maintenance tasks. SSH over Tailscale 1.106.6 returned
+  before sign-in. Defender and all firewall profiles remained enabled.
+
 ## Power policy (disable AC sleep) — 2026-09-16
 
 Applied and verified owner-directed power policy to keep `truck-pc` reachable over

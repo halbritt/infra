@@ -63,3 +63,21 @@ Upon host wake at 16:00 local time:
 - Verified live settings: `Current AC Power Setting Index` is `0x00000000` (disabled)
   for both standby and hibernate. Battery/DC settings were retained (`STANDBYIDLE` 900s /
   15 min, `HIBERNATEIDLE` 10800s / 3 hours).
+
+## Windows application laptop, December 18, 2026
+
+The owner asked for an updated machine with Fleetmap, minimal idle software
+and removal of bloatware. The owner confirmed work was saved, approved
+restarts, and agreed to repair WinRE while retaining the old volume.
+
+- Use [Fleetmap](config/fleetmap/README.md) from the desktop or Start menu.
+  The interactive test opened the window, checked the local service and
+  closed the app. The backend exited too. No radio or vehicle was used
+  for testing.
+- The [maintenance record](config/updates/README.md#december-18-2026-maintenance)
+  covers Windows, recovery, Defender, FORScan and application installations.
+  WinRE now uses the 2 GiB volume at offset 997496717312, numbered 4 after
+  reboot. The original volume at 999644241920 is now number 5. Leave it intact.
+- The [startup record](config/startup/README.md#on-demand-desktop-policy-december-18-2026)
+  covers cleanup, rollback and the remaining intentional services. Recheck
+  vendor tasks and the common Tailscale shortcut after future updates.

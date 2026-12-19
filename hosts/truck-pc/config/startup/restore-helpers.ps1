@@ -4,10 +4,13 @@ foreach ($entry in $state.RunEntries) {
     New-ItemProperty -Path $entry.Path -Name $entry.Name -Value $entry.Value -PropertyType $entry.Kind -Force | Out-Null
 }
 foreach ($task in $state.Tasks) {
-    if ($task.Enabled) { Enable-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath | Out-Null }
+    if ($task.Enabled -and (Get-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath -ErrorAction SilentlyContinue)) {
+        Enable-ScheduledTask -TaskName $task.TaskName -TaskPath $task.TaskPath | Out-Null
+    }
 }
 foreach ($service in $state.Services) {
     if ($service.Name -eq 'CoworkVMService') { continue }
+    if (!(Get-Service -Name $service.Name -ErrorAction SilentlyContinue)) { continue }
     Set-Service -Name $service.Name -StartupType $service.StartType
     if ($service.Status -eq 'Running') { Start-Service -Name $service.Name }
 }

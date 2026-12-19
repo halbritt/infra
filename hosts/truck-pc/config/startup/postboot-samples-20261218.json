@@ -1,0 +1,256 @@
+[
+  {
+    "Host": "TRUCK-PC",
+    "Build": "19045.7943",
+    "Boot": "2026-12-18T23:23:42",
+    "SampleEnd": "2026-12-18T23:26:31",
+    "ExplorerAtStart": false,
+    "ExplorerAtEnd": false,
+    "Samples": 30,
+    "IntervalSeconds": 1,
+    "MeanCPUPercent": 49.16,
+    "MaxCPUPercent": 100,
+    "TotalVisibleMiB": 16265,
+    "MeanAvailableMiB": 13659,
+    "MinimumAvailableMiB": 13584,
+    "Defender": true,
+    "Signatures": "1.467.70.0",
+    "FirewallProfilesEnabled": [
+      "Domain",
+      "Private",
+      "Public"
+    ],
+    "PendingCBS": false,
+    "PendingUpdate": false,
+    "Services": [
+      {
+        "Name": "Bonjour Service",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "CoworkVMService",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "EpsonScanSvc",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "igccservice",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "sshd",
+        "Start": "Automatic",
+        "Status": "Running"
+      },
+      {
+        "Name": "Tailscale",
+        "Start": "Automatic",
+        "Status": "Running"
+      },
+      {
+        "Name": "WinDefend",
+        "Start": "Automatic",
+        "Status": "Running"
+      }
+    ],
+    "TemporaryTasks": []
+  },
+  {
+    "Host": "TRUCK-PC",
+    "Build": "19045.7943",
+    "Boot": "2026-12-18T23:23:42",
+    "SampleEnd": "2026-12-18T23:27:15",
+    "ExplorerAtStart": false,
+    "ExplorerAtEnd": false,
+    "ProcessCPUPercent": [
+      {
+        "Name": "mscorsvw",
+        "Percent": 5.03
+      },
+      {
+        "Name": "MsMpEng",
+        "Percent": 1.92
+      },
+      {
+        "Name": "tailscaled",
+        "Percent": 0.49
+      },
+      {
+        "Name": "powershell",
+        "Percent": 0.46
+      },
+      {
+        "Name": "svchost",
+        "Percent": 0.31
+      },
+      {
+        "Name": "System",
+        "Percent": 0.21
+      },
+      {
+        "Name": "ngentask",
+        "Percent": 0.14
+      },
+      {
+        "Name": "WmiPrvSE",
+        "Percent": 0.12
+      }
+    ],
+    "Samples": 30,
+    "IntervalSeconds": 1,
+    "MeanCPUPercent": 32.36,
+    "MaxCPUPercent": 69.55,
+    "TotalVisibleMiB": 16265,
+    "MeanAvailableMiB": 13719,
+    "MinimumAvailableMiB": 13661,
+    "Defender": true,
+    "Signatures": "1.467.70.0",
+    "FirewallProfilesEnabled": [
+      "Domain",
+      "Private",
+      "Public"
+    ],
+    "PendingCBS": false,
+    "PendingUpdate": false,
+    "Services": [
+      {
+        "Name": "Bonjour Service",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "CoworkVMService",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "EpsonScanSvc",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "igccservice",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "sshd",
+        "Start": "Automatic",
+        "Status": "Running"
+      },
+      {
+        "Name": "Tailscale",
+        "Start": "Automatic",
+        "Status": "Running"
+      },
+      {
+        "Name": "WinDefend",
+        "Start": "Automatic",
+        "Status": "Running"
+      }
+    ],
+    "TemporaryTasks": []
+  },
+  {
+    "Host": "TRUCK-PC",
+    "Build": "19045.7943",
+    "Boot": "2026-12-18T23:23:42",
+    "SampleEnd": "2026-12-18T23:28:29",
+    "ExplorerAtStart": false,
+    "ExplorerAtEnd": false,
+    "ProcessCPUPercent": [
+      {
+        "Name": "tailscaled",
+        "Percent": 0.27
+      },
+      {
+        "Name": "powershell",
+        "Percent": 0.18
+      },
+      {
+        "Name": "MsMpEng",
+        "Percent": 0.13
+      },
+      {
+        "Name": "tailscaled",
+        "Percent": 0.08
+      },
+      {
+        "Name": "System",
+        "Percent": 0.04
+      },
+      {
+        "Name": "NisSrv",
+        "Percent": 0.04
+      },
+      {
+        "Name": "svchost",
+        "Percent": 0.01
+      },
+      {
+        "Name": "svchost",
+        "Percent": 0
+      }
+    ],
+    "Samples": 30,
+    "IntervalSeconds": 1,
+    "MeanCPUPercent": 1,
+    "MaxCPUPercent": 6.51,
+    "TotalVisibleMiB": 16265,
+    "MeanAvailableMiB": 13827,
+    "MinimumAvailableMiB": 13792,
+    "Defender": true,
+    "Signatures": "1.467.70.0",
+    "FirewallProfilesEnabled": [
+      "Domain",
+      "Private",
+      "Public"
+    ],
+    "PendingCBS": false,
+    "PendingUpdate": false,
+    "Services": [
+      {
+        "Name": "Bonjour Service",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "CoworkVMService",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "EpsonScanSvc",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "igccservice",
+        "Start": "Manual",
+        "Status": "Stopped"
+      },
+      {
+        "Name": "sshd",
+        "Start": "Automatic",
+        "Status": "Running"
+      },
+      {
+        "Name": "Tailscale",
+        "Start": "Automatic",
+        "Status": "Running"
+      },
+      {
+        "Name": "WinDefend",
+        "Start": "Automatic",
+        "Status": "Running"
+      }
+    ],
+    "TemporaryTasks": []
+  }
+]
