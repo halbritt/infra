@@ -118,23 +118,40 @@ def probe(endpoint):
         conn.close()
 
 
+ALERTMANAGER = ("100.85.100.81", 9093)
+
+
 def alerts():
-    conn = http.client.HTTPConnection("127.0.0.1", 8880, timeout=2)
+    """Active Prometheus alerts as notified by Alertmanager, with annotations."""
+    conn = http.client.HTTPConnection(*ALERTMANAGER, timeout=2)
     try:
-        conn.request("GET", "/api/v1/alerts")
+        conn.request(
+            "GET",
+            "/api/v2/alerts?active=true&silenced=false&inhibited=false&unprocessed=false",
+        )
         response = conn.getresponse()
         if response.status != 200:
             raise ValueError("alert source unavailable")
         body = json.loads(response.read(1024 * 1024))
-        if body.get("status") != "success":
+        if not isinstance(body, list):
             raise ValueError("alert source error")
-        for alert in body["data"]["alerts"]:
-            if alert["state"] == "firing":
-                labels = alert["labels"]
-                yield "/".join(
+        for alert in body:
+            labels = alert.get("labels") or {}
+            annotations = alert.get("annotations") or {}
+            if (alert.get("status") or {}).get("state") != "active":
+                continue
+            yield {
+                "id": "/".join(
                     re.sub(r"[^A-Za-z0-9_.:-]", "_", labels.get(k, "unknown"))[:80]
                     for k in ("severity", "alertname", "instance")
-                )
+                ),
+                "fingerprint": re.sub(
+                    r"[^A-Za-z0-9_.:-]", "_", str(alert.get("fingerprint", ""))
+                )[:80],
+                "summary": str(annotations.get("summary", ""))[:300],
+                "description": str(annotations.get("description", ""))[:600],
+                "startsAt": str(alert.get("startsAt", ""))[:40],
+            }
     finally:
         conn.close()
 
@@ -340,11 +357,13 @@ def collect():
                     failure=p["StateChangeTimestampMonotonic"],
                 )
     try:
-        firing = sorted(alerts())
-        if firing:
-            problems["vmalert"] = firing
+        firing = sorted(alerts(), key=lambda alert: alert["id"])
     except (*ERRORS, KeyError, TypeError, AttributeError):
-        problems["vmalert"] = "inspection failed"
+        firing = None
+        problems["alerts"] = "inspection failed"
+    else:
+        if firing:
+            problems["alerts"] = [alert["id"] for alert in firing]
     for path in ("/", "/srv/ssd1", "/srv/ssd2", "/srv/ssd3", "/nvr"):
         if not os.path.ismount(path):
             problems[path] = "mount absent"
@@ -364,7 +383,7 @@ def collect():
             problems[path + " inodes"] = "low"
     facts["load_1m"] = round(os.getloadavg()[0], 2)
     facts["http"] = http
-    return dict(issues=problems, actions=offers, measurements=facts)
+    return dict(issues=problems, actions=offers, measurements=facts, alerts=firing or [])
 
 
 def start(key):

@@ -4,6 +4,7 @@ import contextlib
 import datetime
 import hashlib
 import importlib.util
+import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -64,6 +65,7 @@ class Operator(unittest.TestCase):
         self.repair = stack.enter_context(
             patch.object(host, "repair", return_value="verified: active")
         )
+        self.alerts = stack.enter_context(patch.object(host, "alerts", return_value=[]))
 
     def check(self, force=False):
         return ops.check(self.d, self.agent, self.now, force=force)
@@ -160,6 +162,37 @@ class Operator(unittest.TestCase):
         self.assertEqual(self.collect.call_count, 3)
         self.assertEqual(self.api.call_count, 2)
 
+    def test_alertmanager_change_triggers_review_before_scan_interval(self):
+        alerts = []
+        self.alerts.side_effect = lambda: list(alerts)
+        self.collect.side_effect = lambda: dict(
+            issues={"alerts": [a["id"] for a in alerts]} if alerts else {},
+            actions={},
+            measurements={},
+            alerts=list(alerts),
+        )
+        self.check()
+        self.finish("HOLD")
+        self.now += datetime.timedelta(seconds=60)
+        self.assertEqual(self.check(), "scan deferred")
+        alerts.append(
+            dict(
+                id="warning/TargetDown/proximal",
+                fingerprint="abc",
+                summary="target down",
+                description="up == 0",
+                startsAt="2026-12-15T11:00:00Z",
+            )
+        )
+        self.api.return_value = {"run_id": "alert"}
+        task = self.check()
+        self.assertTrue(task.startswith("operate-"))
+        self.assertIn("TargetDown", self.api.call_args.kwargs["body"]["input"])
+        self.assertEqual(
+            ops.read(self.d / "records/observation.json")["alerts"],
+            ["warning/TargetDown/proximal"],
+        )
+
     def test_retry_does_not_look_like_recovery(self):
         key = "system:update-bot-monitor.service"
         failed = {
@@ -198,6 +231,54 @@ class Operator(unittest.TestCase):
 
 
 class HostPolicy(unittest.TestCase):
+    def test_alertmanager_parses_active_alerts_with_annotations(self):
+        payload = [
+            {
+                "labels": {
+                    "alertname": "TargetDown",
+                    "severity": "warning",
+                    "instance": "proximal",
+                },
+                "annotations": {"summary": "target down", "description": "up == 0"},
+                "status": {"state": "active"},
+                "fingerprint": "abc123",
+                "startsAt": "2026-12-15T11:00:00Z",
+            },
+            {
+                "labels": {"alertname": "Silenced", "severity": "page"},
+                "annotations": {},
+                "status": {"state": "suppressed"},
+                "fingerprint": "def456",
+            },
+        ]
+
+        class Reply:
+            status = 200
+
+            def read(self, limit):
+                return json.dumps(payload).encode()
+
+        class Conn:
+            def __init__(self, host, port, timeout=None):
+                self.path = None
+
+            def request(self, method, path):
+                self.path = path
+
+            def getresponse(self):
+                return Reply()
+
+            def close(self):
+                pass
+
+        with patch.object(host.http.client, "HTTPConnection", Conn):
+            rows = list(host.alerts())
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["id"], "warning/TargetDown/proximal")
+        self.assertEqual(rows[0]["summary"], "target down")
+        self.assertEqual(rows[0]["description"], "up == 0")
+        self.assertEqual(rows[0]["fingerprint"], "abc123")
+
     def test_start_requires_settled_enabled_failed_unit_and_refused_endpoint(self):
         props = dict(
             ActiveState="failed",

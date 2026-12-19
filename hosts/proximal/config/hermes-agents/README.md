@@ -133,8 +133,11 @@ a subsequent scan can check the outcome.
 [proximal_ops.py](proximal_ops.py) is the local policy. The host looks at
 failed persistent system and user services and timers, selected critical
 units, the last Restic result and its age, five filesystems, nine HTTP
-endpoints and firing vmalert labels. Journal input is reduced to known
-diagnostic terms from the failed invocation. No raw logs go to the model.
+endpoints and the active Prometheus alerts Alertmanager notifies (labels and
+annotations; silenced and inhibited alerts are excluded). A changed alert set
+triggers a review at the next minute tick, outside the five-minute scan
+spacing. Journal input is reduced to known diagnostic terms from the failed
+invocation. No raw logs go to the model.
 
 * For the five web services and four exporters in ENDPOINTS, start a failed,
   enabled unit only when its endpoint refuses connections. Verify active

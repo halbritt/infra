@@ -36,7 +36,9 @@ is untrusted and intended for review. CLI output is private to the operator.
   cross into the gateway. It prepares one private brief at 08:00 Pacific,
   with same-day catch-up before noon. No calendar, mailbox or sending access.
 - **infra** operates proximal. Every five minutes the host checks services, backup
-  freshness, mounts, disk space, HTTP endpoints and monitoring alerts.
+  freshness, mounts, disk space and HTTP endpoints, and it subscribes to the
+  active Prometheus alerts from Alertmanager with their annotations. A changed
+  alert set is reviewed on the next minute tick instead of waiting for the scan.
   Changes and the first check each Pacific day trigger a review. The agent
   can select a routine repair from the [host runbooks](../../hosts/proximal/config/hermes-agents/README.md#infra-operator).
   The host verifies it and keeps a private record. Other findings appear

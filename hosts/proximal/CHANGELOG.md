@@ -1,5 +1,16 @@
 # Changelog — proximal (system)
 
+## 2026-12-18 — Subscribe the infra agent to Prometheus alerts
+
+The Hermes `infra` mission now reads active Prometheus alerts from
+Alertmanager (`/api/v2/alerts`, with annotations and the same active,
+unsilenced, uninhibited set that notifies Slack) instead of the raw vmalert
+rule state. Its findings appear under `alerts`; the alert set is stored in
+`observation.json` and a changed set triggers a review on the next minute
+tick rather than waiting for the five-minute scan spacing. Alertmanager
+unavailable stays an `inspection failed` finding. Focused host-policy and
+operator tests pass; `./install` is required before the scheduler picks it up.
+
 ## 2026-12-18 — Keep server diagnostics off the Codex terminal
 
 Two screenshots showed long app-server errors overwriting the input prompt.
