@@ -30,6 +30,13 @@ Deployed 2026-11-09. Values only, no credentials.
 
 Install or refresh: `cd ~/git/missive && uv sync && sudo deploy/systemd/install.sh`.
 
+The user's `~/.local/bin/missive` links to the executable in the project
+environment. After the first sync, create the link once as the owner with
+`ln -sT ~/git/missive/.venv/bin/missive ~/.local/bin/missive`. Verify
+`missive search '"missive-cli-smoke-example"' --limit 1` outside the checkout.
+The default search uses the loopback service. Custom `MISSIVE_*` settings
+and `--direct` use the CLI's own connection.
+
 Claude Code: user-scope MCP server `missive` on proximal (loopback URL) and archon (tailnet
 URL). Both use the headersHelper `~/.local/bin/missive-mcp-headers` (from
 `~/git/missive/client/`), so the token is not stored in `~/.claude.json`.
@@ -41,6 +48,9 @@ sudo systemctl disable --now missive-sync missive-worker missive-mcp missive-enr
 sudo tailscale serve --https=8770 off
 sudo rm /etc/systemd/system/missive-{sync,worker,mcp,enrich}.service /etc/systemd/system/missive-enrich.timer
 sudo systemctl daemon-reload
+if [ "$(readlink ~/.local/bin/missive)" = "$HOME/git/missive/.venv/bin/missive" ]; then
+    unlink ~/.local/bin/missive
+fi
 claude mcp remove missive -s user          # also on archon
 # Data is kept. To discard it as well: dropdb missive; rm -r ~/.local/share/missive
 ```

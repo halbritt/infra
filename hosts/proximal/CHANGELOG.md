@@ -23,6 +23,12 @@ All 45 literal searches at limits of 1, 10 and 50 matched an exhaustive lookup
 in order. Only the MCP service needed a restart for these changes. The hosted
 connector answered status and both searches afterward.
 
+Linked the installed CLI into `~/.local/bin` because the documented command
+was unavailable outside the project environment. CLI `62b89d5` keeps the
+service settings unchanged. In 32 synthetic searches including startup, the
+median went from 1,340 ms on `da7e482` to 136 ms against the resident service.
+The new CLI's direct and resident searches agreed on all 32 result orders.
+
 ## 2026-12-18 — Subscribe the infra agent to Prometheus alerts
 
 The Hermes `infra` mission now reads active Prometheus alerts from
