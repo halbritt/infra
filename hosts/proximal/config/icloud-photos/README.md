@@ -32,6 +32,29 @@ and never requests remote deletion, local pruning or edits. Deleting an item
 in iCloud leaves the local copy in place. Separate shared libraries need their
 own explicit configuration. No photo server or web login endpoint is exposed.
 
+## Selected shared albums
+
+Look under `/srv/icloud-photos/Shared Albums/<local name>/` for copies and
+check `last-shared` in `icloud-photos status`. Each service start scans selected
+albums before the primary library. The existing timer skips starts during a
+long transfer. A revoked share can fail while the primary copy succeeds.
+The service reports that failure and preserves previously downloaded files.
+
+Only enroll albums the owner selects. Some newer shared albums appear in
+`icloudpd --list-libraries` as `SharedCollection-…`. The ordinary album list
+can show only built-in categories. Verify the shared collection title against
+the requested name before adding it. In the December 22 check, the title was
+the `cloudkit.title` field of the collection's `cloudkit.zoneshare` record.
+Use the service account's existing Photos client. Avoid logging account
+details, media names or identifiers. Do not assume all shared albums appear
+this way. A shared photo library (`SharedSync-…`) is a different feature.
+
+The optional private `/var/lib/icloudpd/shared-albums.json` is a JSON object
+mapping each single-component local name to its verified SharedCollection ID.
+Keep the file owned by `icloudpd:icloudpd`, mode 0600, outside Git. It survives
+login renewal. Removing a mapping stops future copies for that album. The
+local name stays fixed across remote renames. Never enable deletion or pruning.
+
 ## Installation record
 
 The official [icloudpd v1.36.2 release](https://github.com/icloud-photos-downloader/icloud_photos_downloader/releases/tag/v1.36.2)

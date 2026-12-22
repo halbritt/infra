@@ -21,15 +21,20 @@ RESERVE = 200 * 1024**3
 WEEK = 7 * 86400
 
 
-def command(account, interactive=False):
+def command(account, interactive=False, *, collection=None):
     args = [CLIENT, "--no-progress-bar", "--log-level", "info",
             "--cookie-directory", str(STATE / "session")]
     if interactive:
         args += ["--password-provider", "console", "--auth-only"]
     else:
         # No password parameter is supplied. Only an existing session can work.
+        directory = LIBRARY
+        if collection:
+            name, zone = collection
+            directory = LIBRARY / "Shared Albums" / name
+            args += ["--library", zone, "--folder-structure", "none"]
         args += ["--password-provider", "parameter", "--mfa-no-auto-push",
-                 "--directory", str(LIBRARY), "--size", "original",
+                 "--directory", str(directory), "--size", "original",
                  "--file-match-policy", "name-id7"]
     if account["adp"]:
         args.append("--adp-web-access")
@@ -69,17 +74,31 @@ def enough_space():
     return shutil.disk_usage(LIBRARY).free > RESERVE
 
 
-def copy(account):
+def shared_albums():
+    path = STATE / "shared-albums.json"
+    if not path.exists():
+        return {}
+    try:
+        albums = json.loads(path.read_text())
+        if not isinstance(albums, dict):
+            raise ValueError
+        root = LIBRARY / "Shared Albums"
+        for name, zone in albums.items():
+            if (not name.strip() or not name.isprintable() or name in (".", "..")
+                    or Path(name).name != name or (root / name).resolve() != root / name
+                    or not isinstance(zone, str) or not zone.startswith("SharedCollection-")
+                    or not zone.removeprefix("SharedCollection-").strip() or not zone.isprintable()):
+                raise ValueError
+        return albums
+    except (OSError, ValueError, RuntimeError):
+        sys.exit("Check private shared-albums.json and destination paths.")
+
+
+def transfer(args):
     if not os.path.ismount(LIBRARY) or not os.access(LIBRARY, os.W_OK):
         sys.exit("Missing writable photo mount.")
     if not enough_space():
         sys.exit("Stopped to preserve 200 GiB free on SSD1.")
-    stamp = STATE / "last-full"
-    full = not stamp.exists() or time.time() - stamp.stat().st_mtime >= WEEK
-    args = command(account)
-    if not full:
-        args.extend(["--until-found", "200"])
-    print("Starting full library scan." if full else "Starting incremental copy.", flush=True)
     # The client's logs can include private filenames, URLs and account details.
     # Inspect them in memory only. Individual asset errors can leave exit code 0.
     problems = set()
@@ -115,12 +134,43 @@ def copy(account):
         reader.join()
     if "disk" in problems:
         sys.exit("Stopped to preserve 200 GiB free on SSD1.")
-    if "login" in problems:
+    # An individual share can return ACCESS_DENIED after access is revoked.
+    # Check the account against the primary library before asking for login.
+    if "login" in problems and "--library" not in args:
         sys.exit("Apple sign-in required. Run icloud-photos login on proximal.")
-    if problems or child.returncode:
+    return not problems and child.returncode == 0
+
+
+def copy_shared(account):
+    albums = shared_albums()
+    if not albums:
+        return True
+    print(f"Checking {len(albums)} selected shared album(s).", flush=True)
+    success = True
+    for item in albums.items():
+        if not transfer(command(account, collection=item)):
+            success = False
+    if success:
+        (STATE / "last-shared").touch()
+    return success
+
+
+def copy(account):
+    # Scan selected albums first so they need not wait for weekly full scans.
+    # A vanished album must not prevent the primary copy.
+    shared_ok = copy_shared(account)
+    stamp = STATE / "last-full"
+    full = not stamp.exists() or time.time() - stamp.stat().st_mtime >= WEEK
+    args = command(account)
+    if not full:
+        args.extend(["--until-found", "200"])
+    print("Starting full library scan." if full else "Starting incremental copy.", flush=True)
+    if not transfer(args):
         sys.exit("iCloud Photos copy reported errors. It will retry next hour.")
     if full:
         stamp.touch()
+    if not shared_ok:
+        sys.exit("Shared album copy failed. Check album access. Primary copy completed.")
     (STATE / "last-success").touch()
     print("iCloud Photos copy completed.")
 
@@ -149,7 +199,10 @@ def main(action):
         reason = STATE / "last-error"
         if reason.exists():
             print(reason.read_text())
-        for name in ("last-success", "last-full"):
+        markers = ["last-success", "last-full"]
+        if (STATE / "shared-albums.json").exists():
+            markers.append("last-shared")
+        for name in markers:
             stamp = STATE / name
             print(name, time.ctime(stamp.stat().st_mtime) if stamp.exists() else "pending")
         return

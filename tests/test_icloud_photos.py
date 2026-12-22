@@ -91,3 +91,48 @@ class ICloudPhotosTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "200 GiB"):
             self.invoke()
         self.assertFalse((self.root / "client.args").exists())
+
+    def select_album(self, name="Test album", zone="SharedCollection-fixture"):
+        (self.root / "shared-albums.json").write_text(json.dumps({name: zone}))
+
+    def test_only_selected_collection_has_a_separate_flat_directory(self):
+        self.select_album()
+        self.install_client('printf "%s\\n" "$@" >>"$0.args"; echo END >>"$0.args"')
+        self.invoke()
+        (self.root / "client.args").unlink()
+        args = self.invoke()
+        shared, primary = args[:args.index("END")], args[args.index("END")+1:]
+        self.assertEqual(shared[shared.index("--directory")+1],
+                         str(self.library / "Shared Albums" / "Test album"))
+        self.assertEqual(shared[shared.index("--library")+1], "SharedCollection-fixture")
+        self.assertEqual(shared[shared.index("--folder-structure")+1], "none")
+        self.assertNotIn("--until-found", shared)
+        self.assertNotIn("--library", primary)
+        self.assertIn("--until-found", primary)
+        self.assertTrue((self.root / "last-shared").exists())
+        self.assertFalse({"--auto-delete", "--prune-orphans", "--delete-after-download",
+                          "--keep-icloud-recent-days", "--delete-list"}.intersection(args))
+
+    def test_lost_share_reports_failure_and_still_copies_primary(self):
+        self.select_album()
+        self.install_client('case "$*" in *--library*) echo ACCESS_DENIED; exit 1;; esac')
+        with self.assertRaisesRegex(SystemExit, "Shared album copy failed"):
+            self.invoke()
+        self.assertTrue((self.root / "last-full").exists())
+        self.assertFalse((self.root / "last-shared").exists())
+        self.assertFalse((self.root / "last-success").exists())
+
+    def test_bad_album_paths_and_library_types_are_rejected(self):
+        for name in ("../private", "..", ".", "x/y", "/tmp", "", "a\nb"):
+            self.select_album(name)
+            with self.assertRaisesRegex(SystemExit, "shared-albums.json"):
+                self.invoke()
+        for zone in ("PrimarySync", "SharedSync-other", "--auto-delete", "SharedCollection-"):
+            self.select_album(zone=zone)
+            with self.assertRaisesRegex(SystemExit, "shared-albums.json"):
+                self.invoke()
+        self.select_album()
+        (self.library / "Shared Albums").symlink_to(self.root)
+        with self.assertRaisesRegex(SystemExit, "shared-albums.json"):
+            self.invoke()
+        self.assertFalse((self.root / "client.args").exists())

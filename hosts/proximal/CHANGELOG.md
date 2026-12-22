@@ -1,5 +1,16 @@
 # Changelog — proximal (system)
 
+## 2026-12-22 — Selected iCloud shared albums
+
+Owner sign-in succeeded and the initial primary library transfer started.
+The requested shared album appeared as its own SharedCollection. Verified
+the exact title, copied both listed assets to the separate read-only folder
+and checked their sizes and formats. A second scan via the installed
+[wrapper](config/icloud-photos/README.md) found no additional files.
+Added a private selection file for future runs of the same timer. No restart
+of the active primary transfer was needed. The first scheduled run with the
+selection was pending at deployment.
+
 ## 2026-12-22 — Local iCloud Photos access for agents
 
 Installed [icloudpd 1.36.2](config/icloud-photos/README.md) with a dedicated
