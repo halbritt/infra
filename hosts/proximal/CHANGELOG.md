@@ -1,5 +1,27 @@
 # Changelog — proximal (system)
 
+## 2026-12-22 — Protect the Baja 2026 photo journal for owner review
+
+At the owner's request, installed [the review site](config/baja-2026/) on IPv4
+loopback port 8885 and added only `baja-2026.harm.org` to both tunnel files.
+The existing wildcard DNS reached the tunnel. No DNS, tunnel credentials,
+billing or unrelated ingress changed. A temporary connector kept the tunnel
+available during the restart and was stopped after the regular service had
+four ready connections. The system and user configs match the repository.
+
+The dedicated Caddy account cannot read the source library, the inventory or
+the plaintext login. A root-only verifier reaches the unit as a systemd
+credential. The service reads a checked, immutable derivative tree via an
+atomic link, with a login on every path. Public visibility is pending separate
+owner approval.
+
+Compared all 358 files of release `af567e6328120259` by SHA-256 at the origin
+and over HTTPS, with an anonymous 401 after each authenticated fetch. HTTP
+redirected to HTTPS. Both film ranges returned 206. Private-file and directory
+checks returned 404 after login. Chromium exercised all 22 items on desktop,
+tablet and phone. Plane, Artifact, Guillotine, MTC180, Usage and the apex
+returned their pre-change statuses.
+
 ## 2026-12-22 — Restore systemd-tmpfiles-clean.timer after reboot
 
 `systemd-tmpfiles-clean.timer` had been stuck in `active (elapsed)` with

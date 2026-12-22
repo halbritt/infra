@@ -1,0 +1,35 @@
+{
+	admin off
+	auto_https off
+}
+
+:8885 {
+	bind 127.0.0.1
+	root * /srv/baja-2026/current
+
+	@insecure header X-Forwarded-Proto http
+	@asset path /a/* /p/* /f/*
+	route {
+		header -Server
+		header {
+			Cache-Control "private, no-store, no-transform"
+			CDN-Cache-Control no-store
+			Cloudflare-CDN-Cache-Control no-store
+			+Vary Authorization
+			Strict-Transport-Security max-age=86400
+			X-Content-Type-Options nosniff
+			X-Robots-Tag "noindex, nofollow, noarchive, noimageindex"
+			X-Frame-Options DENY
+			Referrer-Policy no-referrer
+			Permissions-Policy "camera=(), microphone=(), geolocation=()"
+			Content-Security-Policy "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; media-src 'self'; connect-src 'self'"
+		}
+		redir @insecure https://baja-2026.harm.org{uri} 308
+		basicauth * bcrypt "Private review" {
+			import {$CREDENTIALS_DIRECTORY}/review.caddy
+		}
+		header @asset Cache-Control "private, max-age=86400, immutable, no-transform"
+		encode gzip
+		file_server
+	}
+}

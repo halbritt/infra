@@ -44,6 +44,7 @@ no explicit DNS record of its own — onto Pages. Do not point it back at `harm.
 | `cadpole.harm.org` | `http://127.0.0.1:7332` ([`../cadpole`](../cadpole/)) |
 | `mtc180.harm.org` | `http://127.0.0.1:8882` ([`../mtc180`](../mtc180/)) |
 | `guillotine.harm.org` | `http://127.0.0.1:8884` ([`../guillotine`](../guillotine/)) |
+| `baja-2026.harm.org` | `http://127.0.0.1:8885` ([`../baja-2026`](../baja-2026/), private review login required) |
 | `worldmonitor.harm.org` | `http://127.0.0.1:8883` ([`../worldmonitor`](../worldmonitor/)) |
 | `3dviewer.harm.org` | `http://127.0.0.1:8881` ([`../3dviewer`](../3dviewer/)) |
 | `artifact.harm.org` | `http://127.0.0.1:8879` ([`../artifact`](../artifact/)) |
@@ -185,3 +186,13 @@ existing wildcard DNS, origin `127.0.0.1:8884` (Node service, `../guillotine`).
 Public health, index, client assets and room creation return 200; mtc180,
 Plane instances and Artifact still return 200 after restart. Both installed
 configs validate and match canonical ingress.
+
+Verified 2026-12-22. Added only `baja-2026.harm.org` to both configs for
+[owner review](../baja-2026/). Existing DNS reached this tunnel. The checked
+Caddy origin on `127.0.0.1:8885` issued 401 for anonymous requests before the
+route was activated. A second short-lived connector covered the restart.
+The main service returned to four ready connections and the extra connector
+was removed. HTTP now redirects to HTTPS. The protected site returned the
+expected 401, authorized content and 206 ranges. No changes to the Plane,
+Artifact, Guillotine, MTC180, Usage or apex checks. Config validation, parity
+and the final 404 rule all passed.

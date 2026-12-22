@@ -37,4 +37,6 @@ ingress:
     service: http://127.0.0.1:8883
   - hostname: swarm.harm.org
     service: unix:/run/user/1000/cairn-swarm/public.sock
+  - hostname: baja-2026.harm.org
+    service: http://127.0.0.1:8885
   - service: http_status:404

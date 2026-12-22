@@ -1,0 +1,30 @@
+#!/usr/bin/python3 -I
+"""Issue an owner review login without printing it or passing it in argv."""
+
+import os
+from pathlib import Path
+import secrets
+import subprocess
+import tempfile
+
+folder = Path("/etc/baja-2026")
+if os.getuid() != 0 or not folder.is_dir():
+    raise SystemExit("Install the service directory first and run as root.")
+login = folder / "review.txt"
+verifier = folder / "review.caddy"
+if login.exists() or verifier.exists():
+    raise SystemExit("Refusing to overwrite a review login.")
+
+os.umask(0o077)
+password = secrets.token_urlsafe(18) + "\n"
+encrypted = subprocess.run(
+    ["/usr/bin/caddy", "hash-password", "--algorithm", "bcrypt"],
+    input=password, capture_output=True, text=True, check=True,
+).stdout.strip()
+if not encrypted.startswith("$2") or len(encrypted) != 60:
+    raise SystemExit("Could not prepare Caddy verifier.")
+with tempfile.TemporaryDirectory(dir=folder) as temporary:
+    for path, contents in [(login, password), (verifier, f"review {encrypted}\n")]:
+        new = Path(temporary) / path.name
+        new.write_text(contents)
+        os.link(new, path)
