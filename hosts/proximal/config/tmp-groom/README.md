@@ -1,7 +1,8 @@
 # tmp-groom — /tmp age-out
 
-Keeps `/tmp` (on the root LV, not tmpfs) from filling `/`. On 2026-10-17 it held
-377G under Ubuntu's stock 30-day rule.
+Keeps `/tmp` from growing unboundedly. On Ubuntu 24.04 (2026-10-17) `/tmp` lived
+on the root LV and held 377G under the stock 30-day rule; on Ubuntu 26.04 `/tmp`
+is a 61 GiB `tmpfs`, so uncleaned stale files consume RAM and swap instead.
 
 | File | Installed at |
 |---|---|
@@ -12,7 +13,10 @@ Rule: `D /tmp 1777 root root amM:2d`. A file goes once it has been neither read
 nor written for 2 days. A directory goes once it is empty and its mtime is
 2 days old. ctime is deliberately ignored: tree moves and hardlinks refresh it,
 and under the default `abcmABM` it kept 130G+ of untouched files. The stock
-timer runs the cleaner daily; the override makes it every 6h.
+timer runs the cleaner daily; the override makes it every 6h and re-declares
+`OnBootSec=15min` because assigning an empty `OnUnitActiveSec=` in systemd
+clears all monotonic timers from the base unit (without `OnBootSec=15min`, the
+timer entered `active (elapsed)` on boot with `Trigger: n/a` and never fired).
 
 Install / verify:
 

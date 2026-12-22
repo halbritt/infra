@@ -1,5 +1,24 @@
 # Changelog — proximal (system)
 
+## 2026-12-22 — Restore systemd-tmpfiles-clean.timer after reboot
+
+`systemd-tmpfiles-clean.timer` had been stuck in `active (elapsed)` with
+`Trigger: n/a` since boot on November 9, letting `/tmp` (a 61 GiB `tmpfs` on
+Ubuntu 26.04) grow to 33 GiB (19,722 top-level entries) and saturate all 16 GiB
+of swap. Cause: the `OnUnitActiveSec=` reset line in
+[systemd-tmpfiles-clean.timer.override.conf](config/tmp-groom/systemd-tmpfiles-clean.timer.override.conf)
+cleared all monotonic timers from the base unit, including `OnBootSec=15min`,
+leaving `OnUnitActiveSec=6h` with no initial trigger after boot.
+
+Restored `OnBootSec=15min` alongside `OnUnitActiveSec=6h` in the canonical
+drop-in and [tmp-groom README](config/tmp-groom/README.md), installed it to
+`/etc/systemd/system/systemd-tmpfiles-clean.timer.d/override.conf`, reloaded
+systemd, restarted the timer, and ran `systemd-tmpfiles-clean.service` (exit 0,
+13 s). Verified `systemd-tmpfiles-clean.timer` is `active (waiting)` with both
+`OnBootUSec=15min` and `OnUnitActiveUSec=6h` and its next trigger scheduled 6h
+out. `/tmp` dropped from 33 GiB (54%) to 666 MiB (2%, 181 entries); available
+RAM rose from 38 GiB to 53 GiB and swap usage fell from 15 GiB to 3.1 GiB.
+
 ## 2026-12-22 — Reclaim 405 GiB on the root filesystem
 
 Root reached 93% used (129 GiB free) and fired `NodeFilesystemLowSpace`.
