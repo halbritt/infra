@@ -1,5 +1,30 @@
 # Changelog — proximal (system)
 
+## 2026-12-22 — Reclaim 405 GiB on the root filesystem
+
+Root reached 93% used (129 GiB free) and fired `NodeFilesystemLowSpace`.
+Reclaimed 405 GiB net, bringing root to 534 GiB free (70% used) and clearing
+the alert:
+
+- Pruned aged Docker build cache (keeping 10 GB reserve) and dangling images
+  while preserving tagged images and volumes, cleaned APT/npm/update-bot caches,
+  vacuumed systemd journals to 14d / 1 GiB, removed disabled snap revisions,
+  emptied `~/.local/share/Trash`, and removed the unused 8.0 GiB `/swap.img`
+  (commented out in `/etc/fstab`, superseded by `/swapfile`).
+- Removed 76 unreferenced superseded `hermes-candidate-*` and `opencode-*`
+  directories under `/var/lib/update-bot/staging` (111 GiB to 15 GiB), keeping
+  all 18 live, launcher-referenced, rollback, and helper directories.
+- Archived `agentee-621-agent1263` (63 GiB; 1.9 GiB on ZFS) and
+  `greenfield-independent-audit-20261120` (210 GiB; 87 GiB on ZFS) from
+  `~/.local/share/agent-ee/` to `/nvr/archive/agent-ee/` via `rsync -aHAX`,
+  verified zero diffs with whole-file checksums (`rsync -aHAXnc --delete`) and
+  zero open handles, installed symlinks at the original paths, and verified
+  read/write access before removing the originals. See
+  [cleanup details and archive paths](config/archive/README.md#root-disk-cleanup--2026-12-22).
+- Verified ZFS healthy, PostgreSQL accepting connections, Docker (34 containers),
+  `llama-server`, `victoriametrics`, `vmalert` (`NodeFilesystemLowSpace`
+  cleared), `garage`, `cairn-api`, `hermes-gateway`, and `agent-usage` active.
+
 ## 2026-12-22 — Selected iCloud shared albums
 
 Owner sign-in succeeded and the initial primary library transfer started.

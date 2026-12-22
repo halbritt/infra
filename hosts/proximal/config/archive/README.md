@@ -18,6 +18,8 @@ below have symlinks to the archived data.
 | `~/.local/share/agent-ee/campaign-2026-10-26` | `/nvr/archive/agent-ee/campaign-2026-10-26` |
 | `~/.local/share/agent-ee/zeroasic-20261028-agent688` | `/nvr/archive/agent-ee/zeroasic-20261028-agent688` |
 | `~/.local/share/agent-ee/zeroasic-20261029-agent706` | `/nvr/archive/agent-ee/zeroasic-20261029-agent706` |
+| `~/.local/share/agent-ee/agentee-621-agent1263` | `/nvr/archive/agent-ee/agentee-621-agent1263` |
+| `~/.local/share/agent-ee/greenfield-independent-audit-20261120` | `/nvr/archive/agent-ee/greenfield-independent-audit-20261120` |
 | `~/.cache/agent-ee-qualification` | `/nvr/archive/agent-ee/agent-ee-qualification` (moved 2026-11-04; the daily backup now covers it, see [below](#agent-ee-qualification-cache--2026-11-04)) |
 | `/tmp/claude-1000/-home-halbritt-git-quartermaster/bdaec7d9-…` (dead session, Oct 8–9) | `/nvr/archive/claude-scratch/quartermaster-bdaec7d9-20261009` (no symlink) |
 | untracked notes in `~/git/ik_llama.cpp` (May 2026 CUDA wedge and Gemma context-shift investigation, upstream issue/PR drafts) plus the unpushed `llama-bench` MTP-toggle patch (the `halbritt/ik_llama.cpp` fork no longer exists) | `/nvr/archive/ik_llama-wedge-notes-20260502` (no symlink; moved 2026-11-03) |
@@ -32,6 +34,45 @@ the previous copy is saved beside it as `.pre-archive-20261017`) now also backs
 up `/nvr/archive`, excluding `/nvr/archive/claude-scratch`. That keeps
 coverage the same as before the move.
 
+
+## Root-disk cleanup — 2026-12-22
+
+Root reached 93% usage (129 GiB free) and triggered `NodeFilesystemLowSpace`.
+Reclaimed 405 GiB net (to 534 GiB free, 70% used) without interrupting running
+services:
+
+- Pruned aged Docker build cache retaining a 10 GB reserve (15.63 GB across two
+  passes) and dangling images (659.8 MB); tagged images and volumes were kept.
+- Cleaned APT package downloads, vacuumed archived systemd journals to 14 days /
+  1 GiB, removed disabled snap revisions, emptied `~/.local/share/Trash`,
+  cleaned `~/.npm` cache and idle `/var/lib/update-bot/cache/{npm,uv,node-gyp,.bun}`,
+  and removed the unused 8.0 GiB `/swap.img` (commented out in `/etc/fstab`
+  since `/swapfile` replaced it; last accessed 2025-07-20).
+- Pruned 76 unreferenced superseded `hermes-candidate-*` and `opencode-*`
+  directories from `/var/lib/update-bot/staging` while `update-bot` services
+  were idle, reducing `/var/lib/update-bot/staging` from 111 GiB to 15 GiB.
+  Retained all 18 referenced, running, rollback, and utility directories
+  (`hermes-candidate-9d3cb1c5`, `hermes-candidate-d6267675`,
+  `hermes-candidate-f66d9bf5`, `hermes-candidate-5fc5c88a`,
+  `hermes-candidate-d795726f`, `hermes-candidate-254349e4`,
+  `hermes-gen-16c59d0e`, `hermes-carry`, `opencode-1.18.33`,
+  `opencode-1.19.6`, plus scripts, logs, and helper directories).
+- Archived two cold November `agent-ee` trees to `/nvr/archive/agent-ee/` with
+  symlinks at their original paths:
+  - `agentee-621-agent1263` (63 GiB on root, 65,832 files, 0 escaping relative
+    symlinks; 1.9 GiB compressed on ZFS).
+  - `greenfield-independent-audit-20261120` (210 GiB on root, 2,234,184 entries,
+    248.7 GB logical, 0 escaping relative symlinks; 87 GiB compressed on ZFS;
+    used `sudo rsync -aHAX` to preserve one mode-`0000` test fixture,
+    `neg/unread.kicad_pcb`).
+  Both passed `/proc` open-handle/mapping checks before copy and before swap,
+  Docker bind-mount checks, whole-file checksum verification (`rsync -aHAXnc
+  --delete`, zero diffs), and post-swap read/write checks through the symlinks.
+
+Verified afterward: `NodeFilesystemLowSpace` cleared in `vmalert`; ZFS pools
+healthy; PostgreSQL accepting connections; Docker (34 running containers),
+`llama-server` (`/health` ok), `victoriametrics`, `vmalert`, `garage`,
+`cairn-api`, `hermes-gateway`, and `agent-usage` all active.
 
 ## Rust compiler cache recovery — 2026-11-24
 
