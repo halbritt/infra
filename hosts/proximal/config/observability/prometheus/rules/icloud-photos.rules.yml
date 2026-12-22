@@ -1,0 +1,21 @@
+groups:
+  - name: icloud_photos
+    rules:
+      - alert: ICloudPhotosCopyFailed
+        expr: node_systemd_unit_state{instance="proximal",name="icloud-photos.service",state="failed"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "iCloud Photos copy failed on proximal"
+          description: "Check icloud-photos status and journalctl -u icloud-photos.service. If Apple requires sign-in, run icloud-photos login in a private terminal on proximal. The copy also stops below 200 GiB free on SSD1."
+      - alert: ICloudPhotosTimerDown
+        expr: |
+          node_systemd_unit_state{instance="proximal",name="icloud-photos.timer",state="active"} == 0
+          or absent(node_systemd_unit_state{instance="proximal",name="icloud-photos.timer",state="active"})
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Hourly iCloud Photos timer missing or inactive on proximal"
+          description: "Check icloud-photos.timer and the SSD1 photo mount on proximal."

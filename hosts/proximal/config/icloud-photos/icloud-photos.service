@@ -1,0 +1,34 @@
+[Unit]
+Description=Copy original photos and videos from iCloud
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/srv/icloud-photos
+ConditionPathExists=/var/lib/icloudpd/account.json
+AssertPathIsMountPoint=/srv/icloud-photos
+
+[Service]
+Type=oneshot
+User=icloudpd
+Group=icloudpd
+WorkingDirectory=/var/lib/icloudpd
+Environment=HOME=/var/lib/icloudpd
+UMask=0027
+ExecStart=/usr/local/bin/icloud-photos sync
+TimeoutStartSec=infinity
+TimeoutStopSec=60
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/icloudpd /srv/icloud-photos
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectControlGroups=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+LimitCORE=0

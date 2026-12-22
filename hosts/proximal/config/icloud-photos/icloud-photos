@@ -1,0 +1,184 @@
+#!/usr/bin/python3 -I
+"""Local terminal sign-in and copy-only iCloud Photos job for proximal."""
+
+import fcntl
+import json
+import os
+import pwd
+import resource
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from pathlib import Path
+
+STATE = Path("/var/lib/icloudpd")
+LIBRARY = Path("/srv/icloud-photos")
+CLIENT = "/usr/local/bin/icloudpd"
+TOOL = "/usr/local/bin/icloud-photos"
+RESERVE = 200 * 1024**3
+WEEK = 7 * 86400
+
+
+def command(account, interactive=False):
+    args = [CLIENT, "--no-progress-bar", "--log-level", "info",
+            "--cookie-directory", str(STATE / "session")]
+    if interactive:
+        args += ["--password-provider", "console", "--auth-only"]
+    else:
+        # No password parameter is supplied. Only an existing session can work.
+        args += ["--password-provider", "parameter", "--mfa-no-auto-push",
+                 "--directory", str(LIBRARY), "--size", "original",
+                 "--file-match-policy", "name-id7"]
+    if account["adp"]:
+        args.append("--adp-web-access")
+    return args + ["--username", account["username"]]
+
+
+def login(path):
+    if not sys.stdin.isatty() or not sys.stdout.isatty():
+        sys.exit("Sign in from a private terminal on proximal.")
+    if path.exists():
+        username = json.loads(path.read_text())["username"]
+        print("Refreshing the configured account.")
+    else:
+        username = input("Apple Account email: ").strip()
+        if not username or username.startswith("-") or not username.isprintable():
+            sys.exit("Enter a valid Apple Account.")
+    adp = input("Is Advanced Data Protection enabled? [y/N] ").strip().lower()
+    if adp not in ("", "n", "no", "y", "yes"):
+        sys.exit("Please answer y or n.")
+    account = {"username": username, "adp": adp in ("y", "yes")}
+    os.umask(0o077)
+    (STATE / "session").mkdir(mode=0o700, exist_ok=True)
+    if subprocess.call(command(account, interactive=True)):
+        sys.exit("Sign-in failed. Run icloud-photos login to retry.")
+    print("Checking access to the primary library using the saved session...")
+    probe = command(account) + ["--recent", "1", "--only-print-filenames"]
+    if subprocess.call(probe, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL):
+        sys.exit("Could not list Photos. Check Access iCloud Data on the Web and "
+                 "the Advanced Data Protection setting, then run icloud-photos login.")
+    tmp = path.with_suffix(".new")
+    tmp.write_text(json.dumps(account))
+    tmp.replace(path)
+
+
+def enough_space():
+    return shutil.disk_usage(LIBRARY).free > RESERVE
+
+
+def copy(account):
+    if not os.path.ismount(LIBRARY) or not os.access(LIBRARY, os.W_OK):
+        sys.exit("Missing writable photo mount.")
+    if not enough_space():
+        sys.exit("Stopped to preserve 200 GiB free on SSD1.")
+    stamp = STATE / "last-full"
+    full = not stamp.exists() or time.time() - stamp.stat().st_mtime >= WEEK
+    args = command(account)
+    if not full:
+        args.extend(["--until-found", "200"])
+    print("Starting full library scan." if full else "Starting incremental copy.", flush=True)
+    # The client's logs can include private filenames, URLs and account details.
+    # Inspect them in memory only. Individual asset errors can leave exit code 0.
+    problems = set()
+
+    def inspect(output):
+        for line in output:
+            message = line.lower()
+            if any(hint in message for hint in (
+                b"cannot log in as", b"two-factor authentication is required",
+                b"two-step authentication is required", b"access_denied",
+                b"web access to icloud data is disabled", b"web access approval",
+            )):
+                problems.add("login")
+            if line[20:26] == b"ERROR ":
+                problems.add("error")
+
+    with subprocess.Popen(args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.STDOUT) as child:
+        reader = threading.Thread(target=inspect, args=(child.stdout,))
+        reader.start()
+        while child.poll() is None:
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                if not enough_space():
+                    child.terminate()
+                    try:
+                        child.wait(timeout=30)
+                    except subprocess.TimeoutExpired:
+                        child.kill()
+                    problems.add("disk")
+                    break
+        reader.join()
+    if "disk" in problems:
+        sys.exit("Stopped to preserve 200 GiB free on SSD1.")
+    if "login" in problems:
+        sys.exit("Apple sign-in required. Run icloud-photos login on proximal.")
+    if problems or child.returncode:
+        sys.exit("iCloud Photos copy reported errors. It will retry next hour.")
+    if full:
+        stamp.touch()
+    (STATE / "last-success").touch()
+    print("iCloud Photos copy completed.")
+
+
+def main(action):
+    resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+    if pwd.getpwuid(os.getuid()).pw_name != "icloudpd":
+        if action == "sync":
+            sys.exit("Use sudo systemctl start --no-block icloud-photos.service")
+        subprocess.run(["/usr/bin/sudo", "-Hu", "icloudpd", "--", TOOL, action], check=True)
+        if action == "login":
+            subprocess.run(["/usr/bin/sudo", "/usr/bin/systemctl", "start", "--no-block",
+                            "icloud-photos.service"], check=True)
+            print("Copy queued. Check progress with icloud-photos status.")
+        else:
+            subprocess.run(["/usr/bin/systemctl", "show", "icloud-photos.service",
+                            "-p", "ActiveState", "-p", "Result"])
+            subprocess.run(["/usr/bin/systemctl", "list-timers", "--no-pager",
+                            "icloud-photos.timer"])
+        return
+    os.chdir(STATE)
+    os.umask(0o027)
+    account = STATE / "account.json"
+    if action == "status":
+        print("Account configured." if account.exists() else "Waiting for icloud-photos login.")
+        reason = STATE / "last-error"
+        if reason.exists():
+            print(reason.read_text())
+        for name in ("last-success", "last-full"):
+            stamp = STATE / name
+            print(name, time.ctime(stamp.stat().st_mtime) if stamp.exists() else "pending")
+        return
+    with (STATE / "lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            if action == "sync":
+                return
+            sys.exit("A copy or login is already running.")
+        if action == "login":
+            login(account)
+        else:
+            reason = STATE / "last-error"
+            try:
+                copy(json.loads(account.read_text()))
+            except SystemExit as exc:
+                reason.write_text(str(exc))
+                raise
+            else:
+                reason.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] not in (["login"], ["sync"], ["status"]):
+        sys.exit("Usage: icloud-photos login | status")
+    try:
+        main(sys.argv[1])
+    except subprocess.CalledProcessError as error:
+        sys.exit(error.returncode)
+    except (EOFError, KeyboardInterrupt):
+        sys.exit("Cancelled.")

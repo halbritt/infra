@@ -1,5 +1,16 @@
 # Changelog — proximal (system)
 
+## 2026-12-22 — Local iCloud Photos access for agents
+
+Installed [icloudpd 1.36.2](config/icloud-photos/README.md) with a dedicated
+service user, terminal enrollment, an hourly copy timer and two monitored
+failure conditions. SSD1 had 1.7 TiB free while root was 93% used. A separate
+subvolume provides `/srv/icloud-photos` with read-only group access and a
+200 GiB free-space stop. Verified the release checksum, mount, private state,
+reader and unrelated-user permissions, missing-session failure, unconfigured
+skip and alert rules. Owner sign-in and first library download remained
+pending at installation.
+
 ## 2026-12-19 — Faster Missive message and conversation search
 
 Deployed [Missive](config/missive/README.md) through `a329fe8` from `da7e482`.

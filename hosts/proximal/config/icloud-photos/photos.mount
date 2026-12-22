@@ -1,0 +1,13 @@
+[Unit]
+Description=Private iCloud Photos copy on SSD1
+Requires=srv-ssd1.mount
+After=srv-ssd1.mount
+
+[Mount]
+What=/dev/disk/by-uuid/954c1ca5-f288-4927-b2a8-71d45dfcc9f4
+Where=/srv/icloud-photos
+Type=btrfs
+Options=subvolid=257,nosuid,nodev,noexec,noatime,compress=zstd:1,discard=async
+
+[Install]
+WantedBy=multi-user.target
