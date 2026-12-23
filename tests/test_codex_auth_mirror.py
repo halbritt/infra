@@ -73,6 +73,12 @@ class RenewalTests(unittest.TestCase):
                 self.assertEqual([job["profile"] for job in jobs], profiles[1:])
                 self.assertEqual(jobs[0]["auth"]["tokens"]["refresh_token"], "")
 
+    def test_local_profile_is_never_offered_for_delivery(self):
+        with mock.patch.object(mirror, "load") as load:
+            for name in ("~/.codex-3", str(Path("~/.codex-3").expanduser())):
+                self.assertIsNone(mirror.remote_job(name, False))
+            load.assert_not_called()
+
     def test_host_outage_is_reported_after_later_hosts_are_attempted(self):
         job = {"profile": "fixture"}
         for failed_host, expected_ok in (("archon", False), ("talos", False), ("peecee-wsl", True)):

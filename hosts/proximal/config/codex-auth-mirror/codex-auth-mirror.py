@@ -13,7 +13,7 @@ Each run, for every profile in PROFILES:
    renew it (`codex app-server`, `account/read` with `refreshToken: true`, the
    app-server's documented proactive-refresh request). The CLI performs and
    persists the rotation itself; this script never writes proximal's auth.json.
-2. Push a copy of auth.json with `tokens.refresh_token` set to "" to the same
+2. Unless the profile is in LOCAL_PROFILES, push a copy of auth.json with `tokens.refresh_token` set to "" to the same
    path on every host in REMOTE_HOSTS, atomically (temp file + rename, 0600),
    and only when it differs. The CLI accepts an empty refresh token (a missing
    key fails to parse) and authenticates with the access token until it
@@ -36,7 +36,9 @@ import threading
 import time
 from pathlib import Path
 
-PROFILES = ("~/.codex", "~/.codex-harm")
+PROFILES = ("~/.codex", "~/.codex-harm", "~/.codex-3")
+# Renewed here, but never pushed to another host.
+LOCAL_PROFILES = ("~/.codex-3",)
 REQUIRED_HOSTS = ("talos", "archon")
 REMOTE_HOSTS = (*REQUIRED_HOSTS, "peecee-wsl", "agent-ee-gate-c4")
 # Renew this far ahead of expiry. Seven days into a ten-day token, ahead of the
@@ -219,6 +221,8 @@ def check_access(profile, tokens):
 
 
 def remote_job(profile, dry_run):
+    if Path(profile).expanduser() in (Path(name).expanduser() for name in LOCAL_PROFILES):
+        return None
     auth = load(profile)
     if not chatgpt_login(auth):
         if Path(profile).expanduser() in (Path(name).expanduser() for name in PROFILES):

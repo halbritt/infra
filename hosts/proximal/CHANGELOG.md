@@ -8,11 +8,13 @@ instructions and skill links based on `~/.codex-harm`, and added the `codex-3`
 alias in `~/.bash_aliases`. Installed the Cairn plugin as `codex-ffa458` using
 the existing hosted profile.
 
-At the time of this entry the owner still had to sign in and approve the hooks
-in `/hooks`; then run `cairn plugin switch codex --home ~/.codex-3`. The old
-history stays in `~/.local/state/retired-profiles/codex-3/`. The credential
-mirror, skill installer, output-bounds policy, host monitor, usage dashboards
-and swarm subscription list do not include the new profile.
+The owner signed in and approved the hooks the same day, and the Cairn plugin
+was switched on. The profile was then added to login renewal (local only: its
+credentials are never delivered to another host), the skill installer, the
+output-bounds policy, shared test instructions, the host monitor map, the quota
+and token dashboards, and the swarm subscription list. The old history stays in
+`~/.local/state/retired-profiles/codex-3/`; the token dashboard adds live
+sessions to it.
 
 ## 2026-12-22 — Publish the reviewed Baja 2026 photographic journal
 

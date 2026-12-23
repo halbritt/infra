@@ -35,6 +35,14 @@
       ]
     },
     {
+      "name": "codex-3",
+      "account": "codex-3",
+      "harness": "codex",
+      "bindings": [
+        "codex-ffa458"
+      ]
+    },
+    {
       "name": "Google AI Ultra",
       "account": "gemini",
       "harness": "agy",
