@@ -1,5 +1,19 @@
 # Changelog — proximal (system)
 
+## 2026-12-23 — Add a codex-3 profile again
+
+The owner asked for a third Codex subscription, superseding the 2026-12-08
+retirement on Proximal. Created a fresh `~/.codex-3` (mode 0700) with settings,
+instructions and skill links based on `~/.codex-harm`, and added the `codex-3`
+alias in `~/.bash_aliases`. Installed the Cairn plugin as `codex-ffa458` using
+the existing hosted profile.
+
+At the time of this entry the owner still had to sign in and approve the hooks
+in `/hooks`; then run `cairn plugin switch codex --home ~/.codex-3`. The old
+history stays in `~/.local/state/retired-profiles/codex-3/`. The credential
+mirror, skill installer, output-bounds policy, host monitor, usage dashboards
+and swarm subscription list do not include the new profile.
+
 ## 2026-12-22 — Publish the reviewed Baja 2026 photographic journal
 
 The owner explicitly approved public visibility. Removed the login challenge
