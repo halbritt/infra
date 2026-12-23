@@ -4,7 +4,8 @@
   "codex": {
     "profiles": [
       ".codex/config.toml",
-      ".codex-harm/config.toml"
+      ".codex-harm/config.toml",
+      ".codex-3/config.toml"
     ],
     "top_level": {
       "tool_output_token_limit": 6000
