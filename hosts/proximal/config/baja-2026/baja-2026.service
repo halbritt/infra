@@ -1,12 +1,11 @@
 [Unit]
-Description=Baja 2026 private photographic journal
+Description=Baja 2026 photographic journal
 After=network.target
 RequiresMountsFor=/srv/baja-2026
 
 [Service]
 User=baja-2026
 Group=baja-2026
-LoadCredential=review.caddy:/etc/baja-2026/review.caddy
 WorkingDirectory=/srv/baja-2026
 RuntimeDirectory=baja-2026
 RuntimeDirectoryMode=0700

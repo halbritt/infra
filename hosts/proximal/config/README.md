@@ -29,7 +29,7 @@ Each directory beside this file is one subsystem, self-contained with its own `R
 | [`llama/`](llama/) | llama.cpp inference (`:8081`) | `llama-server.service` serving Qwen4-35B-A3B GSQ-RCO IQ3_S; the box's primary LLM endpoint |
 | [`ollama/`](ollama/) | Ollama inference (`:11434`) | systemd unit + tuning drop-in, model inventory; secondary to the llama.cpp server (`:8081`) |
 | [`icloud-photos/`](icloud-photos/) | Local iCloud Photos copy | Hourly copy of originals to `/srv/icloud-photos`, read-only access for agents, private interactive sign-in and failure alerts |
-| [`baja-2026/`](baja-2026/) | Private photographic journal | Review login required at `baja-2026.harm.org`. Caddy on `127.0.0.1:8885` serves only verified gallery derivatives. |
+| [`baja-2026/`](baja-2026/) | Public photographic journal | Anyone with the link can open `baja-2026.harm.org`. Caddy on `127.0.0.1:8885` serves only verified gallery derivatives. |
 | [`missive/`](missive/) | text-message archive (MCP `:8770`) | `missive-sync`/`-worker`/`-mcp` services + `missive-enrich.timer`; iMessage history from archon's read-only BlueBubbles gateway into Postgres `missive`, with sender identity, local embeddings and LLM summaries, served read-only to agents (`halbritt/missive`) |
 | [`whisper/`](whisper/) | STT (`:8910` + shim `:8082`) | `whisper-stt.service` (whisper.cpp, GPU) + `praxis-stt-shim.service` and the shim script — Praxis's live loopback-only STT path |
 | [`garage/`](garage/) | Garage S3 (`:3900-3904`, loopback; S3 `:3900` also on the tailnet via `tailscale serve --tcp`) | `garage.service` + secret-free `garage.toml`, LUKS-backed storage chain (crypttab/fstab), token files referenced never stored |

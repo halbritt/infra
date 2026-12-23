@@ -1,5 +1,17 @@
 # Changelog — proximal (system)
 
+## 2026-12-22 — Publish the reviewed Baja 2026 photographic journal
+
+The owner explicitly approved public visibility. Removed the login challenge
+and credential delivery from [the gallery origin](config/baja-2026/), then
+restarted only its dedicated unit. Both installed tunnel configurations, DNS
+and the running connector stayed unchanged. The same reviewed content from
+[application commit e177a85](https://github.com/halbritt/baja-2026/commit/e177a85cc39f862841cca810657a736181d28ea7)
+remains under the atomic link. All 358 files matched their reviewed SHA-256
+hashes anonymously at the origin and over public HTTPS. Both film sizes
+returned valid 206 byte ranges. Private paths returned 404. The site continues
+to request no indexing. The original review files are root-only and unused.
+
 ## 2026-12-22 — Protect the Baja 2026 photo journal for owner review
 
 At the owner's request, installed [the review site](config/baja-2026/) on IPv4
