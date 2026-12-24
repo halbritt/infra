@@ -1,5 +1,22 @@
 # Changelog — proximal (system)
 
+## 2026-12-24 — Register codex-3 sessions in Cairn
+
+Sessions on the codex-3 subscription had no Cairn identity: messaging calls
+answered `IDENTITY_UNKNOWN`. The profile was seeded with a bare Cairn MCP entry,
+and the plugin installer treated that as tools only, leaving recall, inbox and
+capture off. No hook registered a session.
+
+Turned the three roles on for the existing installation `codex-ffa458` with the
+corrected installer (cairn "Register sessions for plugin installs over a bare
+messaging entry"). Its hook approvals and `config.toml` did not change. Added
+`codex-ffa458.json` to the presence watcher's `watcher-bindings`. codex-3 uses
+the same hosted profile as the other subscriptions; its binding identifies it. A
+new `codex exec` session registered as agent-4090 and could name itself.
+
+Sessions opened before the change need a restart. The prior record, settings and
+watcher bindings are in `~/.local/share/cairn/backups/codex-3-roles-20261224/`.
+
 ## 2026-12-23 — Add a codex-3 profile again
 
 The owner asked for a third Codex subscription, superseding the 2026-12-08
